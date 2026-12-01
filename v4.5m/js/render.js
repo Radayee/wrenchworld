@@ -149,13 +149,13 @@
       if (rear && /block|head|gasket|fuel|ign|cool|lube|turbo|start|clutch|gearbox/.test(id)) p[0] = 1 - p[0] - (id === 'gearbox' || id === 'clutch' ? .12 : 0);
       if (rear && id === 'exh') p[0] = .93; if (ff && id === 'drive') p[0] = .17, p[1] = .16;
       const x = X(p[0]), y = Y(p[1] * (m.body === 'roadster' && p[1] > .9 ? .75 : 1)), fog = n.hi - n.lo, mid = (n.lo + n.hi) / 2;
-      if (n.gone) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = '#16304f'; c.fill(); c.strokeStyle = 'rgba(207,227,247,.5)'; c.lineWidth = 1.5; c.setLineDash([2, 3]); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(207,227,247,.5)'; c.fillText('×', x, y + .5); continue; }
+      if (n.gone) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = '#16304f'; c.fill(); c.strokeStyle = 'rgba(207,227,247,.5)'; c.lineWidth = 1.5; c.setLineDash([2, 3]); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(207,227,247,.5)'; c.fillText(WW.I18n.text('×'), x, y + .5); continue; }
       c.beginPath(); c.arc(x, y, 9, 0, 7); c.fillStyle = fog > 60 ? '#2b4a72' : D.condOf(mid).c; c.fill();
       c.strokeStyle = D.grades[n.grade].c; c.lineWidth = 2; if (fog > 25) c.setLineDash([3, 2]); c.stroke(); c.setLineDash([]);
-      c.fillStyle = fog > 60 ? '#CFE3F7' : (mid < 20 || (mid >= 40 && mid < 85) ? '#111' : '#fff'); if (fog <= 60 && mid < 1) c.fillStyle = '#fff'; c.fillText(R.nodeNums[id], x, y + .5);
+      c.fillStyle = fog > 60 ? '#CFE3F7' : (mid < 20 || (mid >= 40 && mid < 85) ? '#111' : '#fff'); if (fog <= 60 && mid < 1) c.fillStyle = '#fff'; c.fillText(WW.I18n.text(R.nodeNums[id]), x, y + .5);
     }
-    c.fillStyle = '#CFE3F7'; c.font = '11px system-ui'; c.textAlign = 'left'; c.fillText(m.make.toUpperCase() + ' ' + m.name.toUpperCase() + ' · ' + car.year + ' · ' + m.eng + ' · ' + m.layout, 12, 14);
-    c.textAlign = 'right'; c.fillText('VIN ' + car.vin, w - 12, 14); c.fillText(m.L.toFixed(2) + ' м × ' + m.W.toFixed(2) + ' м', w - 12, h - 10);
+    c.fillStyle = '#CFE3F7'; c.font = '11px system-ui'; c.textAlign = 'left'; c.fillText(WW.I18n.text(m.make.toUpperCase() + ' ' + m.name.toUpperCase() + ' · ' + car.year + ' · ' + m.eng + ' · ' + m.layout), 12, 14);
+    c.textAlign = 'right'; c.fillText(WW.I18n.text('VIN ' + car.vin), w - 12, 14); c.fillText(WW.I18n.text(m.L.toFixed(2) + ' м × ' + m.W.toFixed(2) + ' м'), w - 12, h - 10);
   };
   R.drawThumb = function (canvas, car) {
     const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, m = D.models[car.model];
@@ -166,7 +166,7 @@
   const NN = () => WW.N;
   R.build = null;   // {t, r, x, y} — призрак режима стройки; t: тип объекта, 'demolish', 'zone:<тип>' или 'zone:'
   R.overlay = null; // 'zones' | 'roads' | 'dirt'
-  function label(c, t, x, y, s, col, al) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.font = '600 100px system-ui'; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillStyle = col || 'rgba(255,255,255,.3)'; c.fillText(t, 0, 0); c.restore(); }
+  function label(c, t, x, y, s, col, al) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.font = '600 100px system-ui'; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillStyle = col || 'rgba(255,255,255,.3)'; c.fillText(WW.I18n.text(t), 0, 0); c.restore(); }
   function lift(c) { c.fillStyle = '#6E6A62'; rr(c, -1.3, -2.2, 2.6, 4.4, .1); c.fill(); c.fillStyle = '#E3B23C'; for (const sx of [-1, 1]) { rr(c, sx * 1.2 - .14, -.32, .28, .64, .05); c.fill(); c.fillRect(sx * 1.2 - (sx > 0 ? .9 : -.04), -1.05, .86, .1); c.fillRect(sx * 1.2 - (sx > 0 ? .9 : -.04), .95, .86, .1); } }
   const slotCol = { park: '#E8D36A', yard: '#cfd3d6', proj: '#c9a76a', sale: '#9bd0a0', bay: '#E3B23C' }, slotTxt = { park: 'КЛИЕНТ', yard: 'ДВОР', proj: 'ПРОЕКТ', sale: 'ПРОДАЖА' };
   const benchCol = { eng: '#8a3d2f', trans: '#5d4a8a', chassis: '#3d6f8a', elec: '#b58a1f', body: '#6f7479' }, benchTxt = { eng: 'МОТОР', trans: 'КПП', chassis: 'ХОД', elec: 'ЭЛ', body: 'КУЗОВ' };
@@ -287,7 +287,7 @@
     else { c.fillStyle = hairs[look.hair || 0]; c.beginPath(); c.arc(0, bob + .04, .165, 0, Math.PI); c.fill(); if (look.f) { c.beginPath(); c.arc(0, bob + .12, .12, 0, 7); c.fill(); } }
     c.restore();
   }
-  function bubble(c, x, y, txt, bg) { c.save(); c.translate(x, y); const s = Math.max(.5, 14 / cam.z); c.scale(s, s); c.font = '600 .62px system-ui'; const w = c.measureText(txt).width + .5; c.fillStyle = bg || 'rgba(20,22,26,.86)'; rr(c, -w / 2, -.45, w, .9, .3); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, .03); c.restore(); }
+  function bubble(c, x, y, txt, bg) { c.save(); c.translate(x, y); const s = Math.max(.5, 14 / cam.z); c.scale(s, s); c.font = '600 .62px system-ui'; const w = c.measureText(WW.I18n.text(txt)).width + .5; c.fillStyle = bg || 'rgba(20,22,26,.86)'; rr(c, -w / 2, -.45, w, .9, .3); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(WW.I18n.text(txt), 0, .03); c.restore(); }
   const stageCol = { intake: '#c77f2a', diag: '#3b82f6', approval: '#8a6fb0', parts: '#7a7f85', work: '#E3B23C', qc: '#2e9a8a', ready: '#4CAF50' };
 
   R.spawn = function (o) { if (fx.length < 400) fx.push(o); };
@@ -319,8 +319,8 @@
       person(c, p.x, p.y, working && t.o && S.orders[t.o] && S.cars[S.orders[t.o].car] && t.type !== 'desk' ? Math.atan2(S.cars[S.orders[t.o].car].y - p.y, S.cars[S.orders[t.o].car].x - p.x) : (working && t.type === 'desk' ? Math.PI / 2 : p.dir), WW.P.col(p), p.look, { walk: !!p.path, work: working && t.type !== 'lunch', carry: p.carry });
       if (R.sel === 'p' + p.id || R.hover === 'p' + p.id) { c.strokeStyle = R.sel === 'p' + p.id ? '#E3B23C' : 'rgba(255,255,255,.7)'; c.lineWidth = 2 / cam.z; c.beginPath(); c.arc(p.x, p.y, .55, 0, 7); c.stroke(); }
       const ic = !t ? null : t.type === 'lunch' ? '☕' : t.type === 'push' ? '💪' : t.type === 'bench' ? '⚙' : t.type === 'desk' ? '☎' : t.type === 'test' || t.type === 'qc' ? '🔍' : t.type === 'job' ? (p.carry || t.ph === 'store' || t.ph === 'pick' ? '📦' : '🔧') : null;
-      if (ic && cam.z > 13) { c.save(); c.translate(p.x, p.y - .62); const s = Math.max(.42, 11 / cam.z); c.scale(s, s); c.font = '.7px system-ui'; c.textAlign = 'center'; c.fillText(ic, 0, 0); c.restore(); }
-      if (cam.z > 20 || R.hover === 'p' + p.id) { c.save(); c.translate(p.x, p.y + .62); const s = Math.max(.4, 11 / cam.z); c.scale(s, s); c.font = '600 .5px system-ui'; c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillText(p.name.split(' ')[0], .03, .03); c.fillStyle = '#fff'; c.fillText(p.name.split(' ')[0], 0, 0); c.restore(); }
+      if (ic && cam.z > 13) { c.save(); c.translate(p.x, p.y - .62); const s = Math.max(.42, 11 / cam.z); c.scale(s, s); c.font = '.7px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n.text(ic), 0, 0); c.restore(); }
+      if (cam.z > 20 || R.hover === 'p' + p.id) { c.save(); c.translate(p.x, p.y + .62); const s = Math.max(.4, 11 / cam.z); c.scale(s, s); c.font = '600 .5px system-ui'; c.textAlign = 'center'; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillText(WW.I18n.text(p.name.split(' ')[0]), .03, .03); c.fillStyle = '#fff'; c.fillText(WW.I18n.text(p.name.split(' ')[0]), 0, 0); c.restore(); }
     }
     // статус нарядов над машинами
     for (const car of cars) {
@@ -339,8 +339,8 @@
       if (f.t === 'spark') { f.vy += 4 * dtReal; c.fillStyle = 'rgba(255,' + (190 + Math.random() * 60 | 0) + ',90,' + a + ')'; c.fillRect(f.x, f.y, .07, .07); }
       else if (f.t === 'flash') { c.fillStyle = 'rgba(160,200,255,' + a * .35 + ')'; c.beginPath(); c.arc(f.x, f.y, 1.2, 0, 7); c.fill(); }
       else if (f.t === 'smoke') { c.globalAlpha = a * .5; c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, f.r * (1 + f.age * 1.5), 0, 7); c.fill(); c.globalAlpha = 1; }
-      else if (f.t === 'text') { c.save(); c.translate(f.x, f.y); const s = Math.max(.7, 18 / cam.z); c.scale(s, s); c.font = '800 .7px system-ui'; c.textAlign = 'center'; c.lineWidth = .12; c.strokeStyle = 'rgba(0,0,0,' + a + ')'; c.strokeText(f.text, 0, 0); c.fillStyle = f.col.replace('A', a); c.fillText(f.text, 0, 0); c.restore(); }
-      else if (f.t === 'stamp') { c.save(); c.translate(f.x, f.y); c.rotate(-.2); const s = Math.max(.8, 20 / cam.z) * (1 + Math.max(0, .25 - f.age) * 3); c.scale(s, s); c.globalAlpha = Math.min(1, a * 2); c.strokeStyle = '#d63a2f'; c.lineWidth = .08; rr(c, -1.5, -.42, 3, .84, .1); c.stroke(); c.font = '800 .52px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#d63a2f'; c.fillText('ОПЛАЧЕНО', 0, .03); c.restore(); c.globalAlpha = 1; }
+      else if (f.t === 'text') { c.save(); c.translate(f.x, f.y); const s = Math.max(.7, 18 / cam.z); c.scale(s, s); c.font = '800 .7px system-ui'; c.textAlign = 'center'; c.lineWidth = .12; c.strokeStyle = 'rgba(0,0,0,' + a + ')'; c.strokeText(WW.I18n.text(f.text), 0, 0); c.fillStyle = f.col.replace('A', a); c.fillText(WW.I18n.text(f.text), 0, 0); c.restore(); }
+      else if (f.t === 'stamp') { c.save(); c.translate(f.x, f.y); c.rotate(-.2); const s = Math.max(.8, 20 / cam.z) * (1 + Math.max(0, .25 - f.age) * 3); c.scale(s, s); c.globalAlpha = Math.min(1, a * 2); c.strokeStyle = '#d63a2f'; c.lineWidth = .08; rr(c, -1.5, -.42, 3, .84, .1); c.stroke(); c.font = '800 .52px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#d63a2f'; c.fillText(WW.I18n.text('ОПЛАЧЕНО'), 0, .03); c.restore(); c.globalAlpha = 1; }
     }
     // свет суток и погода
     c.setTransform(dpr, 0, 0, dpr, 0, 0);

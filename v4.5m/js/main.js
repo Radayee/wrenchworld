@@ -72,20 +72,23 @@
   document.getElementById('hint').textContent = 'Пробел — пауза · Q/W/E/R — ×1/×8/×16/×32 · 1–9, 0, − — панели · F — вся карта · Esc — меню';
 
   // отладка: index.html#demo=s:legacy,site:gas,min:300,p:race,ovl:zones,race:circuit — сразу в игру для скриншотов
-  const demo = (location.hash.match(/demo=([^&]*)/) || [])[1];
-  if (demo) {
-    const q = {}; decodeURIComponent(demo).split(',').forEach(kv => { const [k, v] = kv.split(':'); q[k] = v; });
-    G.newGame(q.s || 'legacy', 7, q.site || 'gas'); WW.started = true; WW.S.set.tut = q.tut === '1'; WW.S.set.due = q.due || 'norm'; WW.S.set.interv = false; UI.setSpeed(0); R.fit();
-    const S = WW.S; let n = +(q.min || 0) * 4;
-    while (n-- > 0 && S.phase === 'day') { for (const id in S.orders) { const o = S.orders[id]; if (o.duePending) O.setDue(o, 'norm'); if (S.orders[id] && o.type !== 'own' && o.stage === 'diag' && o.decide) O.autoEstimate(o); if (S.orders[id]) for (const j of o.jobs) if (j.interv === 'wait') { j.interv = 'done'; j.qb = 10; } } if (S.pendingEv) WW.E.choose(0); G.step(.25); }
-    if (q.ovl) R.overlay = q.ovl; if (q.zoom) { R.cam.z = +q.zoom; } if (q.cx) { R.cam.x = +q.cx; R.cam.y = +q.cy; }
-    if (q.race) { M.mkRace(); const r = S.race; r.day = S.day; const tk = q.race === 'circuit' ? 'oval' : q.race === 'hill' ? 'hill' : q.race === 'junk' ? 'junk' : q.race === 'autox' ? 'mall' : 'strip'; r.track = tk; r.type = D.tracks[tk].type; r.name = D.tracks[tk].n; r.opt = Object.assign({}, D.tracks[tk].opt); const car = Object.values(S.cars).find(c => c.owner === 'player'); car.mods.push('cage'); for (const id in car.nodes) car.nodes[id].t = Math.max(car.nodes[id].t, 60); car.faults = []; r.entry = { car: car.id, p: S.pawns[0].id, crew: [], load: { tires: 1, hoses: 1 } }; WW.RC.champ().spares = { tires: 1, hoses: 1 }; S.phase = 'race'; MOD.race(); if (q.go) { WW.RC.autoSetup(r, car, S.pawns[0]); MOD.raceStart(); if (r.live) for (let i = 0; i < +q.go; i++) WW.RC.step(r.live, 1); } }
-    else if (q.p === 'order' || q.p === 'car') { const o = Object.values(S.orders).find(x => x.type !== 'own') || Object.values(S.orders)[0]; if (q.p === 'order' && o) UI.open('order', o.id); else UI.open('car', (Object.values(S.cars).find(c => c.owner === 'player') || {}).id); if (q.view) UI.sub.bpView = q.view; }
-    else if (q.p) UI.open(q.p, q.id ? +q.id : undefined);
-    if (q.mg) { UI.act.dbg({ k: 'mg', a: q.mg }); }
-    if (q.used) { const o = Object.values(S.orders).find(x => x.type !== 'own'); if (o) MOD.used(o, 'pads'); }
-    if (q.dbg) { try { sessionStorage.setItem('ww_dbg', '1'); } catch (e) { } WW.DBG.open(); }
-    if (q.b) UI.buildOn(q.b);
-  } else MOD.menu();
+  function launch() {
+    const demo = (location.hash.match(/demo=([^&]*)/) || [])[1];
+    if (demo) {
+      const q = {}; decodeURIComponent(demo).split(',').forEach(kv => { const [k, v] = kv.split(':'); q[k] = v; });
+      G.newGame(q.s || 'legacy', 7, q.site || 'gas'); WW.started = true; WW.S.set.tut = q.tut === '1'; WW.S.set.due = q.due || 'norm'; WW.S.set.interv = false; UI.setSpeed(0); R.fit();
+      const S = WW.S; let n = +(q.min || 0) * 4;
+      while (n-- > 0 && S.phase === 'day') { for (const id in S.orders) { const o = S.orders[id]; if (o.duePending) O.setDue(o, 'norm'); if (S.orders[id] && o.type !== 'own' && o.stage === 'diag' && o.decide) O.autoEstimate(o); if (S.orders[id]) for (const j of o.jobs) if (j.interv === 'wait') { j.interv = 'done'; j.qb = 10; } } if (S.pendingEv) WW.E.choose(0); G.step(.25); }
+      if (q.ovl) R.overlay = q.ovl; if (q.zoom) { R.cam.z = +q.zoom; } if (q.cx) { R.cam.x = +q.cx; R.cam.y = +q.cy; }
+      if (q.race) { M.mkRace(); const r = S.race; r.day = S.day; const tk = q.race === 'circuit' ? 'oval' : q.race === 'hill' ? 'hill' : q.race === 'junk' ? 'junk' : q.race === 'autox' ? 'mall' : 'strip'; r.track = tk; r.type = D.tracks[tk].type; r.name = D.tracks[tk].n; r.opt = Object.assign({}, D.tracks[tk].opt); const car = Object.values(S.cars).find(c => c.owner === 'player'); car.mods.push('cage'); for (const id in car.nodes) car.nodes[id].t = Math.max(car.nodes[id].t, 60); car.faults = []; r.entry = { car: car.id, p: S.pawns[0].id, crew: [], load: { tires: 1, hoses: 1 } }; WW.RC.champ().spares = { tires: 1, hoses: 1 }; S.phase = 'race'; MOD.race(); if (q.go) { WW.RC.autoSetup(r, car, S.pawns[0]); MOD.raceStart(); if (r.live) for (let i = 0; i < +q.go; i++) WW.RC.step(r.live, 1); } }
+      else if (q.p === 'order' || q.p === 'car') { const o = Object.values(S.orders).find(x => x.type !== 'own') || Object.values(S.orders)[0]; if (q.p === 'order' && o) UI.open('order', o.id); else UI.open('car', (Object.values(S.cars).find(c => c.owner === 'player') || {}).id); if (q.view) UI.sub.bpView = q.view; }
+      else if (q.p) UI.open(q.p, q.id ? +q.id : undefined);
+      if (q.mg) { UI.act.dbg({ k: 'mg', a: q.mg }); }
+      if (q.used) { const o = Object.values(S.orders).find(x => x.type !== 'own'); if (o) MOD.used(o, 'pads'); }
+      if (q.dbg) { try { sessionStorage.setItem('ww_dbg', '1'); } catch (e) { } WW.DBG.open(); }
+      if (q.b) UI.buildOn(q.b);
+    } else MOD.menu();
+  }
+  MOD.chooseLanguage(launch);
   UI.ovl && UI.ovl(); WW.on('daystart', () => UI.ovl && UI.ovl());
 })(globalThis.WW);

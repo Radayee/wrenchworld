@@ -1,0 +1,99 @@
+// Localize presentation only. Saved games, identifiers and simulation comparisons
+// keep the same values in either language, including older Russian save slots.
+(function (WW) {
+  const catalog = WW.english;
+  const escapeRegex = value => value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\$&');
+  const entries = Object.keys(catalog).sort((left, right) => right.length - left.length);
+  const terms = new RegExp('(?<![а-яё])(?:' + entries.map(escapeRegex).join('|') + ')(?![а-яё])', 'giu');
+  const attributes = ['title', 'placeholder', 'aria-label', 'alt'];
+  const originals = new WeakMap();
+  const cache = new Map();
+  const storageKey = 'ww_release_v45m_language';
+  let language = 'ru';
+  let preferred;
+  try { preferred = localStorage.getItem(storageKey); } catch {}
+  if (!['ru', 'en'].includes(preferred)) preferred = /^ru\b/i.test(navigator.language) ? 'ru' : 'en';
+
+  function english(source) {
+    if (!/[а-яё]/i.test(source)) return source;
+    if (cache.has(source)) return cache.get(source);
+    const prepared = source.replace(/(\d+(?:[.,]\d+)?) с(?=\s*(?:$|[·.,)→]))/giu, '$1 s')
+      .replace(/(\d+)-е место из (\d+)/giu, 'place $1 of $2')
+      .replace(/(\d+)-е место/giu, 'place $1')
+      .replace(/Заявка на (\d+)-й этап принята/giu, 'Entry accepted for round $1');
+    const result = prepared.replace(terms, term => {
+      const value = catalog[term.toLowerCase()];
+      return term.length > 1 && term === term.toUpperCase() ? value.toUpperCase() : value;
+    });
+    if (cache.size >= 4096) cache.clear();
+    cache.set(source, result);
+    return result;
+  }
+
+  function text(value) {
+    return language === 'en' && typeof value === 'string' ? english(value) : value;
+  }
+
+  function update(node, attribute) {
+    const current = attribute ? node.getAttribute(attribute) : node.data;
+    if (current === null) return;
+    const record = originals.get(node);
+    const old = record && record.get(attribute);
+    const source = old && old.output === current ? old.source : current;
+    const output = text(source);
+    if (output !== source) {
+      const saved = record || new Map();
+      saved.set(attribute, { source, output });
+      originals.set(node, saved);
+    } else if (record) record.delete(attribute);
+    if (current === output) return;
+    if (attribute) node.setAttribute(attribute, output);
+    else node.data = output;
+  }
+
+  const skip = 'script, style, textarea, [translate="no"]';
+  function visit(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.parentElement && !node.parentElement.closest(skip)) update(node, null);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.closest(skip)) return;
+    for (const name of attributes) if (node.hasAttribute(name)) update(node, name);
+    for (const child of node.childNodes) visit(child);
+  }
+
+  const observer = new MutationObserver(records => {
+    for (const change of records) {
+      if (!change.target.isConnected) continue;
+      if (change.type === 'attributes') {
+        if (!change.target.closest(skip)) update(change.target, change.attributeName);
+      } else if (change.type === 'characterData') visit(change.target);
+      else for (const node of change.addedNodes) if (node.isConnected) visit(node);
+    }
+  });
+
+  function select(next) {
+    if (next !== 'en' && next !== 'ru') return;
+    observer.disconnect();
+    language = preferred = next;
+    try { localStorage.setItem(storageKey, next); } catch {}
+    document.documentElement.lang = next;
+    visit(document.body);
+    if (next === 'en') observer.observe(document.body, {
+      subtree: true, childList: true, characterData: true,
+      attributes: true, attributeFilter: attributes
+    });
+  }
+
+  function controls(action) {
+    const active = action === 'chooseLanguage' ? preferred : language;
+    return '<div class="row" translate="no">' +
+      [['en', 'EN · English'], ['ru', 'RU · Русский']].map(([code, label]) =>
+        '<button type="button" lang="' + code + '" class="btn' + (code === active ? ' pri' : '') +
+        '" data-a="' + action + '" data-lang="' + code + '"' +
+        (action === 'changeLanguage' ? ' aria-pressed="' + (code === active) + '"' : '') +
+        '>' + label + '</button>').join('') + '</div>';
+  }
+
+  WW.I18n = { text, select, controls, get language() { return language; }, get preferred() { return preferred; } };
+})(globalThis.WW);

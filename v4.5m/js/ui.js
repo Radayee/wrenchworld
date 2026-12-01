@@ -311,8 +311,8 @@
   A.ownOrder = d => { const c = car(d), o = c && O.newOwn(c); if (o) UI.open('order', o.id); };
   A.list = d => { const c = car(d), el = $('ask_' + d.id); if (c && el) M.list(c, Math.max(50, +el.value || 0)); };
   A.unlist = d => { const c = car(d); if (c) M.unlist(c); }; A.accept = d => { M.accept(+d.id); if (!WW.S.cars[UI.view.id]) UI.open('cars'); }; A.decline = d => M.decline(+d.id);
-  A.quick = d => { const c = car(d); if (c && confirm('Сдать ' + C.name(c) + ' дилеру за ' + $m(M.wholesale(c)) + '?')) { M.quickSell(c); UI.open('cars'); } };
-  A.scrap = d => { const c = car(d); if (c && confirm('Сдать ' + C.name(c) + ' в металлолом за ' + $m(M.scrapValue(c)) + '? Это навсегда.')) { M.scrap(c); UI.open('cars'); } };
+  A.quick = d => { const c = car(d); if (c && confirm(WW.I18n.text('Сдать ' + C.name(c) + ' дилеру за ' + $m(M.wholesale(c)) + '?'))) { M.quickSell(c); UI.open('cars'); } };
+  A.scrap = d => { const c = car(d); if (c && confirm(WW.I18n.text('Сдать ' + C.name(c) + ' в металлолом за ' + $m(M.scrapValue(c)) + '? Это навсегда.'))) { M.scrap(c); UI.open('cars'); } };
   A.vinOwn = d => { const c = car(d), cost = Math.round(15 * G.px()); if (!c || WW.S.money < cost) return; G.money(-cost, 'misc'); c.known.vin = true; if (c.hidden.rollback) c.known.rollback = true; if (c.hidden.accident) c.known.accident = true; G.toast('Отчёт по VIN получен: история владельцев открыта.', 'info'); };
 
   // ---------- люди ----------
@@ -337,7 +337,7 @@
     s += `<h3>Кандидаты</h3><div class="row sm mut" style="margin-bottom:6px">Список обновляется раз в три дня. На собеседовании видна одна черта — остальные раскроются в работе. ${btn('Объявление в газете ' + $m(40 * G.px()), 'ad', {}, 'sm')}</div><div class="col">${S.cands.length ? S.cands.map(p => pawnCard(p, true)).join('') : '<p class="mut">Никого. Дай объявление.</p>'}</div>`;
     return s;
   };
-  A.hire = d => P.hire(+d.id); A.fire = d => { const p = P.byId(+d.id); if (p && confirm('Уволить ' + p.name + '?')) P.fire(p.id); };
+  A.hire = d => P.hire(+d.id); A.fire = d => { const p = P.byId(+d.id); if (p && confirm(WW.I18n.text('Уволить ' + p.name + '?'))) P.fire(p.id); };
   A.pri = d => { const p = P.byId(+d.id); if (p) p.pri[d.k] = ((p.pri[d.k] || 0) + 1) % 4; };
   A.ad = () => { const S = WW.S, c = Math.round(40 * G.px()); if (S.money < c) return G.toast('Не хватает денег.', 'bad'); G.money(-c, 'marketing'); P.refreshCands(true); G.toast('Объявление вышло: пришли новые кандидаты.', 'info'); };
   A.bonus = d => { const S = WW.S, p = P.byId(+d.id), c = Math.round(50 * G.px()); if (!p || S.money < c) return G.toast('Не хватает денег на премию.', 'bad'); if (p.bonusDay != null && S.day - p.bonusDay < 5) return G.toast('Премию давали совсем недавно — эффекта не будет.', 'info'); G.money(-c, 'wages'); p.bonusDay = S.day; P.think(p, 'bonus', 'Премия', 10, 5); G.toast(p.name + ' получил премию. +10 к настроению на 5 дней.', 'good'); };
@@ -399,7 +399,7 @@
       <div class="row"><span style="width:170px">Диагностика: <b>${$m(S.set.diagFee)}</b></span><input type="range" min="0" max="${Math.round(60 * px)}" step="5" value="${S.set.diagFee}" data-c="set" data-k="diagFee"><span class="mut sm">0 — бесплатная диагностика как маркетинг.</span></div></div>`;
     const mods = S.mods.filter(m => m.until >= S.day);
     if (mods.length) s += '<h3>Действующие эффекты</h3>' + mods.map(m => `<div class="sm">• ${h(m.label || m.k)}: ${({ clients: 'клиенты', rate: 'ставка', parts: 'цены деталей', tools: 'время работ', delivery: 'доставка' })[m.k] || m.k} ×${m.v} — ещё ${m.until - S.day + 1} дн.</div>`).join('');
-    s += `<h3>Правила игры</h3><div class="row"><label><input type="checkbox" data-c="set" data-k="interv" ${S.set.interv ? 'checked' : ''}> «Вмешательство мастера» на критических работах</label><label><input type="checkbox" data-c="set" data-k="tut" ${S.set.tut ? 'checked' : ''}> Подсказки Попса</label></div>`;
+    s += `<h3>Правила игры</h3><div>Язык</div>${WW.I18n.controls('changeLanguage')}<div class="row"><label><input type="checkbox" data-c="set" data-k="interv" ${S.set.interv ? 'checked' : ''}> «Вмешательство мастера» на критических работах</label><label><input type="checkbox" data-c="set" data-k="tut" ${S.set.tut ? 'checked' : ''}> Подсказки Попса</label></div>`;
     return s;
   };
   A.markup = (d, el) => { WW.S.set.markup = +el.value / 100; }; A.payLoan = d => G.payLoan(Math.round(+d.v));

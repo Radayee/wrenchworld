@@ -448,7 +448,7 @@
     const line = (wd, col, dash) => { c.strokeStyle = col; c.lineWidth = wd * s; c.setLineDash(dash || []); c.beginPath(); pa.pts.forEach((p, i) => { const q = X(p); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.stroke(); c.setLineDash([]); };
     line(7.8, '#f2f2f2'); line(7.8, '#b8392e', [1.4 * s, 1.4 * s]); line(6.6, '#3E4043'); line(.15, 'rgba(255,255,255,.18)', [2 * s, 2 * s]);
     if (pa.closed) { const a = pa.at(0), q = X(a); c.save(); c.translate(q[0], q[1]); c.rotate(a[2] + Math.PI / 2); for (let i = -3; i < 3; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#fff' : '#111'; c.fillRect(i * s * 1.1, -s * 1.1 + j * s * 1.1, s * 1.1, s * 1.1); } c.restore();
-      const pp = RC.pitPos(tk), qb = X(pp); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(qb[0] - 10 * s, qb[1] - 2.4 * s, 20 * s, 4.8 * s); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.strokeRect(qb[0] - 10 * s, qb[1] - 2.4 * s, 20 * s, 4.8 * s); c.fillStyle = 'rgba(255,255,255,.45)'; c.font = (2 * s) + 'px system-ui'; c.textAlign = 'center'; c.fillText('ПИТ-ЛЕЙН', qb[0], qb[1] - 3.2 * s); }
+      const pp = RC.pitPos(tk), qb = X(pp); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(qb[0] - 10 * s, qb[1] - 2.4 * s, 20 * s, 4.8 * s); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.strokeRect(qb[0] - 10 * s, qb[1] - 2.4 * s, 20 * s, 4.8 * s); c.fillStyle = 'rgba(255,255,255,.45)'; c.font = (2 * s) + 'px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n.text('ПИТ-ЛЕЙН'), qb[0], qb[1] - 3.2 * s); }
     return { X, s, pa };
   }
 
@@ -485,7 +485,7 @@
         if (night) { c.fillStyle = 'rgba(255,240,180,.25)'; c.beginPath(); c.moveTo(L / 2, -W / 2); c.lineTo(L / 2 + 6 * g.s, -W * 1.6); c.lineTo(L / 2 + 6 * g.s, W * 1.6); c.lineTo(L / 2, W / 2); c.fill(); }
         if (k.issues && k.issues.length) { c.fillStyle = 'rgba(240,240,240,.6)'; c.beginPath(); c.arc(-L / 2 - 4, 0, 4 + (now / 80 % 5), 0, 7); c.fill(); }
         c.restore();
-        if (k.you) { c.fillStyle = '#E3B23C'; c.font = 'bold 13px system-ui'; c.textAlign = 'center'; c.fillText('POPS', x, y - 12); }
+        if (k.you) { c.fillStyle = '#E3B23C'; c.font = 'bold 13px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n.text('POPS'), x, y - 12); }
       }
       if (night) { c.fillStyle = 'rgba(10,15,35,.35)'; c.fillRect(0, 0, cv.width, cv.height); }
       if (now - tw > 250 || st.over) {
@@ -514,7 +514,7 @@
       const hit = new Set(); if (x.cones) for (let j = 0; j < x.cones; j++) hit.add(7 + j * 11 + run * 3);
       cones.forEach((q, i) => { const p = g.X(q), down = hit.has(i) && k * 30 > i; c.fillStyle = down ? '#E53935' : '#f08a24'; c.beginPath(); if (down) { c.ellipse(p[0], p[1], 7, 4, .7, 0, 7); } else { c.moveTo(p[0], p[1] - 7); c.lineTo(p[0] + 5, p[1] + 5); c.lineTo(p[0] - 5, p[1] + 5); } c.fill(); });
       const p = pa.at(Math.min(.999, k * (2 - k) * .5 + k * .5)), q = g.X(p); c.save(); c.translate(q[0], q[1]); c.rotate(p[2]); c.fillStyle = '#fff'; c.fillRect(-14, -7, 28, 14); c.strokeStyle = '#E3B23C'; c.lineWidth = 3; c.strokeRect(-16, -9, 32, 18); c.restore();
-      c.fillStyle = '#fff'; c.font = 'bold 22px system-ui'; c.textAlign = 'left'; c.fillText('Попытка ' + (run + 1) + ': ' + (k * x.t).toFixed(2) + ' с', 20, 34);
+      c.fillStyle = '#fff'; c.font = 'bold 22px system-ui'; c.textAlign = 'left'; c.fillText(WW.I18n.text('Попытка ' + (run + 1) + ': ' + (k * x.t).toFixed(2) + ' с'), 20, 34);
       if (k >= 1) { rows.push(x); WW.A.play(x.cones ? 'bad' : 'done'); $('tower').innerHTML = '<div class="trow"><b>#</b><span>время</span><span>конусы</span><span>в зачёт</span></div>' + rows.map((y, i) => `<div class="trow ${y.tot === res.best && rows.length === 3 ? 'you' : ''}"><b>${i + 1}</b><span>${y.t.toFixed(3)}</span><span class="${y.cones ? 'bad' : ''}">${y.cones || '—'}</span><span>${y.tot.toFixed(3)}</span></div>`).join(''); run++; t0 = performance.now() + 600; if (run >= 3) { done = true; $('rend').innerHTML = `<div class="row" style="margin-top:8px"><span class="big">${h(res.text)}</span><span style="flex:1"></span>${finRow()}</div>`; WW.A.play(res.win ? 'win' : 'ping'); } }
     };
     MOD.timers.push(setInterval(() => { if (performance.now() >= t0) loop(); }, 33));
@@ -539,7 +539,7 @@
           return run >= o.et;
         };
         const a = lane(sy, you, 92, '#3B82F6', true), b = lane(so, opp, 168, '#b0563c', false);
-        c.fillStyle = '#fff'; c.font = '12px system-ui'; c.fillText('ТЫ', 8, 96); c.fillText('СОПЕРНИК', 8, 240);
+        c.fillStyle = '#fff'; c.font = '12px system-ui'; c.fillText(WW.I18n.text('ТЫ'), 8, 96); c.fillText(WW.I18n.text('СОПЕРНИК'), 8, 240);
         if ((a && b) || t > Math.max(sy, so) + Math.max(you.et, opp.et) + 1.5) {
           shown = true; WW.A.play(rd.win ? 'win' : 'bad');
           const slip = (o, me) => `<td>${me ? 'Ты' : h(opp.name)}</td><td class="r ${o.red ? 'bad' : ''}">${o.rt.toFixed(3)}${o.red ? ' фальстарт' : ''}</td><td class="r">${o.dnf ? 'сход: ' + h(o.dnf) : o.et.toFixed(3)}</td><td class="r">${o.dial.toFixed(2)}</td><td class="r ${o.bo ? 'bad' : ''}">${o.dnf ? '—' : (o.et - o.dial >= 0 ? '+' : '') + (o.et - o.dial).toFixed(3) + (o.bo ? ' брейкаут' : '')}</td><td class="r">${o.dnf ? '—' : o.mph + ' миль/ч'}</td>`;

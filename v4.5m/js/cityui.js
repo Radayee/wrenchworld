@@ -50,11 +50,11 @@
     c.restore();
     // подписи точек интереса
     c.font = 'bold 12px system-ui'; c.textAlign = 'center';
-    for (const l of city.lots) if (l.poi) { const q = X([l.x, l.y]), d = D.city[l.poi] || { i: '🏠', n: 'Мастерская' }; c.font = '18px system-ui'; c.fillText(d.i, q[0], q[1] + 6); if (cam.z > 2 || l.poi === UI.sub.poi) { c.font = 'bold 11px system-ui'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 3; c.strokeText(d.n.replace(/«|»/g, ''), q[0], q[1] + 22); c.fillText(d.n.replace(/«|»/g, ''), q[0], q[1] + 22); } if (l.poi === UI.sub.poi) { c.strokeStyle = '#E3B23C'; c.lineWidth = 2; c.beginPath(); c.arc(q[0], q[1], 16, 0, 7); c.stroke(); } c.fillStyle = '#fff'; }
-    for (const t of trips) { const p = t.pos || [city.lots[t.to].x, city.lots[t.to].y], q = X(p), pw = WW.P.byId(t.p); c.font = 'bold 11px system-ui'; c.fillStyle = '#ffe9a8'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 3; const tx = (pw ? pw.name.split(' ')[0] : '?') + (t.state === 'there' ? ' 📍' : ''); c.strokeText(tx, q[0], q[1] - 12); c.fillText(tx, q[0], q[1] - 12); }
+    for (const l of city.lots) if (l.poi) { const q = X([l.x, l.y]), d = D.city[l.poi] || { i: '🏠', n: 'Мастерская' }; c.font = '18px system-ui'; c.fillText(WW.I18n.text(d.i), q[0], q[1] + 6); if (cam.z > 2 || l.poi === UI.sub.poi) { c.font = 'bold 11px system-ui'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 3; c.strokeText(WW.I18n.text(d.n.replace(/«|»/g, '')), q[0], q[1] + 22); c.fillText(WW.I18n.text(d.n.replace(/«|»/g, '')), q[0], q[1] + 22); } if (l.poi === UI.sub.poi) { c.strokeStyle = '#E3B23C'; c.lineWidth = 2; c.beginPath(); c.arc(q[0], q[1], 16, 0, 7); c.stroke(); } c.fillStyle = '#fff'; }
+    for (const t of trips) { const p = t.pos || [city.lots[t.to].x, city.lots[t.to].y], q = X(p), pw = WW.P.byId(t.p); c.font = 'bold 11px system-ui'; c.fillStyle = '#ffe9a8'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 3; const tx = (pw ? pw.name.split(' ')[0] : '?') + (t.state === 'there' ? ' 📍' : ''); c.strokeText(WW.I18n.text(tx), q[0], q[1] - 12); c.fillText(WW.I18n.text(tx), q[0], q[1] - 12); }
     // легенда
     const away = city.cars.filter(car => CT.carPos(car, S.min).at !== 'home').length;
-    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(8, hh - 28, 330, 22); c.fillStyle = '#e8e4da'; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('Жителей с машинами: ' + city.cars.length + ' · сейчас не дома: ' + away + ' · ' + U.time(S.min), 16, hh - 13);
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(8, hh - 28, 330, 22); c.fillStyle = '#e8e4da'; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText(WW.I18n.text('Жителей с машинами: ' + city.cars.length + ' · сейчас не дома: ' + away + ' · ' + U.time(S.min)), 16, hh - 13);
     // участок, где сейчас сотрудник
     const there = trips.find(t => t.state === 'there'); UI.cityThere = there || null;
     const inset = $('cityLot'); if (inset) { if (there) { inset.style.display = 'block'; drawLot($('cityLotCv'), city.lots[there.to], there); const pw = WW.P.byId(there.p); $('cityLotT').textContent = '📍 ' + (pw ? pw.name : 'Сотрудник') + ' на месте: ' + ((D.city[city.lots[there.to].poi] || {}).n || 'частный дом') + ' — ' + there.what; } else inset.style.display = 'none'; }
@@ -64,7 +64,7 @@
     if (!cv) return; const c = cv.getContext('2d'), w = cv.width, hh = cv.height, poi = lot.poi, r = U.mk(lot.id * 977 + 3);
     c.fillStyle = '#5a6440'; c.fillRect(0, 0, w, hh); c.fillStyle = '#2d2e31'; c.fillRect(0, hh - 40, w, 40); c.strokeStyle = '#E8D36A'; c.setLineDash([14, 10]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, hh - 20); c.lineTo(w, hh - 20); c.stroke(); c.setLineDash([]);
     c.fillStyle = '#3E4043'; c.fillRect(w * .05, hh * .45, w * .9, hh * .55 - 40);
-    const bld = (x, y, bw, bh, col, sign) => { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x + 6, y + 6, bw, bh); c.fillStyle = col; c.fillRect(x, y, bw, bh); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, y, bw, 8); if (sign) { c.fillStyle = '#c0392b'; c.fillRect(x + bw * .15, y + bh - 18, bw * .7, 16); c.fillStyle = '#ffe9a8'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(sign, x + bw / 2, y + bh - 6); } };
+    const bld = (x, y, bw, bh, col, sign) => { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x + 6, y + 6, bw, bh); c.fillStyle = col; c.fillRect(x, y, bw, bh); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, y, bw, 8); if (sign) { c.fillStyle = '#c0392b'; c.fillRect(x + bw * .15, y + bh - 18, bw * .7, 16); c.fillStyle = '#ffe9a8'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n.text(sign), x + bw / 2, y + bh - 6); } };
     const car = (x, y, col, a) => { c.save(); c.translate(x, y); c.rotate(a || -Math.PI / 2); c.scale(9, 9); R.drawCarTop(c, fake(U.pick(['caprio', 'square', 'kay', 'camria', 'meridian'], r), col), { flat: 1 }); c.restore(); };
     const cols = ['#b4322b', '#2e5d8f', '#e9e7e0', '#1f2226', '#6b7a3a', '#c9a227', '#b5b9bd'];
     if (poi === 'junk') { bld(w * .05, 20, w * .25, hh * .3, '#5d584f', 'PULL-A-PART'); for (let i = 0; i < 14; i++) car(w * .38 + (i % 7) * 52, 60 + Math.floor(i / 7) * 70, U.pick(['#7a4a2a', '#5d6166', '#6b5136', '#8a8d90'], r), r() * 3); }
@@ -74,7 +74,7 @@
     else if (poi === 'strip') { c.fillStyle = '#2d2e31'; c.fillRect(20, hh * .3, w - 40, 60); c.fillStyle = '#fff'; c.fillRect(60, hh * .3, 4, 60); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff' : '#111'; c.fillRect(w - 60, hh * .3 + i * 7.5, 8, 7.5); } car(90, hh * .3 + 15, '#b4322b', 0); car(90, hh * .3 + 45, '#2e5d8f', 0); bld(w * .7, 20, 120, 50, '#5d6166', 'NORWALK'); }
     else { c.fillStyle = '#55704a'; c.fillRect(0, 0, w, hh - 40); bld(w * .25, 30, w * .4, hh * .4, lot.col || '#7a4a3a', null); c.fillStyle = '#4a4c4f'; c.fillRect(w * .75, hh * .3, 50, hh * .7 - 40); car(w * .75 + 25, hh * .55, U.pick(cols, r)); }
     // наш человек
-    car(w * .5, hh - 30, '#E3B23C', 0); c.fillStyle = '#ffe9a8'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText('наша машина', w * .5, hh - 48);
+    car(w * .5, hh - 30, '#E3B23C', 0); c.fillStyle = '#ffe9a8'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n.text('наша машина'), w * .5, hh - 48);
   }
   // вкладка «Город»: карта вместо схемы
   const baseCity = UI.views.city;

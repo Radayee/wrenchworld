@@ -24,6 +24,24 @@
   WW.on('save', () => MOD.saveTo('auto'));
 
   // ---------- меню ----------
+  MOD.chooseLanguage = function (launch) {
+    MOD.show('<h1>WRENCH<span class="acc">WORLD</span></h1>' +
+      '<h2 translate="no"><span lang="en">Choose your language</span> / <span lang="ru">Выбери язык</span></h2>' +
+      WW.I18n.controls('chooseLanguage'), '', 'language');
+    const box = $('modalBox');
+    box.querySelector('[data-lang="' + WW.I18n.preferred + '"]').focus();
+    A.chooseLanguage = d => {
+      WW.I18n.select(d.lang);
+      MOD.hide();
+      delete A.chooseLanguage;
+      launch();
+    };
+  };
+  A.changeLanguage = d => {
+    WW.I18n.select(d.lang);
+    if (MOD.key === 'menu') MOD.menu();
+    else UI.render(true);
+  };
   MOD.menu = function () {
     const run = WW.started && WW.S && WW.S.phase !== 'over', am = MOD.meta('auto');
     let s = `<h1>WRENCH<span class="acc">WORLD</span></h1><div class="mut" style="margin-bottom:14px">Колони-сим про собственный автосервис · Rust Belt · v4.5m (ранний доступ)</div><div class="menu">`;
@@ -33,6 +51,7 @@
     if (run) s += `<button class="btn" data-a="mSaves" data-m="save">Сохранить</button>`;
     s += `<button class="btn" data-a="mSaves" data-m="load">Загрузить</button><button class="btn" data-a="mHelp">Как играть</button></div>
       <div class="row" style="margin-top:14px"><span class="mut">Громкость</span><input type="range" min="0" max="100" value="${Math.round(WW.A.vol * 100)}" data-i="vol"><span class="mut sm" style="margin-left:auto">Автосохранение — каждое игровое утро</span></div>`;
+    s += '<h3>Язык</h3>' + WW.I18n.controls('changeLanguage');
     MOD.show(s, '', 'menu');
   };
   A.menu = () => { if (MOD.open && MOD.key === 'menu') { if (WW.started) MOD.hide(); } else if (!MOD.open) MOD.menu(); };
@@ -40,7 +59,7 @@
   A.mLoad = d => { if (!MOD.loadFrom(d.s)) G.toast && WW.S && G.toast('Сейв не найден или повреждён.', 'bad'); };
   A.mSaves = d => {
     const mode = d.m; let s = `<h2>${mode === 'save' ? 'Сохранить игру' : 'Загрузить игру'}</h2><div class="menu">`;
-    for (const sl of (mode === 'save' ? ['1', '2', '3'] : ['auto', '1', '2', '3'])) { const m = MOD.meta(sl); s += `<button class="btn" data-a="${mode === 'save' ? 'mSave' : 'mLoad'}" data-s="${sl}" ${!m && mode === 'load' ? 'disabled' : ''}>${sl === 'auto' ? 'Автосейв' : 'Слот ' + sl}: ${m ? h(m.scn) + ' · ' + h(m.date) + ' · ' + $m(m.money) + ' · реп. ' + m.rep + ' <span class="mut sm">(' + new Date(m.at).toLocaleString('ru-RU') + ')</span>' : '<span class="mut">пусто</span>'}</button>`; }
+    for (const sl of (mode === 'save' ? ['1', '2', '3'] : ['auto', '1', '2', '3'])) { const m = MOD.meta(sl); s += `<button class="btn" data-a="${mode === 'save' ? 'mSave' : 'mLoad'}" data-s="${sl}" ${!m && mode === 'load' ? 'disabled' : ''}>${sl === 'auto' ? 'Автосейв' : 'Слот ' + sl}: ${m ? h(m.scn) + ' · ' + h(m.date) + ' · ' + $m(m.money) + ' · реп. ' + m.rep + ' <span class="mut sm">(' + new Date(m.at).toLocaleString(WW.I18n.language === 'en' ? 'en-US' : 'ru-RU') + ')</span>' : '<span class="mut">пусто</span>'}</button>`; }
     MOD.show(s + `</div><div class="row" style="margin-top:12px">${btnB('← Назад', 'mBack')}</div>`, '', 'sub');
   };
   A.mSave = d => { if (MOD.saveTo(d.s)) { MOD.hide(); G.toast('Сохранено в слот ' + d.s + '.', 'good'); } };
@@ -215,7 +234,7 @@
             return run >= o.et || (o.dnf && run > o.et);
           };
           const a = lane(sy, you, 92, '#3B82F6', true), b = lane(so, opp, 168, '#b0563c', false);
-          c.fillStyle = '#fff'; c.font = '12px system-ui'; c.fillText('ТЫ', 8, 96); c.fillText('СОПЕРНИК', 8, 240);
+          c.fillStyle = '#fff'; c.font = '12px system-ui'; c.fillText(WW.I18n.text('ТЫ'), 8, 96); c.fillText(WW.I18n.text('СОПЕРНИК'), 8, 240);
           if ((a && b || t > Math.max(sy, so) + Math.max(you.et, opp.et) + 1.5) && !shown) {
             shown = true; WW.A.play(rd.win ? 'win' : 'bad'); const slip = (o, me) => `<td>${me ? 'Ты' : h(opp.name)}</td><td class="r ${o.red ? 'bad' : ''}">${o.rt.toFixed(3)}${o.red ? ' фальстарт' : ''}</td><td class="r">${o.dnf ? 'сход: ' + h(o.dnf) : o.et.toFixed(3)}</td><td class="r">${o.dial.toFixed(2)}</td><td class="r ${o.bo ? 'bad' : ''}">${o.dnf ? '—' : (o.et - o.dial >= 0 ? '+' : '') + (o.et - o.dial).toFixed(3) + (o.bo ? ' брейкаут' : '')}</td><td class="r">${o.dnf ? '—' : o.mph + ' миль/ч'}</td>`;
             $('rres').innerHTML = `<table style="margin-top:8px"><tr><th>Тайм-слип</th><th class="r">Реакция</th><th class="r">Время</th><th class="r">Dial-in</th><th class="r">От прогноза</th><th class="r">Финиш</th></tr><tr>${slip(you, 1)}</tr><tr>${slip(opp, 0)}</tr></table>` + (ri < res.rounds.length - 1 ? `<div class="row" style="margin-top:10px"><span class="big good">Проходим дальше!</span><span style="flex:1"></span>${btnB('Следующий заезд →', 'raceNext', 'pri')}</div>` : fin());

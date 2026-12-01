@@ -55,11 +55,11 @@
       if (it.gone) { c.strokeStyle = '#ff5a4d'; c.beginPath(); c.moveTo(r[0], r[1]); c.lineTo(r[0] + r[2], r[1] + r[3]); c.moveTo(r[0] + r[2], r[1]); c.lineTo(r[0], r[1] + r[3]); c.stroke(); }
       UI.bpHits.push({ r, it });
     }
-    c.fillStyle = '#CFE3F7'; c.font = '11px system-ui'; c.textAlign = 'left'; c.fillText(m.make.toUpperCase() + ' ' + m.name.toUpperCase() + ' · ' + car.year + ' · ' + VIEWS.find(v => v[0] === view)[1].toUpperCase(), 10, 15);
-    c.textAlign = 'right'; c.fillText('VIN ' + car.vin, w - 10, 15);
+    c.fillStyle = '#CFE3F7'; c.font = '11px system-ui'; c.textAlign = 'left'; c.fillText(WW.I18n.text(m.make.toUpperCase() + ' ' + m.name.toUpperCase() + ' · ' + car.year + ' · ' + VIEWS.find(v => v[0] === view)[1].toUpperCase()), 10, 15);
+    c.textAlign = 'right'; c.fillText(WW.I18n.text('VIN ' + car.vin), w - 10, 15);
     // легенда
     const lg = [['#6b7280', 'неизвестно'], ['hsl(0,72%,46%)', '0%'], ['hsl(60,72%,46%)', '50%'], ['hsl(120,72%,46%)', '100%']]; let lx = 10; c.textAlign = 'left';
-    for (const g of lg) { c.fillStyle = g[0]; c.fillRect(lx, hh - 16, 12, 10); c.fillStyle = '#CFE3F7'; c.fillText(g[1], lx + 16, hh - 7); lx += 26 + g[1].length * 6; }
+    for (const g of lg) { c.fillStyle = g[0]; c.fillRect(lx, hh - 16, 12, 10); c.fillStyle = '#CFE3F7'; c.fillText(WW.I18n.text(g[1]), lx + 16, hh - 7); lx += 26 + c.measureText(WW.I18n.text(g[1])).width; }
     if (!cv.dataset.hov) { cv.dataset.hov = 1; cv.addEventListener('mousemove', e => { const rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) * cv.width / rc.width, y = (e.clientY - rc.top) * cv.height / rc.height; let hit = null; for (const k of UI.bpHits || []) if (x >= k.r[0] && x <= k.r[0] + k.r[2] && y >= k.r[1] && y <= k.r[1] + k.r[3]) hit = k; if (!hit) { cv.dataset.tip = ''; return; } const it = hit.it; cv.dataset.tip = it.panel ? it.name + ' — ' + Math.round(it.mid) + '%\nВмятины: ' + Math.round(100 - it.panel.dent) + '% · краска ' + Math.round(it.panel.paint) + '% · ржавчина ' + Math.round(it.panel.rust) + '%' : it.name + ' — ' + (it.gone ? 'снят' : it.fog > 60 ? 'состояние неизвестно' : it.n.lo + '–' + it.n.hi + '%') + (it.n && it.n.grade ? '\nГрейд: ' + D.grades[it.n.grade].n : ''); }); }
   };
   UI.bpControls = function () {
