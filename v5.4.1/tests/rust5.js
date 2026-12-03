@@ -13,3 +13,9 @@ O.finishJob(o, jd, pw); assert.equal(car.body[pid].rust, 0, 'панель очи
 // рост с нуля: не появляется мелочь 0..5
 car.rust.floor.r = 0; delete car.rust.floor.acc; let seen0 = false, bad = 0; for (let d = 0; d < 600; d++) { C.decay(car, 1, 1); const r = car.rust.floor.r; if (r === 0) seen0 = true; if (r > 0 && r <= 5) bad++; } assert.equal(bad, 0, 'рост с нуля не даёт значений 0..5'); assert.ok(car.rust.floor.r > 5, 'ржавчина со временем возвращается: ' + car.rust.floor.r);
 console.log('Ржавчина ≤5% → 0 — OK (макс. остаток зональной заплатки:', worst.toFixed(1) + ')');
+// старое сохранение: мелкая ржавчина округляется при загрузке
+{ G.newGame('legacy', 77); const S2 = globalThis.WW.S; const o2 = O.arrive({ type: 'client', min: 500 }); const c2 = S2.cars[o2.car];
+  c2.rust.sills.r = 1.5; c2.rust.floor.r = 4.9; c2.rust.doors.r = 5.5; c2.rust.doors.hi = 100; for (const id in c2.body) { c2.body[id].rust = 2; }
+  const json = JSON.stringify(S2); assert.ok(G.load(json)); const c3 = globalThis.WW.S.cars[o2.car];
+  assert.equal(c3.rust.sills.r, 0); assert.equal(c3.rust.floor.r, 0); assert.equal(c3.rust.doors.r, 5.5, 'выше 5% не трогаем'); for (const id in c3.body) assert.equal(c3.body[id].rust, 0);
+  console.log('Загрузка сохранения: ржавчина ≤5% → 0 — OK'); }

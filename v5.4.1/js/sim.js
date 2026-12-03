@@ -358,6 +358,8 @@
     }
     if (s.v < 5) { for (const id in s.cars) D.migrateCar(s.cars[id]); for (const it of s.parts) if (it.node === 'lights') it.node = 'hl_fl'; for (const id in s.orders) for (const j of s.orders[id].jobs) if (j.node === 'lights') j.node = 'hl_fl'; s.v = 5; }
     if (WW.X && WW.X.migrate) WW.X.migrate(s);
+    // v5.4.1: ржавчины меньше 5% не бывает — прогоняем все машины сохранения (и лоты на рынке)
+    if (WW.B && WW.B.snapRust) { const seen = new Set(), walk = (o, d) => { if (!o || typeof o !== 'object' || seen.has(o) || d > 6) return; seen.add(o); if (o.rust && typeof o.rust === 'object' && o.rust.sills) WW.B.snapRust(o); for (const k in o) walk(o[k], d + 1); }; walk(s, 0); }
     N.dirty(); return true;
   };
 

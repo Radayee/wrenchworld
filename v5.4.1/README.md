@@ -22,7 +22,7 @@
 ### v5.4.1
 
 - Rust patches on the body are drawn only above 15% rust (before, large patches showed even at 5%).
-- Rust under 5% no longer exists: after a repair, and on newly generated cars, up to 5% is rounded to 0%, so rust can be removed completely. Rust that has been fully removed returns over time as a visible patch rather than a trace.
+- Rust under 5% no longer exists: after a repair, and on newly generated cars, up to 5% is rounded to 0%, so rust can be removed completely. Loading any save rounds rust of 5% or less to 0% on every car. Rust that has been fully removed returns over time as a visible patch rather than a trace.
 
 ### v5.4
 

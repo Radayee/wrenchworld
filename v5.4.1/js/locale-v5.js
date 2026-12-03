@@ -918,5 +918,6 @@ Object.assign(WW.english, {
   "пятна ржавчины на кузове рисуются только когда её больше 15%. раньше крупные пятна было видно даже при 5%.": "Rust patches on the body are drawn only above 15% rust. Before, big patches showed even at 5%.",
   "ржавчины меньше 5% больше не бывает: после ремонта остаток до 5% округляется до нуля, и убрать её можно полностью. у новых машин тоже.": "There is no such thing as under 5% rust any more: after a repair, anything up to 5% is rounded down to zero, so you can remove it completely. New cars too.",
   "если ржавчины нет совсем, она появляется снова не мелочью, а сразу заметным пятном: со временем, как и раньше.": "Once rust is fully gone, it comes back over time not as a trace but as a visible patch, as before.",
-  "пятна ржавчины видны только выше 15%, а остаток до 5% после ремонта округляется до нуля.": "Rust patches show only above 15%, and up to 5% left after a repair is rounded to zero."
+  "пятна ржавчины видны только выше 15%, а остаток до 5% после ремонта округляется до нуля.": "Rust patches show only above 15%, and up to 5% left after a repair is rounded to zero.",
+  "при загрузке любого сохранения ржавчина 5% и меньше сразу округляется до нуля у всех машин, в том числе у лотов на рынке.": "Loading any save rounds rust of 5% or less down to zero on every car, including market listings."
 });
