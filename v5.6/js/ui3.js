@@ -139,7 +139,7 @@
     const inside = (gx, gy) => { const x = (gx + .5) / GW, y = (gy + .5) / GH; return x > .06 && x < .94 && y > .08 && y < .92 && !(e.type !== 'rust' && x > .62 && x < .86 && y > .16 && y < .44 && j.panel && /^d/.test(j.panel)); };
     const dents = [];
     if (e.type === 'rust') for (let k = 0; k < 7; k++) { const cx = .12 + r() * .76, cy = .15 + r() * .7, rad = .05 + r() * .08; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { const dx = (gx + .5) / GW - cx, dy = ((gy + .5) / GH - cy) * .56, d2 = Math.hypot(dx, dy); if (d2 < rad && inside(gx, gy)) cells[gy * GW + gx] = Math.max(cells[gy * GW + gx], 1 - d2 / rad * .5); } }
-    if (e.type === 'dent') for (let k = 0; k < 5; k++) dents.push({ x: .15 + r() * .7, y: .2 + r() * .6, d: .6 + r() * .4, rad: .06 + r() * .05 });
+    if (e.type === 'dent') for (let k = 0, g = 0; k < 5 && g < 200; g++) { const dx = .15 + r() * .7, dy = .2 + r() * .6; if (dx > .56 && dx < .92 && dy > .1 && dy < .5 && j.panel && /^d/.test(j.panel)) continue; dents.push({ x: dx, y: dy, d: .6 + r() * .4, rad: .06 + r() * .05 }); k++; }   // не в окне двери
     const total = (() => { let n = 0; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) if (inside(gx, gy)) n++; return n; })(), rust0 = cells.reduce((a, b) => a + b, 0);
     const pos = ev => { const rc = cv.getBoundingClientRect(); mx = (ev.clientX - rc.left) / rc.width; my = (ev.clientY - rc.top) / rc.height; };
     cv.addEventListener('pointerdown', ev => { down = true; pos(ev); if (e.type === 'dent') hammer(); }); window.addEventListener('pointerup', () => { down = false; }); cv.addEventListener('pointermove', pos);
@@ -164,6 +164,7 @@
       if (e.type === 'rust' && down && Math.random() < .5) WW.A.play('weld');
       // рисование
       c.fillStyle = '#22252a'; c.fillRect(0, 0, cv.width, cv.height);
+      if (e.type !== 'rust' && j.panel && /^d/.test(j.panel)) { c.fillStyle = '#2d3a44'; c.fillRect(.62 * cv.width, .16 * cv.height, .24 * cv.width, .28 * cv.height); c.strokeStyle = '#555c63'; c.lineWidth = 3; c.strokeRect(.62 * cv.width, .16 * cv.height, .24 * cv.width, .28 * cv.height); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillText && c.fillRect(.64 * cv.width, .18 * cv.height, .06 * cv.width, .24 * cv.height); }
       for (let yy = 0; yy < GH; yy++) for (let xx = 0; xx < GW; xx++) { if (!inside(xx, yy)) continue; const i = yy * GW + xx, v = cells[i];
         if (e.type === 'paint') c.fillStyle = v > 2.2 ? '#c0392b' : v > 1.8 ? '#e6a23c' : v > .7 ? color : v > .3 ? 'rgba(160,165,170,' + (.4 + v * .5) + ')' : '#8a8f94';
         else if (e.type === 'rust') c.fillStyle = heat[i] > 50 ? '#0c0c0c' : v > 0 ? 'rgb(' + (110 + v * 60 | 0) + ',' + (60 + v * 20 | 0) + ',22)' : heat[i] > .5 ? '#b0b5ba' : '#9ea3a8';
