@@ -20,7 +20,7 @@
   // ржавчины меньше 5% не бывает: после ремонта и при создании округляем до нуля
   B.snapRust = function (car) {
     if (car.rust) for (const z in car.rust) { const R = car.rust[z]; if (R.r <= 5) { R.r = 0; R.lo = 0; R.hi = Math.min(R.hi, 1); } }
-    if (car.body) for (const id in car.body) if (car.body[id].rust <= 5) car.body[id].rust = 0;
+    if (car.body) for (const id in car.body) { if (car.body[id].rust <= 5) car.body[id].rust = 0; if (car.body[id].dent < 100 && car.body[id].dent >= 95) car.body[id].dent = 100; }   // вмятин меньше 5% не бывает: считаем панель ровной
   };
   B.sync = function (car) {
     if (!car.body) return; const n = car.nodes.panels, zs = {}; let s = 0, k = 0;
@@ -140,7 +140,7 @@
       const L = WW.S.panelParts = WW.S.panelParts || [], truth = Math.round(B.cond(pn));
       L.push({ id: WW.S.nextId++, panel: j.panel, model: car.model, truth, color: pn.color || car.color, nos: false, from: 'снято с ' + C.name(car), price: 0 }); pn.off = true; WW.X.add('gen', .1, car.x, car.y);
     }
-    else if (j.key === 'dent') pn.dent = Math.min(100, pn.dent + (100 - pn.dent) * (.5 + .45 * Q / 100));
+    else if (j.key === 'dent') { pn.dent = Math.min(100, pn.dent + (100 - pn.dent) * (.5 + .45 * Q / 100)); if (pn.dent >= 95) pn.dent = 100; }
     else if (j.key === 'derust') { pn.rust = Math.max(0, pn.rust * (.45 - .4 * Q / 100)); if (pn.rust <= 5) pn.rust = 0; pn.paint = Math.min(pn.paint, 35); WW.X.add('metal', .4, car.x, car.y); WW.X.add('gen', .3, car.x, car.y); }
     else if (j.key === 'paint') { pn.paint = Math.max(pn.paint, Math.min(B.paintCap(), 55 + Q * .45)); pn.color = (j.color && j.color[1] !== car.color) ? j.color[1] : null; if (pn.rust > 25) pn.rust *= 1.05; car.detail = Math.max(car.detail, .7); WW.X.add('gen', .4, car.x, car.y); }
     else if (j.key === 'swap' && j.panelPart != null) {
