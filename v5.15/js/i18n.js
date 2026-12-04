@@ -12,7 +12,7 @@
   let language = 'ru';
   let preferred;
   try { preferred = localStorage.getItem(storageKey); } catch {}
-  if (!['ru', 'en'].includes(preferred)) preferred = /^ru\b/i.test(navigator.language) ? 'ru' : 'en';
+  if (!['ru', 'en'].includes(preferred)) preferred = 'en';
 
   function english(source) {
     if (!/[а-яё]/i.test(source)) return source;
@@ -60,6 +60,7 @@
       if (node.parentElement && !node.parentElement.closest(skip)) update(node, null);
       return;
     }
+    if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'TEXTAREA') { if (node.hasAttribute('placeholder')) update(node, 'placeholder'); return; }
     if (node.nodeType !== Node.ELEMENT_NODE || node.closest(skip)) return;
     for (const name of attributes) if (node.hasAttribute(name)) update(node, name);
     for (const child of node.childNodes) visit(child);

@@ -5,23 +5,59 @@
   const $ = id => document.getElementById(id), h = U.esc, $m = U.money, A = UI.act;
   const KEY = 'ww_release_v515_', PREVS = ['ww_release_v514_', 'ww_release_v513_', 'ww_release_v512_', 'ww_release_v511_', 'ww_release_v510_', 'ww_release_v59_', 'ww_release_v58_', 'ww_release_v57_', 'ww_release_v56_', 'ww_release_v55_', 'ww_release_v541_', 'ww_release_v54_', 'ww_release_v53_', 'ww_release_v521_', 'ww_release_v52_', 'ww_release_v51_', 'ww_release_v50_'], SLOTS = ['auto', '1', '2', '3'];
   // v5.9 продолжает сейвы v5.8 (потом v5.7); v5.8 продолжал сейвы v5.7 (потом v5.6 (потом v5.5 (потом v5.4.1 (потом v5.4, v5.3 (а если их нет — v5.2.1, v5.2, потом v5.1 и v5.0): при первом запуске копирует их к себе, оригиналы не трогает
+  // v5.15: сейвы лежат сжатыми. localStorage даёт около 5 МБ на сайт, несжатые слоты быстро упираются в квоту.
+  // LZW по байтам UTF-8 блоками по 200 КБ, коды хранятся как символы UTF-16 (всегда меньше 0xD800), блоки разделены U+FFFF. Старые несжатые сейвы читаются как раньше.
+  const ZP = 'z1:', ZMAX = 0xD7FF, ZSEP = '￿', ZBLK = 200000;
+  MOD.pack = function (str) {
+    if (typeof TextEncoder === 'undefined' || typeof str !== 'string') return str;
+    try {
+      const b = new TextEncoder().encode(str), blocks = [];
+      for (let s = 0; s < b.length; s += ZBLK) {
+        const d = new Map(); let n = 256, w = String.fromCharCode(b[s]), out = '';
+        const code = x => x.length === 1 ? x.charCodeAt(0) : d.get(x);
+        for (let i = s + 1, e = Math.min(b.length, s + ZBLK); i < e; i++) {
+          const c = String.fromCharCode(b[i]), wc = w + c;
+          if (d.has(wc)) w = wc; else { out += String.fromCharCode(code(w)); if (n < ZMAX) d.set(wc, n++); w = c; }
+        }
+        blocks.push(out + String.fromCharCode(code(w)));
+      }
+      return ZP + blocks.join(ZSEP);
+    } catch (e) { return str; }
+  };
+  MOD.unpack = function (s) {
+    if (typeof s !== 'string' || !s.startsWith(ZP)) return s;
+    const parts = s.slice(ZP.length).split(ZSEP), bytes = []; let total = 0;
+    for (const p of parts) {
+      if (!p.length) continue; const d = []; let w = String.fromCharCode(p.charCodeAt(0)), res = [w];
+      const ent = k => k < 256 ? String.fromCharCode(k) : d[k - 256];
+      w = ent(p.charCodeAt(0)); res = [w];
+      for (let i = 1; i < p.length; i++) {
+        const k = p.charCodeAt(i); let e = k < 256 ? String.fromCharCode(k) : (k - 256 < d.length ? d[k - 256] : w + w[0]);
+        res.push(e); if (256 + d.length < ZMAX) d.push(w + e[0]); w = e;
+      }
+      const str = res.join(''); bytes.push(str); total += str.length;
+    }
+    const u = new Uint8Array(total); let o = 0; for (const str of bytes) for (let i = 0; i < str.length; i++) u[o++] = str.charCodeAt(i);
+    return new TextDecoder().decode(u);
+  };
+  // ---------- сейвы ----------
   // v5.15: переносим по слотам. Если в этой версии уже есть, например, автосейв новой игры, ручные слоты предыдущей версии всё равно приедут; занятые слоты не трогаем
-  try { const PREV = PREVS.find(pv => SLOTS.some(sl => localStorage.getItem(pv + 'save_' + sl))); if (PREV) for (const sl of SLOTS) { if (localStorage.getItem(KEY + 'save_' + sl)) continue; for (const k of ['save_', 'meta_']) { const v = localStorage.getItem(PREV + k + sl); if (v != null) try { localStorage.setItem(KEY + k + sl, v); } catch (e) { } } } } catch (e) { }
+  try { const PREV = PREVS.find(pv => SLOTS.some(sl => localStorage.getItem(pv + 'save_' + sl))); if (PREV) for (const sl of SLOTS) { if (localStorage.getItem(KEY + 'save_' + sl)) continue; for (const k of ['save_', 'meta_']) { const v = localStorage.getItem(PREV + k + sl); if (v != null) try { localStorage.setItem(KEY + k + sl, k === 'save_' ? MOD.pack(MOD.unpack(v)) : v); } catch (e) { } } } } catch (e) { }
   MOD.show = function (html, cls, key) { MOD.clear(); const b = $('modalBox'); b.className = cls || ''; b.innerHTML = html; $('modal').classList.remove('hidden'); MOD.open = true; MOD.key = key || null; b.scrollTop = 0; };
   MOD.hide = function () { MOD.clear(); $('modal').classList.add('hidden'); MOD.open = false; MOD.key = null; MOD.onKey = null; };
   MOD.clear = function () { MOD.timers.forEach(t => { clearInterval(t); clearTimeout(t); cancelAnimationFrame(t); }); MOD.timers = []; };
   const every = (f, ms) => { const t = setInterval(f, ms); MOD.timers.push(t); return t; };
   const later = (f, ms) => { const t = setTimeout(f, ms); MOD.timers.push(t); return t; };
 
-  // ---------- сейвы ----------
+
   MOD.saveTo = function (slot) {
     const S = WW.S; if (!S) return false;
-    try { localStorage.setItem(KEY + 'save_' + slot, G.save()); localStorage.setItem(KEY + 'meta_' + slot, JSON.stringify({ date: G.date(), money: Math.round(S.money), rep: Math.round(G.rep()), scn: D.scenarios[S.scn] ? D.scenarios[S.scn].n : '', at: Date.now() })); return true; }
+    try { localStorage.setItem(KEY + 'save_' + slot, MOD.pack(G.save())); localStorage.setItem(KEY + 'meta_' + slot, JSON.stringify({ date: G.date(), money: Math.round(S.money), rep: Math.round(G.rep()), scn: D.scenarios[S.scn] ? D.scenarios[S.scn].n : '', at: Date.now() })); return true; }
     catch (e) { G.toast('Не удалось сохранить: ' + e.message, 'bad'); return false; }
   };
   MOD.meta = function (slot) { try { return JSON.parse(localStorage.getItem(KEY + 'meta_' + slot)); } catch (e) { return null; } };
   MOD.loadFrom = function (slot) {
-    try { const j = localStorage.getItem(KEY + 'save_' + slot); if (!j || !G.load(j)) return false; WW.started = true; MOD.hide(); UI.close(); UI.setSpeed(0); R.fit(); UI.pops(null); UI.hud(true); if (WW.S.phase === 'summary') MOD.summary(); else if (WW.S.phase === 'over') MOD.over(); else if (WW.S.phase === 'race') MOD.race(); G.toast('Игра загружена. Стоит на паузе — жми Пробел.', 'info'); return true; }
+    try { const j = localStorage.getItem(KEY + 'save_' + slot); if (!j || !G.load(MOD.unpack(j))) return false; WW.started = true; MOD.hide(); UI.close(); UI.setSpeed(0); R.fit(); UI.pops(null); UI.hud(true); if (WW.S.phase === 'summary') MOD.summary(); else if (WW.S.phase === 'over') MOD.over(); else if (WW.S.phase === 'race') MOD.race(); G.toast('Игра загружена. Стоит на паузе — жми Пробел.', 'info'); return true; }
     catch (e) { G.toast('Сейв не загрузился: ' + (e && e.message ? e.message : e) + '. Он остался в браузере, ничего не удалено.', 'bad'); return false; }
   };
   WW.on('save', () => MOD.saveTo('auto'));
@@ -308,18 +344,27 @@
   MOD.importSaves = function (text) {
     let o; try { o = JSON.parse(text); } catch (e) { return { n: 0, err: 'не похоже на сейвы: ' + e.message }; }
     const src = o && o.saves ? o.saves : o; if (!src || typeof src !== 'object') return { n: 0, err: 'в тексте нет сейвов' };
-    const order = [KEY].concat(PREVS), pre = k => (k.match(/^(ww_release_v\d+_)/) || [])[1]; let n = 0;
-    for (const sl of SLOTS) {
+    const order = [KEY].concat(PREVS); let n = 0, fail = '';
+    // сначала ручные слоты, автосейв последним: если место кончится, пострадает он
+    for (const sl of ['1', '2', '3', 'auto']) {
       const have = order.find(pv => typeof src[pv + 'save_' + sl] === 'string'); if (!have) continue;
-      try { localStorage.setItem(KEY + 'save_' + sl, src[have + 'save_' + sl]); if (typeof src[have + 'meta_' + sl] === 'string') localStorage.setItem(KEY + 'meta_' + sl, src[have + 'meta_' + sl]); n++; } catch (e) { return { n, err: 'браузер не дал записать: ' + e.message }; }
+      try { localStorage.setItem(KEY + 'save_' + sl, MOD.pack(MOD.unpack(src[have + 'save_' + sl]))); if (typeof src[have + 'meta_' + sl] === 'string') localStorage.setItem(KEY + 'meta_' + sl, src[have + 'meta_' + sl]); n++; }
+      catch (e) { fail = /quota/i.test(String(e && (e.name + ' ' + e.message))) ? 'не хватило места в браузере для слота ' + sl + '. Сейвы сжимаются, но старые копии занимают место: удали сейвы старых версий (кнопка ниже) и повтори' : 'браузер не дал записать слот ' + sl + ': ' + (e && e.message); break; }
     }
-    return { n, err: n ? '' : 'в тексте нет ни одного сейва' };
+    return { n, err: fail || (n ? '' : 'в тексте нет ни одного сейва') };
+  };
+  // освободить место: удалить сейвы всех версий кроме текущей. Двойное нажатие, откатить нельзя
+  MOD.purgeOld = function () {
+    let n = 0; try { const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ww_release_v\d+_(save|meta)_(auto|1|2|3)$/.test(k) && !k.startsWith(KEY)) del.push(k); } for (const k of del) { localStorage.removeItem(k); n++; } } catch (e) { }
+    return n;
   };
   A.mTransfer = () => {
     const have = ['auto', '1', '2', '3'].filter(sl => MOD.meta(sl)).length;
-    MOD.show(`<h2>Перенос сейвов</h2><p class="sm mut">Сейвы живут в браузере и привязаны к сайту. Чтобы перенести их, например из GitHub Pages в артефакт: на старом месте нажми «Скопировать сейвы» (или скачай файл), на новом вставь текст в поле и нажми «Загрузить из текста». Слоты, которые есть в тексте, заменят слоты в этой версии.</p><p class="sm">Сейчас в этой версии слотов: <b>${have}</b>.</p><div class="row" style="gap:6px">${btnB('📋 Скопировать сейвы', 'mExport', 'sm')}${btnB('⬇ Скачать файл', 'mExportFile', 'sm')}${btnB('📂 Выбрать файл', 'mImportFile', 'sm')}</div><textarea id="xferText" rows="6" style="width:100%;margin-top:8px;font:12px monospace" placeholder="Сюда вставь сейвы, если переносишь"></textarea><div class="row" style="margin-top:8px">${btnB('Загрузить из текста', 'mImportText', 'pri')}${btnB('← Назад', 'mSaves', '', { m: 'load' })}</div><div id="xferMsg" class="sm" style="margin-top:6px"></div>`, '', 'sub');
+    MOD.show(`<h2>Перенос сейвов</h2><p class="sm mut">Сейвы живут в браузере и привязаны к сайту. Чтобы перенести их, например из GitHub Pages в артефакт: на старом месте нажми «Скопировать сейвы» (или скачай файл), на новом вставь текст в поле и нажми «Загрузить из текста». Слоты, которые есть в тексте, заменят слоты в этой версии.</p><p class="sm">Сейчас в этой версии слотов: <b>${have}</b>.</p><div class="row" style="gap:6px">${btnB('📋 Скопировать сейвы', 'mExport', 'sm')}${btnB('⬇ Скачать файл', 'mExportFile', 'sm')}${btnB('📂 Выбрать файл', 'mImportFile', 'sm')}</div><textarea id="xferText" rows="6" style="width:100%;margin-top:8px;font:12px monospace" placeholder="Сюда вставь сейвы, если переносишь"></textarea><div class="row" style="margin-top:8px">${btnB('Загрузить из текста', 'mImportText', 'pri')}${btnB('🗑 Удалить сейвы старых версий', 'mPurge', 'sm red')}${btnB('← Назад', 'mSaves', '', { m: 'load' })}</div><div id="xferMsg" class="sm" style="margin-top:6px"></div>`, '', 'sub');
   };
   const xmsg = (t, bad) => { const e = document.getElementById('xferMsg'); if (e) { e.textContent = t; e.className = 'sm ' + (bad ? 'bad' : 'good'); } };
+  let purgeArm = 0;
+  A.mPurge = () => { if (!purgeArm || Date.now() - purgeArm > 8000) { purgeArm = Date.now(); xmsg('Это удалит сейвы всех старых версий в этом браузере для этого сайта (текущая версия не тронута). Вернуть их нельзя. Нажми кнопку ещё раз в течение 8 секунд.', true); return; } purgeArm = 0; xmsg('Удалено записей: ' + MOD.purgeOld() + '. Теперь повтори загрузку.'); };
   A.mExport = () => { const t = MOD.exportSaves(), ta = document.getElementById('xferText'); if (ta) { ta.value = t; ta.select(); } let ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(t).then(() => xmsg('Скопировано. Текст ещё и в поле ниже.'), () => xmsg('Буфер не дался: выдели текст в поле и скопируй вручную.', true)); ok = true; } } catch (e) { } if (!ok) xmsg('Выдели текст в поле и скопируй вручную.', true); };
   A.mExportFile = () => { try { const b = new Blob([MOD.exportSaves()], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wrenchworld-saves.json'; document.body.appendChild(a); a.click(); a.remove(); xmsg('Файл скачан, если браузер не заблокировал. Иначе используй «Скопировать сейвы».'); } catch (e) { xmsg('Скачать не вышло: ' + e.message, true); } };
   A.mImportText = () => { const ta = document.getElementById('xferText'), r = MOD.importSaves(ta ? ta.value : ''); if (r.err) return xmsg('Не вышло: ' + r.err, true); xmsg('Загружено слотов: ' + r.n + '. Возвращайся назад и выбирай слот.'); };
