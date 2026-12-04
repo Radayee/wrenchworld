@@ -325,7 +325,7 @@
     if (sp.node && !n) return 'у машины нет такого узла';
     if (sp.node && o.jobs.some(j => j.node === sp.node && j.status !== 'declined' && j.status !== 'done')) return 'по этому узлу уже есть работа в наряде';
     if (!sp.node && o.jobs.some(j => j.status !== 'declined' && j.status !== 'done' && j.kind === sp.kind && j.zone == (sp.zone || null) && j.key == (sp.key || null))) return 'уже в наряде';
-    if (sp.node === 'panels' && car.body && (sp.kind === 'repair' || sp.kind === 'replace' || sp.kind === 'remove')) return 'кузов делается по панелям: см. «Кузов по панелям» ниже';
+    if (sp.node === 'panels' && (sp.kind === 'repair' || sp.kind === 'replace' || sp.kind === 'remove')) return 'кузов делается по панелям: см. «Кузов по панелям» ниже';
     if (sp.kind === 'repair') { if (n.gone) return 'узел снят с машины'; if (n.t < O.JUNK_T) return 'узел в хламе (меньше ' + O.JUNK_T + '%): ремонту не подлежит, только замена'; if (!nd.rep) return 'этот узел не ремонтируется — только замена'; if (n.reps <= 0) return 'ресурс ремонтов исчерпан — только замена'; if (!N.bench(nd.sk)) return 'нужен станок: ' + D.build[D.benchOf(nd.sk)].n; }
     if (sp.kind === 'replace' && !nd.repl) return 'этот узел не меняется целиком';
     if (sp.kind === 'remove') { if (o.type !== 'own') return 'снимать детали можно только со своих машин'; if (n.gone) return 'уже снят'; if (sp.node === 'frame') return 'силовой кузов не снимается'; }

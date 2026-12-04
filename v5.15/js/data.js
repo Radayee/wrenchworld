@@ -26,7 +26,7 @@
     start:   { n: 'Пуск и зарядка', g: 'Электрика', sk: 'elec', rep: .5, repl: .8, part: 76, life: 50, age: 1.2, w: 1, wear: 1 },
     wiring:  { n: 'Проводка и ЭБУ', g: 'Электрика', sk: 'elec', rep: 2, repl: 5, part: 205, life: 12, age: 1.0, w: 1 },
     lights:  { n: 'Свет и приборы', g: 'Электрика', sk: 'elec', rep: .5, repl: .8, part: 42, life: 20, age: .8, w: .6 },
-    panels:  { n: 'Кузов: итог по панелям', g: 'Кузов', sk: 'body', rep: 3, repl: 6, part: 260, life: 14, age: 1.4, w: 2.5 },
+    panels:  { n: 'Кузов: итог по панелям', g: 'Кузов', sk: 'body', stat: 1, rep: 0, repl: 0, part: 260, life: 14, age: 1.4, w: 2.5 },
     frame:   { n: 'Силовой кузов и рама', g: 'Кузов', sk: 'body', rep: 6, repl: 0, part: 500, life: 0, age: 0, w: 3 },
     interior:{ n: 'Салон', g: 'Кузов', sk: 'body', rep: 2, repl: 4, part: 185, life: 22, age: 1.1, w: 1.5 },
     wheels:  { n: 'Колёса и шины', g: 'Колёса', sk: 'chassis', rep: .5, repl: .8, part: 185, life: 62, age: .9, w: 1, wear: 1 }

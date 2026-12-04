@@ -374,6 +374,8 @@
     }
     if (s.v < 5) { for (const id in s.cars) D.migrateCar(s.cars[id]); for (const it of s.parts) if (it.node === 'lights') it.node = 'hl_fl'; for (const id in s.orders) for (const j of s.orders[id].jobs) if (j.node === 'lights') j.node = 'hl_fl'; s.v = 5; }
     if (WW.X && WW.X.migrate) WW.X.migrate(s);
+    // v5.15: «Кузов: итог по панелям» — статистика, а не деталь; такие записи на складе убираем
+    if (Array.isArray(s.parts)) s.parts = s.parts.filter(it => it.node !== 'panels');
     // v5.6: места «парковка» и «проект» упразднены — это обычные дворовые места (id остаются, брони сохраняются)
     if (s.map && s.map.objs) for (const o of s.map.objs) if (o.t === 'park' || o.t === 'proj') o.t = 'yard';
     // v5.4.1: ржавчины меньше 5% не бывает — прогоняем все машины сохранения (и лоты на рынке)

@@ -26,7 +26,7 @@
   };
   UI.nodeBtns = function (o, car, nid) {
     const S = WW.S, n = car.nodes[nid], nd = D.nodes[nid], m = C.model(car), own = o.type === 'own'; let b = '';
-    if (nid === 'panels' && car.body) return '<span class="mut sm"' + tip('Это общий итог по всем панелям, отдельного узла тут нет. Рихтовка, ржавчина, покраска, снятие и замена: в блоке «Кузов по панелям».') + '>итог по панелям ↓</span>';
+    if (nid === 'panels') return '<span class="mut sm"' + tip('Это не деталь, а статистика: средняя оценка всех кузовных панелей. Снять, продать или заменить её нельзя. Рихтовка, ржавчина, покраска, снятие и замена делаются в блоке «Кузов по панелям».') + '>статистика ↓</span>';
     const mk = (lbl, sp, txt) => { const why = O.why(o, sp); return `<button class="btn sm" data-a="job" data-o="${o.id}" data-kind="${sp.kind}" data-node="${nid}" ${why ? 'disabled' : ''}${tip(txt + (why ? '\n⛔ ' + why : ''))}>${lbl}</button>`; };
     if (nd.rep) { const bp = P.best(nd.sk), ch = P.fixChance(bp, nd.sk, n.t), kg = O.kitGain(n.grade, 'oem'); b += mk('Р', { kind: 'repair', node: nid }, 'Ремонт на станке «' + D.build[D.benchOf(nd.sk)].n + '»: ' + nd.rep + ' ч + ремкомплект.\nШанс успеха у ' + bp.name + ': ' + Math.round(ch * 100) + '%.\nПрибавка комплектом OEM: +' + Math.round(kg.lo) + '…' + Math.round(kg.hi) + '%. Осталось ремонтов: ' + n.reps + '.\nДёшево, но может не хватить — а может и сломать деталь.'); }
     if (nd.repl) b += mk('З', { kind: 'replace', node: nid, grade: 'oem' }, (n.gone ? 'Поставить новую: ' : 'Замена на новую: ') + nd.repl + ' ч, деталь OEM ≈ ' + $m(nd.part * m.pm * G.px()) + (own && !n.gone ? '\nСтарая деталь уйдёт на склад.' : ''));

@@ -1,5 +1,11 @@
 // WRENCHWORLD v5.15 — английские строки для нового кода. Грузится после locale-en.js и до i18n.js.
 Object.assign(WW.english, {
+  "на складе нет подходящей панели. снять её можно с другой своей машины кнопкой 🔧.": "No suitable panel in stock. You can take one off another car of yours with 🔧.",
+  "шт. подходит к этой машине.": "pcs fit this car.",
+  "поставить панель со склада:": "Fit a panel from stock:",
+  "⇄ заменить панель (новая, б/у по телефону или со склада) · 📦 поставить панель со склада (число — сколько подходит)": "⇄ replace a panel (new, used by phone or from stock) · 📦 fit a panel from stock (the number is how many fit)",
+  "статистика ↓": "statistic ↓",
+  "это не деталь, а статистика: средняя оценка всех кузовных панелей. снять, продать или заменить её нельзя. рихтовка, ржавчина, покраска, снятие и замена делаются в блоке «кузов по панелям».": "This is not a part but a statistic: the average condition of all body panels. It can't be removed, sold or replaced. Dent repair, rust, painting, removal and replacement are done in the \"Body by panel\" block.",
   "ура": "HOORAY",
   "комплекты на": "kits for",
   "подозрительно": "Suspicious",
