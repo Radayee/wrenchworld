@@ -86,6 +86,21 @@ console.log('First-launch regression passed: empty saves, all 4 save slots, canc
   console.log('v5.14 saves carry over to v5.15 (older versions as a fallback).');
 }
 
+// v5.15: в новой версии уже есть автосейв, а ручные слоты прошлой версии всё равно переезжают; занятый слот не затирается
+{
+  const old = new Map([['ww_release_v515_save_auto', '{"new":1}'], ['ww_release_v514_save_auto', '{"a":1}'], ['ww_release_v514_save_1', '{"s1":1}'], ['ww_release_v514_meta_1', '{"date":"m"}'], ['ww_release_v514_save_2', '{"s2":1}'], ['ww_release_v513_save_3', '{"old":1}']]);
+  const W2 = Object.assign({}, WW, { UI: { act: {}, close() {}, pops() {}, setSpeed() {}, hud() {} } });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/modals.js'), 'utf8'), {
+    WW: W2, localStorage: { getItem: k => old.has(k) ? old.get(k) : null, setItem: (k, v) => old.set(k, String(v)) },
+    document: {}, clearInterval() {}, clearTimeout() {}, cancelAnimationFrame() {}
+  });
+  assert.equal(old.get('ww_release_v515_save_auto'), '{"new":1}', 'existing autosave is not overwritten');
+  assert.equal(old.get('ww_release_v515_save_1'), '{"s1":1}', 'manual slot 1 comes over');
+  assert.equal(old.get('ww_release_v515_meta_1'), '{"date":"m"}'); assert.equal(old.get('ww_release_v515_save_2'), '{"s2":1}');
+  assert.equal(old.get('ww_release_v515_save_3'), undefined, 'only the newest previous version is used');
+  console.log('Per-slot save carry-over — OK');
+}
+
 // только сейвы v5.0 (v5.1 не запускали) — тоже переезжают
 {
   const old = new Map([['ww_release_v50_save_1', '{"c":3}'], ['ww_release_v50_meta_1', '{"date":"y"}']]);

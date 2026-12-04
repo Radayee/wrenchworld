@@ -5,7 +5,8 @@
   const $ = id => document.getElementById(id), h = U.esc, $m = U.money, A = UI.act;
   const KEY = 'ww_release_v515_', PREVS = ['ww_release_v514_', 'ww_release_v513_', 'ww_release_v512_', 'ww_release_v511_', 'ww_release_v510_', 'ww_release_v59_', 'ww_release_v58_', 'ww_release_v57_', 'ww_release_v56_', 'ww_release_v55_', 'ww_release_v541_', 'ww_release_v54_', 'ww_release_v53_', 'ww_release_v521_', 'ww_release_v52_', 'ww_release_v51_', 'ww_release_v50_'], SLOTS = ['auto', '1', '2', '3'];
   // v5.9 продолжает сейвы v5.8 (потом v5.7); v5.8 продолжал сейвы v5.7 (потом v5.6 (потом v5.5 (потом v5.4.1 (потом v5.4, v5.3 (а если их нет — v5.2.1, v5.2, потом v5.1 и v5.0): при первом запуске копирует их к себе, оригиналы не трогает
-  try { if (!SLOTS.some(sl => localStorage.getItem(KEY + 'save_' + sl))) { const PREV = PREVS.find(pv => SLOTS.some(sl => localStorage.getItem(pv + 'save_' + sl))); if (PREV) for (const sl of SLOTS) for (const k of ['save_', 'meta_']) { const v = localStorage.getItem(PREV + k + sl); if (v != null) try { localStorage.setItem(KEY + k + sl, v); } catch (e) { } } } } catch (e) { }
+  // v5.15: переносим по слотам. Если в этой версии уже есть, например, автосейв новой игры, ручные слоты предыдущей версии всё равно приедут; занятые слоты не трогаем
+  try { const PREV = PREVS.find(pv => SLOTS.some(sl => localStorage.getItem(pv + 'save_' + sl))); if (PREV) for (const sl of SLOTS) { if (localStorage.getItem(KEY + 'save_' + sl)) continue; for (const k of ['save_', 'meta_']) { const v = localStorage.getItem(PREV + k + sl); if (v != null) try { localStorage.setItem(KEY + k + sl, v); } catch (e) { } } } } catch (e) { }
   MOD.show = function (html, cls, key) { MOD.clear(); const b = $('modalBox'); b.className = cls || ''; b.innerHTML = html; $('modal').classList.remove('hidden'); MOD.open = true; MOD.key = key || null; b.scrollTop = 0; };
   MOD.hide = function () { MOD.clear(); $('modal').classList.add('hidden'); MOD.open = false; MOD.key = null; MOD.onKey = null; };
   MOD.clear = function () { MOD.timers.forEach(t => { clearInterval(t); clearTimeout(t); cancelAnimationFrame(t); }); MOD.timers = []; };
@@ -21,7 +22,7 @@
   MOD.meta = function (slot) { try { return JSON.parse(localStorage.getItem(KEY + 'meta_' + slot)); } catch (e) { return null; } };
   MOD.loadFrom = function (slot) {
     try { const j = localStorage.getItem(KEY + 'save_' + slot); if (!j || !G.load(j)) return false; WW.started = true; MOD.hide(); UI.close(); UI.setSpeed(0); R.fit(); UI.pops(null); UI.hud(true); if (WW.S.phase === 'summary') MOD.summary(); else if (WW.S.phase === 'over') MOD.over(); else if (WW.S.phase === 'race') MOD.race(); G.toast('Игра загружена. Стоит на паузе — жми Пробел.', 'info'); return true; }
-    catch (e) { return false; }
+    catch (e) { G.toast('Сейв не загрузился: ' + (e && e.message ? e.message : e) + '. Он остался в браузере, ничего не удалено.', 'bad'); return false; }
   };
   WW.on('save', () => MOD.saveTo('auto'));
 
