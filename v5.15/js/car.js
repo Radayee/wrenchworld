@@ -75,7 +75,7 @@
       const nd = D.nodes[id];
       let t = 100 - (miles / 100000) * nd.life / care - age * nd.age + U.rf(-12, 12, r);
       if (nd.wear && r() < .45) t = U.rf(68, 97, r);
-      if (id === 'frame') t = 100 - Math.max(c.rust.sills.r, c.rust.floor.r, c.rust.frame.r) * .92 - U.rf(0, 6, r);
+      if (id === 'frame') t = C.frameBase(c) - U.rf(0, 6, r);
       if (id === 'panels') t -= (c.rust.farch.r + c.rust.rarch.r + c.rust.doors.r) / 3 * .35 + (c.hidden.accident && !c.hidden.bondo ? 18 : 0);
       if (q === 'auction') t -= U.rf(0, 18, r);
       if (q === 'junk') t = Math.min(80, t * U.rf(.15, .7, r));
@@ -157,6 +157,8 @@
     const nd = D.nodes[id], mi = car.known && car.known.rollback ? car.milesTrue : car.miles, age = Math.max(0, WW.S.year - car.year), mu = 100 - (mi / 100000) * nd.life - age * nd.age;
     const lo = Math.max(n.lo, Math.round(mu - 18)), hi = Math.min(n.hi, Math.round(mu + 18)); return lo > hi ? [n.lo, n.hi] : [lo, hi];
   };
+  // силовой кузов: половина от худшей из зон, половина от среднего — так заплатка на одной зоне видна, но пока остальные гнилые, рама не идеальна
+  C.frameBase = c => { const a = [c.rust.sills.r, c.rust.floor.r, c.rust.frame.r]; return 100 - (.5 * Math.max.apply(null, a) + .5 * (a[0] + a[1] + a[2]) / 3) * .92; };
   C.rustWindow = function (car, z) {
     const R = car.rust[z]; if (R.hi - R.lo <= 8) return [R.lo, R.hi];
     const age = Math.max(0, WW.S.year - car.year), hi = Math.min(R.hi, Math.max(15, Math.round(age * 3.2 + 15)));

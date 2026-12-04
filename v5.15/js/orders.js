@@ -617,7 +617,8 @@
       if (cos > 30) g.toast('Покрасили поверх ржавчины: через сезон пузыри вылезут снова.', 'bad', ['car', car.id]);
     } else if (j.kind === 'rust') {
       const R = car.rust[j.zone]; R.r = Math.min(R.r, U.rf(2, 8) + (100 - Q) * .1); if (R.r <= 5) R.r = 0; R.lo = Math.floor(R.r); R.hi = Math.ceil(R.r) + 1;
-      const fr = car.nodes.frame; fr.t = Math.max(fr.t, 97 - Math.max(car.rust.sills.r, car.rust.floor.r, car.rust.frame.r) * .92); if (D.rust[j.zone].struct) C.exact(car, 'frame'); else if (!car.nodes.panels.gone) car.nodes.panels.t = Math.min(96, car.nodes.panels.t + 4);
+      if (car.body) for (const id in car.body) if (D.panels[id].zone === j.zone && car.body[id].rust > R.r) car.body[id].rust = R.r;   // панели зоны тоже чистим, иначе пересчёт по панелям вернёт ржавчину
+      const fr = car.nodes.frame; fr.t = Math.max(fr.t, Math.min(97, C.frameBase(car) + 3)); if (D.rust[j.zone].struct) C.exact(car, 'frame'); else if (!car.nodes.panels.gone) car.nodes.panels.t = Math.min(96, car.nodes.panels.t + 4);
     } else if (j.kind === 'tune') { car.mods.push(j.key); }
     if ((j.kind === 'repair' || j.kind === 'remove') && j.node) WW.X.drain(j.node, car);
     car.hist.push({ d: S.day, y: S.year, t: j.name + (j.failed ? ' — неудачно' : ''), by: p.name, q: j.q });
