@@ -1,57 +1,56 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WRENCHWORLD</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div id="app">
-  <header id="top">
-    <div class="logo" data-a="menu" title="Меню (Esc)">WRENCH<b>WORLD</b></div>
-    <div class="tb" id="tDate"></div>
-    <div class="tb clock" id="tClock"></div>
-    <div class="tb" id="tWeather"></div>
-    <div class="tb stage" id="tStage" data-a="panel" data-p="goals"></div>
-    <div class="sp"></div>
-    <div class="tb rep" id="tRep" data-a="panel" data-p="log"></div>
-    <div class="tb money" id="tMoney" data-a="panel" data-p="fin"></div>
-    <div class="speed" id="tSpeed">
-      <button data-a="speed" data-v="0" title="Пауза (Пробел)">❚❚</button>
-      <button data-a="speed" data-v="1" title="×1 (клавиша Q)">▶</button>
-      <button data-a="speed" data-v="2" title="×2 (W)">▶▶</button>
-      <button data-a="speed" data-v="4" title="×4 (E)">▶▶▶</button>
-      <button data-a="speed" data-v="8" title="×8 (R)">×8</button>
-    </div>
-    <button class="ico" data-a="mute" id="bMute" title="Звук">🔊</button>
-    <button class="ico" data-a="menu" title="Меню">☰</button>
-  </header>
-  <div id="radio"><span class="rl">📻 WRNC 98.7</span><div class="rt"><span id="radioText"></span></div></div>
-  <main id="stage">
-    <canvas id="world"></canvas>
-    <aside id="panel" class="hidden"></aside>
-    <aside id="alerts"></aside>
-    <div id="toasts"></div>
-    <div id="pops" class="hidden"></div>
-    <div id="hint"></div>
-  </main>
-  <nav id="nav"></nav>
-</div>
-<div id="tip" class="hidden"></div>
-<div id="modal" class="hidden"><div id="modalBox"></div></div>
-<script src="js/util.js"></script>
-<script src="js/data.js"></script>
-<script src="js/car.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/pawns.js"></script>
-<script src="js/orders.js"></script>
-<script src="js/market.js"></script>
-<script src="js/events.js"></script>
-<script src="js/render.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/modals.js"></script>
-<script src="js/main.js"></script>
-</body>
-</html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WRENCHWORLD, концепт игры про автосервис</title>
+<meta name="description" content="WRENCHWORLD: концепт-игра про собственный автосервис в США. Диагностика сквозь туман, кузов по панелям, б/у по телефону, гонки клубной серии. Автор: Андрей Радаев.">
+<meta property="og:title" content="WRENCHWORLD, концепт игры про автосервис"><meta property="og:description" content="Колони-сим про собственный автосервис: диагностика вслепую, кузов по панелям, торг и ложь продавцов.">
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0e1114;color:#e6e8ea;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:#f0a020}.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.top{display:flex;align-items:center;gap:14px;padding:18px 0}.logo{font-weight:800;letter-spacing:.06em;font-size:20px}.logo b{color:#f0a020}.sp{flex:1}
+.lang button{background:none;border:1px solid #2a3037;color:#aab0b6;padding:4px 10px;border-radius:6px;cursor:pointer}.lang button.on{border-color:#f0a020;color:#f0a020}
+.hero{padding:56px 0 34px}.tag{display:inline-block;border:1px solid #f0a020;color:#f0a020;border-radius:99px;padding:3px 12px;font-size:13px;margin-bottom:18px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:0 0 16px;letter-spacing:-.01em}h1 em{font-style:normal;color:#f0a020}
+.lead{font-size:20px;color:#c3c8cc;max-width:720px}.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 8px}
+.btn{display:inline-block;padding:13px 22px;border-radius:9px;text-decoration:none;font-weight:700;border:1px solid #2a3037;color:#e6e8ea;background:#171b20}.btn.pri{background:#f0a020;border-color:#f0a020;color:#15110a}.btn:hover{filter:brightness(1.12)}
+.note{color:#8b939a;font-size:14px}section{padding:34px 0;border-top:1px solid #1c2127}h2.s{font-size:28px;margin:0 0 6px}.sub{color:#8b939a;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.card{background:#14181d;border:1px solid #20262c;border-radius:12px;padding:18px}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:#b4bbc1;font-size:15px}.ic{font-size:26px;margin-bottom:6px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.n{background:#14181d;border:1px solid #20262c;border-radius:12px;padding:16px;text-align:center}.n b{display:block;font-size:30px;color:#f0a020}.n span{color:#9aa1a7;font-size:14px}
+ul.g{padding-left:20px;margin:8px 0}ul.g li{margin:6px 0;color:#c3c8cc}footer{padding:30px 0 50px;color:#7d858c;font-size:14px;border-top:1px solid #1c2127}
+article{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #1c2127}article .v{min-width:84px;font-weight:700}article h2{margin:0 0 4px;font-size:18px}article p{margin:0;color:#b4bbc1;font-size:15px}
+.en{display:none}body.isen .ru{display:none}body.isen .en{display:revert}body.isen .tag.en{display:inline-block}body.isen span.en,body.isen b.en,body.isen a.en,body.isen em.en{display:inline}</style></head><body><header class="wrap top"><div class="logo">WRENCH<b>WORLD</b></div><div class="sp"></div><div class="lang"><button data-l="ru">RU</button> <button data-l="en">EN</button></div></header>
+<main class="wrap">
+<div class="hero"><span class="tag ru">Концепт · не готовая игра</span><span class="tag en">Concept · not a finished game</span>
+<h1 class="ru">Свой автосервис в Америке.<br><em>Каждая машина как расследование.</em></h1><h1 class="en">Run your own garage in America.<br><em>Every car is an investigation.</em></h1>
+<p class="lead ru">WRENCHWORLD, это концепт колони-сима про ремонт машин в духе RimWorld: люди с характерами, клиенты, которые врут, и машина, чьё состояние ты узнаёшь не из полоски здоровья, а из тестов, торга и разборки.</p>
+<p class="lead en">WRENCHWORLD is a colony-sim concept about running a repair shop, in the spirit of RimWorld: people with traits, clients who lie, and cars whose condition you learn from tests, haggling and teardown, not from a health bar.</p>
+<div class="cta"><a class="btn pri" id="play" href="v5.13/"><span class="ru">▶ Играть в последнюю версию <span id="pv">v5.13</span></span><span class="en">▶ Play the latest version <span id="pv2">v5.13</span></span></a><a class="btn" href="changelog.html"><span class="ru">📜 Апдейлог</span><span class="en">📜 Changelog</span></a><a class="btn" href="https://github.com/radayee/wrenchworld"><span>GitHub</span></a></div>
+<div class="note ru">Автор и разработчик: Андрей Радаев. Это концепт и портфолио-проект: идея проверяется в играбельном виде, поэтому игра выходит версиями, и каждая остаётся доступной.</div>
+<div class="note en">Author and developer: Andrew Radaev. A concept and portfolio project: the idea is tested in playable form, so the game ships in versions and each one stays available.</div></div>
+
+<section><h2 class="s ru">Что это</h2><h2 class="s en">What it is</h2>
+<p class="sub ru">Колони-сим в браузере. Ты берёшь заправку или гараж в Rust Belt в 1988 году и растишь сервис: чинишь чужие машины, покупаешь и перепродаёшь свои, нанимаешь людей, строишь мастерскую.</p>
+<p class="sub en">A browser colony-sim. You take over a gas station or garage in the Rust Belt in 1988 and grow it: fix other people's cars, buy and flip your own, hire people, build the shop.</p>
+<div class="nums"><div class="n"><b>45</b><span class="ru">моделей машин рынка США</span><span class="en">US-market car models</span></div><div class="n"><b>30</b><span class="ru">узлов у каждой машины</span><span class="en">nodes per car</span></div><div class="n"><b>13</b><span class="ru">кузовных панелей по отдельности</span><span class="en">separate body panels</span></div><div class="n"><b>21</b><span class="ru">релиз за историю проекта</span><span class="en">releases so far</span></div><div class="n"><b>0</b><span class="ru">зависимостей, чистый JS</span><span class="en">dependencies, plain JS</span></div></div></section>
+
+<section><h2 class="s ru">Ключевые идеи</h2><h2 class="s en">Core ideas</h2><p class="sub ru">Что отличает это от «ещё одного симулятора мастерской».</p><p class="sub en">What sets it apart from "yet another garage sim".</p>
+<div class="grid">
+<div class="card"><div class="ic">🌫️</div><h3 class="ru">Диагностика сквозь туман</h3><h3 class="en">Diagnosis through fog</h3><p class="ru">Истинное состояние узлов скрыто. Каждый тест, осмотр и разборка сужают диапазон. Оценка цены машины честно узкая ровно настолько, насколько ты её изучил.</p><p class="en">True node condition is hidden. Every test, inspection and teardown narrows the range. A car's value estimate is only as tight as what you have actually learned.</p></div>
+<div class="card"><div class="ic">🗣️</div><h3 class="ru">Люди врут</h3><h3 class="en">People lie</h3><p class="ru">Продавцы, разборки и клиенты приукрашивают, скрывают и боятся. Торговля хозяина помогает услышать фальшь, а отказ дать проверить машину сам по себе улика.</p><p class="en">Sellers, scrapyards and clients exaggerate, hide and fear. Haggling skill helps you hear the lie, and a refusal to let you test a car is evidence in itself.</p></div>
+<div class="card"><div class="ic">🚗</div><h3 class="ru">Выезд на осмотр</h3><h3 class="en">The site visit</h3><p class="ru">Поехать налегке с толщиномером или взять набор из мастерской, но тогда в мастерской этих тестов нет. Каждая проверка тратит терпение продавца.</p><p class="en">Go light with a thickness gauge or take the workshop toolkit, leaving those tests unavailable back home. Every check burns the seller's patience.</p></div>
+<div class="card"><div class="ic">🔨</div><h3 class="ru">Кузов по панелям</h3><h3 class="en">Body, panel by panel</h3><p class="ru">Вмятины, ржавчина и краска у каждой панели свои. Можно снять, поставить б/у или NOS, перекрасить, собрать арлекина. Машины после ДТП бывают в самом разном состоянии.</p><p class="en">Dents, rust and paint are tracked per panel. Remove them, fit used or NOS parts, repaint, build a harlequin. Crashed cars arrive in very different states.</p></div>
+<div class="card"><div class="ic">📞</div><h3 class="ru">Б/у по телефону</h3><h3 class="en">Used parts by phone</h3><p class="ru">Обзвон разборок и частников, торг, NOS по разным ценам, газетные объявления на свои детали. Деталь меньше 15% только в лом.</p><p class="en">Phone around scrapyards and private sellers, haggle, find NOS at wild prices, run newspaper ads for your own parts. Anything under 15% is scrap only.</p></div>
+<div class="card"><div class="ic">👷</div><h3 class="ru">Команда с характерами</h3><h3 class="en">A crew with character</h3><p class="ru">Сотрудники с навыками и привычками ездят за деталями, на осмотры и тест-драйвы, а пока их нет, в мастерской чего-то не хватает.</p><p class="en">Staff with skills and habits drive out for parts, inspections and test drives; while they are gone, the shop is short-handed.</p></div>
+<div class="card"><div class="ic">🏁</div><h3 class="ru">Гонки и город</h3><h3 class="en">Racing and a town</h3><p class="ru">Клубная серия, автокросс, Junkyard 24, живой город с соседями, конкурентом и банком. Радио на стойке с настоящим эфиром.</p><p class="en">A club series, autocross, Junkyard 24, a living town with neighbours, a rival and a bank. A shop radio with a real broadcast schedule.</p></div>
+<div class="card"><div class="ic">🇺🇸</div><h3 class="ru">Честная история машин</h3><h3 class="en">Honest car history</h3><p class="ru">Годы выпуска выверены по американскому рынку. Через десять лет после конца выпуска новых оригинальных деталей уже не купить.</p><p class="en">Production years are tuned to the US market. Ten years after a model ends, new OEM parts are gone.</p></div>
+</div></section>
+
+<section><h2 class="s ru">К чему мы идём</h2><h2 class="s en">Where this is heading</h2>
+<ul class="g ru"><li>Показать, что глубокая симуляция может быть понятной: у каждого числа есть причина, которую игрок может найти сам.</li><li>Довести цикл «купил, осмотрел, починил, продал» до такого состояния, когда каждая его часть интересна сама по себе.</li><li>Сохранить основу простой для проверки: одна страница, чистый JS, автотесты на ключевые системы и открытая история релизов.</li></ul>
+<ul class="g en"><li>Show that a deep simulation can stay legible: every number has a cause the player can discover.</li><li>Bring the buy, inspect, fix, sell loop to a point where each part is interesting on its own.</li><li>Keep the foundation easy to verify: a single page, plain JS, automated tests on the key systems and an open release history.</li></ul></section>
+
+<section><h2 class="s ru">Играть</h2><h2 class="s en">Play</h2><p class="sub ru">Лучший опыт на компьютере: мышь, клавиатура, большой экран. Есть мобильная адаптация, но она компромисс. В игре есть обучение «Школа» для первого запуска.</p><p class="sub en">Best on a computer: mouse, keyboard, big screen. There is a mobile layout, but it is a compromise. A built-in tutorial covers the first launch.</p>
+<div class="cta"><a class="btn pri" id="play2" href="v5.13/"><span class="ru">▶ Играть в последнюю версию</span><span class="en">▶ Play the latest version</span></a><a class="btn" href="changelog.html"><span class="ru">📜 Посмотреть апдейлог</span><span class="en">📜 View the changelog</span></a></div></section>
+</main>
+<footer class="wrap"><span class="ru">© Андрей Радаев. Концепт-проект. Исходники: </span><span class="en">© Andrew Radaev. A concept project. Source: </span><a href="https://github.com/radayee/wrenchworld">github.com/radayee/wrenchworld</a></footer>
+<script src="versions.js"></script>
+<script>(function(){var cur=[5,13];window.WWV&&WWV.findLatest(cur).then(function(l){var n=WWV.name(l),u=WWV.url(l);['play','play2'].forEach(function(id){var e=document.getElementById(id);if(e)e.href=u});['pv','pv2'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent='v'+n})}).catch(function(){})})();</script>
+<script>(function(){var b=document.body,L='ru';try{L=localStorage.getItem('ww_land_lang')||((navigator.language||'').slice(0,2)==='ru'?'ru':'en')}catch(e){}
+function set(l){b.classList.toggle('isen',l==='en');document.documentElement.lang=l;var bs=document.querySelectorAll('.lang button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.l===l);try{localStorage.setItem('ww_land_lang',l)}catch(e){}}
+set(L);var bs=document.querySelectorAll('.lang button');for(var i=0;i<bs.length;i++)bs[i].onclick=function(){set(this.dataset.l)};})();</script></body></html>
