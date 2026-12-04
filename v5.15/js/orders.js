@@ -616,7 +616,7 @@
       if (!pn.gone) { pn.t = Math.min(cos > 30 ? 76 : 98, 68 + Q * .3); C.exact(car, 'panels'); } car.detail = Math.max(car.detail, .85); if (j.color) { car.color = j.color[1]; car.colorName = j.color[0]; car.color2 = null; }
       if (cos > 30) g.toast('Покрасили поверх ржавчины: через сезон пузыри вылезут снова.', 'bad', ['car', car.id]);
     } else if (j.kind === 'rust') {
-      const R = car.rust[j.zone]; R.r = Math.min(R.r, U.rf(2, 8) + (100 - Q) * .1); if (R.r <= 5) R.r = 0; R.lo = Math.floor(R.r); R.hi = Math.ceil(R.r) + 1;
+      const R = car.rust[j.zone]; R.r = Math.min(R.r, U.rf(2, 8) + (100 - Q) * .1, R.r * (.1 + (100 - Q) / 100 * .5));   // заплатка всегда убирает заметную долю: с 8% остаётся ≤5% → 0 if (R.r <= 5) R.r = 0; R.lo = Math.floor(R.r); R.hi = Math.ceil(R.r) + 1;
       if (car.body) for (const id in car.body) if (D.panels[id].zone === j.zone && car.body[id].rust > R.r) car.body[id].rust = R.r;   // панели зоны тоже чистим, иначе пересчёт по панелям вернёт ржавчину
       const fr = car.nodes.frame; fr.t = Math.max(fr.t, Math.min(97, C.frameBase(car) + 3)); if (D.rust[j.zone].struct) C.exact(car, 'frame'); else if (!car.nodes.panels.gone) car.nodes.panels.t = Math.min(96, car.nodes.panels.t + 4);
     } else if (j.kind === 'tune') { car.mods.push(j.key); }
