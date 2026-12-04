@@ -107,16 +107,16 @@
   O().gradeX = function (o, j, car) {
     if (!j.grade || !(j.kind === 'replace' || j.kind === 'install') || !o.client) return 0;
     const pref = D.gradePref[o.client.arch] || {}, carV = C.value(car, 't');
-    let x = pref[j.grade] || 0;
-    if (j.grade !== 'used' && j.grade !== 'econ') x -= D.gradeCarShock(j.total, carV) * (o.client.arch === 'student' ? 1.4 : 1);
-    if ((j.grade === 'used' || j.grade === 'econ') && /pads|discs|brakes|steer|wheels/.test(j.node) && (o.client.arch === 'mom' || o.client.arch === 'retiree')) x -= 1;
-    if (j.grade === 'oem' && C.model(car).curve === 'cult' && WW.S.year - car.year > 20) x += .6;
+    const gg = j.cg || j.grade; let x = pref[gg] || 0;
+    if (gg !== 'used' && gg !== 'econ') x -= D.gradeCarShock(j.total, carV) * (o.client.arch === 'student' ? 1.4 : 1);
+    if ((gg === 'used' || gg === 'econ') && /pads|discs|brakes|steer|wheels/.test(j.node) && (o.client.arch === 'mom' || o.client.arch === 'retiree')) x -= 1;
+    if (gg === 'oem' && C.model(car).curve === 'cult' && WW.S.year - car.year > 20) x += .6;
     return x;
   };
   O().gradeWhy = function (o, j, car) {
     if (!o.client || !j.grade) return ''; const x = O().gradeX(o, j, car), pref = D.gradePref[o.client.arch] || {};
     const v = x > .8 ? 'обрадуется' : x > .2 ? 'скорее согласится' : x > -.6 ? 'засомневается' : x > -1.6 ? 'скорее откажет' : 'возмутится';
-    return 'Как клиент посмотрит на «' + D.grades[j.grade].short + '»: ' + v + ' (' + (x >= 0 ? '+' : '') + x.toFixed(1) + ').\n' + (pref.say || '') + '\nМашина стоит ≈ ' + U.money(C.value(car, 't')) + ', позиция — ' + U.money(j.total) + '.';
+    return 'Как клиент посмотрит на «' + D.grades[j.cg || j.grade].short + '»: ' + v + ' (' + (x >= 0 ? '+' : '') + x.toFixed(1) + ').\n' + (pref.say || '') + '\nМашина стоит ≈ ' + U.money(C.value(car, 't')) + ', позиция — ' + U.money(j.total) + '.';
   };
   // разумный грейд по умолчанию: лучший для этого клиента среди обычных
   O().defGrade = function (o) { if (!o.client) return 'oem'; const pref = D.gradePref[o.client.arch] || {}; return ['econ', 'analog', 'oem'].sort((a, b) => (pref[b] || 0) - (pref[a] || 0))[0]; };

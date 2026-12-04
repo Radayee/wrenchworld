@@ -303,7 +303,7 @@
     if (sp.kind === 'replace') { const gr = D.grades[sp.grade]; j.name = (n.gone ? 'Установка новой: ' : 'Замена: ') + nd.n + ' (' + gr.short + ')'; j.h = nd.repl * (n.gone ? .6 : 1); j.oem = nd.part * m.pm * px; j.cost = j.oem * gr.price * pk * ((!o.fast && sp.grade !== 'used') ? .8 : 1); j.sk = nd.sk; }
     else if (sp.kind === 'repair') { const kit = sp.grade || 'oem'; j.grade = kit; j.name = (sp.node === 'frame' ? 'Сварка: ' : 'Ремонт на станке: ') + nd.n + ' (ремкомплект ' + D.grades[kit].short + ')'; j.h = nd.rep; j.oem = nd.part * m.pm * px * .12; j.cost = j.oem * D.grades[kit].price * pk; j.sk = nd.sk; j.cons = 1; }
     else if (sp.kind === 'remove') { j.name = 'Снять на склад: ' + nd.n; j.h = (nd.repl || nd.rep) * .45; j.sk = nd.sk; }
-    else if (sp.kind === 'install') { const it = S.parts.find(x => x.id === sp.item); j.item = sp.item; j.grade = it.grade; j.itemT = Math.round(it.t); j.name = 'Со склада: ' + nd.n + ' (' + D.grades[it.grade].short + ', ' + Math.round(it.t) + '%)'; j.h = (nd.repl || nd.rep) * (n.gone ? .6 : 1); j.oem = nd.part * m.pm * px; j.sk = nd.sk; }
+    else if (sp.kind === 'install') { const it = S.parts.find(x => x.id === sp.item); j.item = sp.item; j.grade = it.grade; j.itemT = Math.round(it.t); j.used = it.grade === 'used' || it.t < D.grades[it.grade].st[0] - 1; j.cg = j.used ? 'used' : it.grade; j.name = 'Со склада: ' + nd.n + ' (' + D.grades[j.cg].short + ', ' + Math.round(it.t) + '%)'; j.h = (nd.repl || nd.rep) * (n.gone ? .6 : 1); j.oem = nd.part * m.pm * px; j.sk = nd.sk; }
     else if (sp.kind === 'svc') { const d = D.svc[sp.key]; j.name = d.n; j.h = d.h; j.oem = d.part * px; j.cost = j.oem * (S.upg.shelf ? .9 : 1); j.sk = d.sk; j.cons = 1; }
     else if (sp.kind === 'own') { const d = D.own[sp.key]; j.name = d.n; j.h = d.h; j.oem = d.part * px; j.cost = j.oem; j.sk = d.sk; j.cons = 1; }
     else if (sp.kind === 'rust') { const d = D.own.rust; j.name = d.n + ': ' + D.rust[sp.zone].n.toLowerCase(); j.h = d.h * (D.rust[sp.zone].struct ? 1.5 : 1); j.oem = d.part * px; j.cost = j.oem; j.sk = 'body'; j.cons = 1; }
@@ -314,7 +314,7 @@
   O.price = function (o, j) {
     const S = WW.S;
     j.labor = Math.round(j.h * o.rate);
-    j.pp = j.item ? Math.round(j.oem * D.grades[j.grade].price * (.5 + .5 * (j.itemT || 50) / 100) * (1 + S.set.markup)) : Math.round(j.cost * (1 + S.set.markup));
+    j.pp = j.item ? Math.round(j.oem * (j.used ? Math.max(D.grades.used.price, D.grades[j.grade].price * .45) : D.grades[j.grade].price) * (.5 + .5 * (j.itemT || 50) / 100) * (1 + S.set.markup)) : Math.round(j.cost * (1 + S.set.markup));
     j.sup = Math.round(j.labor * .05);
     j.total = j.free ? 0 : j.labor + j.pp + j.sup;
     j.fair = Math.round((j.h * D.marketRate(S.year) + j.oem * (j.kind === 'repair' ? 1 : 1.4)) * 1.05);
