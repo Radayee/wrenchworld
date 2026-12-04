@@ -103,7 +103,7 @@
       s += '</table>';
     }
     // б/у по телефону
-    if (edit) s += `<h3>Б/у по телефону</h3><div class="row sm">Нужна деталь: <select id="useNode">${C.nodeIds(car).filter(nid => D.nodes[nid].repl).map(nid => `<option value="${nid}">${h(D.nodes[nid].n)}</option>`).join('')}</select>${btn('📞 Обзвонить разборки и объявления', 'usedOpen', { o: o.id }, 'sm pri')}<span class="mut">по телефону могут и приврать — в обе стороны</span></div>`;
+    if (edit) s += `<h3>Б/у по телефону</h3><div class="row sm">Нужна деталь: <select id="useNode"><optgroup label="Узлы">${C.nodeIds(car).filter(nid => D.nodes[nid].repl).map(nid => `<option value="${nid}">${h(D.nodes[nid].n)}</option>`).join('')}</optgroup>${car.body ? `<optgroup label="Кузовные панели">${B.panelIds(car).map(pid => `<option value="p:${pid}">${h(D.panels[pid].n)}</option>`).join('')}</optgroup>` : ''}</select>${btn('📞 Обзвонить разборки и объявления', 'usedOpen', { o: o.id }, 'sm pri')}<span class="mut">по телефону могут и приврать — в обе стороны</span></div>`;
     return s;
   };
   A.bjob = d => { const o = WW.S.orders[+d.o]; if (!o) return; const sp = { kind: 'body', key: d.k, panel: d.p, grade: d.k === 'swap' ? (o.type === 'own' ? 'oem' : O.defGrade(o)) : null }; const why = O.why(o, sp); if (why || !O.addJob(o, sp)) G.toast('Нельзя: ' + (why || 'недоступно на этой стадии') + '.', 'bad'); };
@@ -113,12 +113,12 @@
 
   // ---------- модалка поиска б/у ----------
   MOD.used = function (o, node) {
-    const S = WW.S, car = S.cars[o.car], offers = B.offers(car.model, node), ppl = S.pawns.filter(p => p.state === 'work' && !p.arriveAt);
-    const job = o.jobs.find(j => j.node === node && j.kind === 'replace' && (j.status === 'prop' || j.status === 'ready'));
+    const S = WW.S, car = S.cars[o.car], offers = B.offers(car.model, node, car), ppl = S.pawns.filter(p => p.state === 'work' && !p.arriveAt), isP = node.startsWith('p:'), pid = isP ? node.slice(2) : null;
+    const job = isP ? o.jobs.find(j => j.kind === 'body' && j.key === 'swap' && j.panel === pid && (j.status === 'prop' || j.status === 'ready')) : o.jobs.find(j => j.node === node && j.kind === 'replace' && (j.status === 'prop' || j.status === 'ready'));
     const draw = () => {
-      let s = `<h2>📞 Б/у: ${h(D.nodes[node].n)} на ${h(C.short(car))}</h2><p class="sm mut">Звонок — бесплатно. Продавцы называют состояние на глаз, а некоторые — врут. «Торговля» хозяина помогает услышать фальшь. Забирает деталь тот, кого пошлёшь: его не будет в мастерской, пока ездит.${job ? ' Найденная деталь заменит позицию в наряде.' : ''}</p><table class="sm"><tr><th>Кто</th><th>Езды</th><th>Состояние со слов</th><th>Цена</th><th></th></tr>`;
+      let s = `<h2>📞 Б/у: ${h(isP ? D.panels[pid].n : D.nodes[node].n)} на ${h(C.short(car))}</h2><p class="sm mut">Звонок — бесплатно. Продавцы называют состояние на глаз, а некоторые — врут. «Торговля» хозяина помогает услышать фальшь. Забирает деталь тот, кого пошлёшь: его не будет в мастерской, пока ездит.${job ? ' Найденная деталь заменит позицию в наряде.' : ''}</p><table class="sm"><tr><th>Кто</th><th>Езды</th><th>Состояние со слов</th><th>Цена</th><th></th></tr>`;
       for (const of of offers) {
-        s += `<tr><td><b>${h(of.who)}</b>${of.called ? `<div class="mut">«${h(of.line)}» — <i>${h(of.read)}</i></div>` : ''}</td><td>${of.dist} мин</td><td>${of.called ? '<b>' + of.stated + '%</b>' : '—'}</td><td>${of.called ? $m(of.price) : '—'}</td><td>${of.called ? btn('Сбить цену', 'uHag', { id: of.id }, 'sm', of.haggled ? 'уже торговались' : null) + ' ' + btn('Забрать', 'uGet', { id: of.id }, 'sm pri', !ppl.length ? 'некого послать' : null) : btn('📞 Позвонить', 'uCall', { id: of.id }, 'sm')}</td></tr>`;
+        s += `<tr><td><b>${h(of.who)}</b>${of.called && of.nos ? ' <span class="pill g">NOS</span>' : ''}${of.called && of.panel && of.color ? ` <span title="Цвет" style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #888;background:${of.color};vertical-align:middle"></span> <span class="mut">${h((D.paintColors.find(c => c[1] === of.color) || ['цвет'])[0])}</span>` : ''}${of.called ? `<div class="mut">«${h(of.line)}» — <i>${h(of.read)}</i></div>` : ''}</td><td>${of.dist} мин</td><td>${of.called ? (of.nos ? '<b>новая</b>' : '<b>' + of.stated + '%</b>') : '—'}</td><td>${of.called ? $m(of.price) : '—'}</td><td>${of.called ? btn('Сбить цену', 'uHag', { id: of.id }, 'sm', of.haggled ? 'уже торговались' : null) + ' ' + btn('Забрать', 'uGet', { id: of.id }, 'sm pri', !ppl.length ? 'некого послать' : null) : btn('📞 Позвонить', 'uCall', { id: of.id }, 'sm')}</td></tr>`;
       }
       s += `</table><div class="row" style="margin-top:8px">Кто поедет: <select id="uWho">${ppl.map(p => `<option value="${p.id}">${h(p.name)}</option>`).join('')}</select><span style="flex:1"></span>${btn('Закрыть', 'mResume')}</div>`;
       MOD.show(s, 'mwide', 'used');

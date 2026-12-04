@@ -91,6 +91,7 @@
     const S = WW.S, car = S.cars[o.car], m = C.model(car), px = G().px(), w = D.bodyWork[sp.key], pd = D.panels[sp.panel], gr = D.grades[sp.grade || 'oem'];
     const j = { id: S.nextId++, kind: 'body', key: sp.key, panel: sp.panel, grade: sp.key === 'swap' ? (sp.grade || 'oem') : null, status: 'prop', left: null, q: null, free: o.type === 'comeback', sk: 'body', mg: w.mg };
     if (sp.key === 'paint') j.color = B.chosen(o, sp);
+    if (sp.key === 'swap' && sp.panelPart != null) { const pp = (S.panelParts || []).find(x => x.id === sp.panelPart); if (pp) { j.panelPart = pp.id; j.grade = pp.nos ? 'oem' : 'used'; j.name = w.n + ': ' + pd.n.toLowerCase() + (pp.nos ? ' (NOS' : ' (привезённая, ' + Math.round(pp.truth) + '%') + ')'; j.h = w.h * (pd.part > 150 ? 1.25 : 1); j.oem = pp.price; j.cost = o.type === 'own' ? 0 : Math.round(pp.price); j.cons = 0; O.price(o, j); return j; } }
     j.name = w.n + ': ' + pd.n.toLowerCase() + (sp.key === 'swap' ? ' (' + gr.short + ')' : (j.color ? ' — ' + j.color[0].toLowerCase() : ''));
     j.h = w.h * (pd.part > 150 ? 1.25 : 1); j.oem = (sp.key === 'swap' ? pd.part * m.pm : w.part) * px; j.cost = Math.round(j.oem * (sp.key === 'swap' ? gr.price : 1)); j.cons = sp.key !== 'swap' ? 1 : 0;
     O.price(o, j); return j;
@@ -134,6 +135,11 @@
     if (j.key === 'dent') pn.dent = Math.min(100, pn.dent + (100 - pn.dent) * (.5 + .45 * Q / 100));
     else if (j.key === 'derust') { pn.rust = Math.max(0, pn.rust * (.45 - .4 * Q / 100)); if (pn.rust <= 5) pn.rust = 0; pn.paint = Math.min(pn.paint, 35); WW.X.add('metal', .4, car.x, car.y); WW.X.add('gen', .3, car.x, car.y); }
     else if (j.key === 'paint') { pn.paint = Math.max(pn.paint, Math.min(B.paintCap(), 55 + Q * .45)); pn.color = (j.color && j.color[1] !== car.color) ? j.color[1] : null; if (pn.rust > 25) pn.rust *= 1.05; car.detail = Math.max(car.detail, .7); WW.X.add('gen', .4, car.x, car.y); }
+    else if (j.key === 'swap' && j.panelPart != null) {
+      const L = WW.S.panelParts || [], pp = L.find(x => x.id === j.panelPart); WW.X.scrap('panels', .4, car.x, car.y);
+      if (pp) { pn.dent = Math.min(100, pp.truth + (pp.nos ? 0 : 3)); pn.paint = pp.nos ? 20 : U.rf(30, 80); pn.color = (!pp.nos && pp.color && pp.color !== car.color) ? pp.color : null; pn.grade = pp.nos ? 'oem' : 'used'; WW.S.panelParts = L.filter(x => x !== pp); }
+      pn.rust = 0; pn.orig = false;
+    }
     else if (j.key === 'swap') { WW.X.scrap('panels', .4, car.x, car.y); const gr = D.grades[j.grade]; pn.dent = Math.min(100, U.rf(gr.st[0], gr.st[1]) + 3); pn.rust = 0; pn.paint = j.grade === 'used' ? U.rf(30, 80) : 20; pn.grade = j.grade; pn.color = (j.grade === 'used' && U.chance(.55)) ? U.pick(D.paintColors)[1] : null;  pn.orig = false; }   // б/у панель от донора часто другого цвета
     B.sync(car); C.refreshFaults(car);
   };
@@ -153,12 +159,21 @@
   // ---------- поиск б/у по телефону ----------
   const NAMES = ['Разборка «Ржавый Пит»', 'Гараж Сэла', 'Pull-A-Part, стол заказов', 'Частник с Оук-стрит', 'Фермер Хендерсон', 'Разборка «Две собаки»', 'Ларри из объявления', 'Вдова Ковальски', 'Студент с объявления', 'Мастерская Дюка'];
   const LINES = { liar: ['Да как новая! Муха не сидела, брал под себя.', 'Ресурс — во! Сам бы ставил, да машину продал.', 'Не сомневайся, бери — потом спасибо скажешь.'], pess: ['Ну… потёртая. Не знаю, сколько протянет.', 'Честно? Снял с битой, не проверял.', 'Старенькая, но вроде живая.'], honest: ['Снимал сам, проверял на машине. Состояние примерно такое.', 'Есть фото, можно приехать посмотреть.', 'Пробег у донора известен, вот и считай.'] };
-  B.offers = function (model, node) {
-    const S = WW.S, mm = D.models[model], n = U.ri(3, 6), out = [], base = D.nodes[node].part * mm.pm * G().px();
+  const NOSN = ['Склад старой партии', 'Коллекционер NOS', 'Дилер, закрывавший магазин', 'Наследство гаражного мастера', 'Склад возле порта'];
+  const NOSL = ['Новая, в заводской упаковке, никогда не стояла. Цену не обсуждаю.', 'Старая партия, нашли на складе. Коробка, бирка, всё как тогда.', 'NOS, родная. Редкость — сам знаешь, сколько такие стоят.', 'Ликвидирую склад, отдам быстро и недорого.'];
+  // NOS: новая деталь из старой партии, цена от бросовой до коллекционной
+  B.nosPrice = r => { const x = r(); return x < .22 ? U.rf(.25, .6, r) : x < .55 ? U.rf(.8, 1.4, r) : x < .85 ? U.rf(1.5, 2.6, r) : U.rf(2.8, 4.5, r); };
+  B.offers = function (model, node, car) {
+    const S = WW.S, mm = D.models[model], n = U.ri(3, 6), out = [], isP = node.startsWith('p:'), pid = isP ? node.slice(2) : null, base = (isP ? D.panels[pid].part : D.nodes[node].part) * mm.pm * G().px();
+    const col = () => { const same = car && U.chance(.35); return same ? car.color : U.pick(D.paintColors)[1]; };
     for (let i = 0; i < n; i++) {
+      if (i > 0 && U.chance(.1)) {   // NOS
+        const k = B.nosPrice(Math.random); out.push({ id: S.nextId++, model, node: isP ? null : node, panel: pid, nos: true, who: U.pick(NOSN), kind: 'honest', truth: 100, stated: 100, price: Math.max(6, Math.round(base * .3 * 1.35 * k)), dist: U.ri(10, 40), called: false, line: U.pick(NOSL), haggled: false, color: isP ? car && car.color : null });
+        continue;
+      }
       const kind = U.wpick(['honest', 'liar', 'pess'], k => ({ honest: 5, liar: 3, pess: 2 })[k]);
       const truth = U.chance(.6) ? U.rf(18, 55) : U.rf(55, 88), stated = kind === 'liar' ? Math.min(92, truth + U.rf(25, 50)) : kind === 'pess' ? Math.max(10, truth - U.rf(15, 30)) : truth + U.rf(-6, 6);
-      out.push({ id: S.nextId++, model, node, who: U.pick(NAMES), kind, truth: Math.round(truth), stated: Math.round(U.clamp(stated, 5, 95)), price: Math.max(4, Math.round(base * .3 * (.35 + stated / 100) * U.rf(.75, 1.25))), dist: U.ri(8, 32), called: false, line: U.pick(LINES[kind]), haggled: false });
+      out.push({ id: S.nextId++, model, node: isP ? null : node, panel: pid, color: isP ? col() : null, who: U.pick(NAMES), kind, truth: Math.round(truth), stated: Math.round(U.clamp(stated, 5, 95)), price: Math.max(4, Math.round(base * .3 * (.35 + stated / 100) * U.rf(.75, 1.25))), dist: U.ri(8, 32), called: false, line: U.pick(LINES[kind]), haggled: false });
     }
     return out;
   };
@@ -176,9 +191,15 @@
     for (let i = S.usedTrips.length - 1; i >= 0; i--) {
       const t = S.usedTrips[i]; if (S.min < t.until) continue; S.usedTrips.splice(i, 1);
       const of = t.of, g = G(); g.money(-of.price, 'ownParts');
-      const it = { id: S.nextId++, node: of.node, model: of.model, grade: 'used', t: of.truth, reps: U.ri(1, 3), from: of.who };
+      if (of.panel) {   // кузовная панель: привезли — сразу ставим в наряд заменой
+        S.panelParts = S.panelParts || []; const pp = { id: S.nextId++, panel: of.panel, model: of.model, truth: of.truth, color: of.color, nos: !!of.nos, from: of.who, price: of.price }; S.panelParts.push(pp);
+        const diff = of.truth - of.stated; g.note('Привезли ' + (of.nos ? 'NOS ' : 'б/у ') + D.panels[of.panel].n.toLowerCase() + ' от «' + of.who + '». ' + (of.nos ? 'Новая, в заводской упаковке.' : 'По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + (diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.')), (!of.nos && diff < -15) ? 'bad' : 'good', ['panel', 'stock']);
+        const o = S.orders[t.o]; if (o) { const j = o.jobs.find(x => x.id === t.j); if (j && (j.status === 'prop' || j.status === 'ready' && j.left == null)) o.jobs = o.jobs.filter(x => x !== j); const nj = O.addJob(o, { kind: 'body', key: 'swap', panel: of.panel, grade: 'used', panelPart: pp.id }); if (nj && o.type === 'own') { nj.status = 'ready'; O.setWorkStage(o); } }
+        continue;
+      }
+      const it = { id: S.nextId++, node: of.node, model: of.model, grade: of.nos ? 'oem' : 'used', t: of.truth, reps: of.nos ? 5 : U.ri(1, 3), from: of.who, nos: !!of.nos };
       S.parts.push(it); const diff = of.truth - of.stated;
-      g.note('Привезли б/у: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + (diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.'), diff < -15 ? 'bad' : diff > 12 ? 'good' : 'info', ['panel', 'stock']);
+      g.note(of.nos ? 'Привезли NOS: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». Новая, из старой партии.' : 'Привезли б/у: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + (diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.'), (!of.nos && diff < -15) ? 'bad' : (of.nos || diff > 12) ? 'good' : 'info', ['panel', 'stock']);
       const o = S.orders[t.o], j = o && o.jobs.find(x => x.id === t.j);
       if (o && j && (j.status === 'prop' || j.status === 'ready' && j.left == null) && j.kind === 'replace') { if (j.status === 'ready' && j.cost) g.money(j.cost, o.type === 'own' ? 'ownParts' : 'partsCost'); o.jobs = o.jobs.filter(x => x !== j); const nj = O.addJob(o, { kind: 'install', node: of.node, item: it.id }); if (nj && o.type === 'own') { nj.status = 'ready'; O.setWorkStage(o); } }
     }
