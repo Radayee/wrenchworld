@@ -95,7 +95,7 @@
       for (const it of parts) {
         const nd = D.nodes[it.node], busy = O.itemBusy(it.id), bp = P.best(nd.sk), ch = P.fixChance(bp, nd.sk, it.t), mates = S.parts.filter(x => x !== it && x.node === it.node && x.model === it.model && !O.itemBusy(x.id) && !O.junkPart(x)), junk = O.junkPart(it), ad = (S.ads || []).find(a => a.item === it.id);
         let ac = '';
-        if (ad) ac = `<span class="sm good">📰 в газете за ${$m(ad.ask)}, ещё ${ad.left} дн.</span>` + btn('Снять', 'unad', { id: ad.id }, 'sm');
+        if (ad) ac = `<span class="sm good">📰 в газете за ${$m(ad.ask)}, ${ad.left} дн. осталось</span>` + btn('Снять', 'unad', { id: ad.id }, 'sm');
         else if (busy) ac = '<span class="mut sm">занята работой</span>';
         else if (junk) ac = '<span class="bad sm">Хлам: меньше ' + O.JUNK_T + '%, только в лом</span> ' + btn('В лом', 'trashPart', { id: it.id }, 'sm');
         else {
@@ -124,7 +124,7 @@
   A.benchMerge = d => { const k = $('mg_' + d.id); if (!k) return; const w = O.benchAdd('merge', +d.id, +k.value); if (w) G.toast('Нельзя: ' + w + '.', 'bad'); else G.toast('Поставлено в очередь на станок.', 'info'); };
   A.wpick = () => WW.X.pickup(true); A.wdump = d => WW.X.dump(d.k); A.trashPart = d => WW.X.trashPart(+d.id);
   A.tpick = d => WW.T.pick(d); A.courier = (d, el) => { const c = WW.S.cars[+d.id]; if (c) { c.courier = el.checked; WW.G.toast(el.checked ? C.short(c) + ': теперь разъездная — на ней ездят за деталями и на осмотры без вопросов.' : C.short(c) + ': больше не разъездная.', 'info'); } };
-  A.stockAppr = () => { const r = O.appraise(); if (r) G.toast('Склад оценён: ' + r.n + ' дет., ' + r.by + ' (навык диагностики ' + r.sk + '), ошибка ±' + r.sg + '%.', 'info'); };
+  A.stockAppr = () => { const r = O.appraise(); if (r) G.toast('Склад оценён: ' + r.n + ' дет., ' + r.by + ' (навык диагностики ' + r.sk + '), погрешность ±' + r.sg + '%.', 'info'); };
   A.bulkSmartFix = () => { const r = O.bulkFix(null, true); G.toast(r.n ? 'Умный ремонт: ' + r.n + ' дет. поставлено на станок, комплекты на ' + U.money(r.spent) + '.' : 'Умный ремонт: ничего не окупается' + (r.why ? ' (' + r.why + ')' : '') + '.', r.n ? 'good' : 'info'); };
   A.bulkSmartSell = () => { const el = $('bulk_lv'), r = O.bulkSell(el ? el.value : 'fair', true); if (!r.n) G.toast('Нечего продавать как есть.', 'info'); };
   A.bulkSell = () => { const el = $('bulk_lv'), r = O.bulkSell(el ? el.value : 'fair', false); if (!r.n) G.toast('Нечего продавать.', 'info'); };

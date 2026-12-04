@@ -281,7 +281,7 @@
   V5.lstPanel = function (l, compact) {
     const S = WW.S, car = S.cars[l.car], v = C.valueRange(car, l.cur || l.ask), lv = M.levers(l), trip = S.trips.find(t => t.lst === l.id), rd = M.read(l), lies = V5.lies(l);
     const there = trip && CT.trips().find(t => t.lst === l.id && t.state === 'there');
-    let s = `<div class="card lst" style="${l.barn ? 'border-color:var(--acc)' : ''}"><div><canvas data-th="${car.id}" width="300" height="148"></canvas><div class="sm mut" style="margin-top:3px">ещё ${l.days} дн.</div></div><div>
+    let s = `<div class="card lst" style="${l.barn ? 'border-color:var(--acc)' : ''}"><div><canvas data-th="${car.id}" width="300" height="148"></canvas><div class="sm mut" style="margin-top:3px">${l.days} дн. осталось</div></div><div>
       <div class="row"><b style="font-size:14px">${h(C.name(car))}</b>${l.barn ? '<span class="pill y">наводка на сарай</span>' : ''}<span class="mut sm">${h(car.colorName)} · ${car.miles.toLocaleString('en-US')} миль${car.known.rollback ? ' <span class="bad">скручен</span>' : ''}</span>${l.runs ? '' : '<span class="pill r">не на ходу</span>'}${car.title !== 'clean' ? `<span class="pill r">${D.titles[car.title].n}</span>` : ''}</div>
       <div class="quote sm" style="margin:4px 0">${h(l.text)} <span class="mut">— ${h(l.name)}</span></div>
       <div class="sm">📍 Встреча: <b>${h(CT.meetText(l))}</b> · ${l.dist} мин езды</div>

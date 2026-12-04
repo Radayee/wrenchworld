@@ -281,8 +281,34 @@
   A.mSaves = d => {
     const mode = d.m; let s = `<h2>${mode === 'save' ? 'Сохранить игру' : 'Загрузить игру'}</h2><div class="menu">`;
     for (const sl of (mode === 'save' ? ['1', '2', '3'] : ['auto', '1', '2', '3'])) { const m = MOD.meta(sl); s += `<button class="btn" data-a="${mode === 'save' ? 'mSave' : 'mLoad'}" data-s="${sl}" ${!m && mode === 'load' ? 'disabled' : ''}>${sl === 'auto' ? 'Автосейв' : 'Слот ' + sl}: ${m ? h(m.scn) + ' · ' + h(m.date) + ' · ' + $m(m.money) + ' · реп. ' + m.rep + ' <span class="mut sm">(' + new Date(m.at).toLocaleString(WW.I18n.language === 'en' ? 'en-US' : 'ru-RU') + ')</span>' : '<span class="mut">пусто</span>'}</button>`; }
-    MOD.show(s + `</div><div class="row" style="margin-top:12px">${btnB('← Назад', 'mBack')}</div>`, '', 'sub');
+    const empty = mode === 'load' && !['auto', '1', '2', '3'].some(sl => MOD.meta(sl));
+    s += `</div>${empty ? '<p class="bad sm" style="margin-top:8px">В этой копии игры слотов нет. Сейвы хранятся в браузере отдельно для каждого сайта: игра на GitHub Pages и игра в артефакте Claude не видят сейвов друг друга. Если ты играл в другом месте, открой там игру и выбери «Перенос сейвов», потом сделай то же здесь.</p>' : ''}<div class="row" style="margin-top:12px">${btnB('← Назад', 'mBack')}${btnB('⇄ Перенос сейвов', 'mTransfer', 'sm')}</div>`;
+    MOD.show(s, '', 'sub');
   };
+  // перенос сейвов между сайтами: экспорт в текст или файл и импорт обратно. Забирает самые свежие слоты из любых версий, что есть в тексте
+  MOD.exportSaves = function () {
+    const out = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ww_release_v[\d]+_(save|meta)_(auto|1|2|3)$/.test(k)) out[k] = localStorage.getItem(k); } } catch (e) { }
+    return JSON.stringify({ wrenchworld: 1, saves: out });
+  };
+  MOD.importSaves = function (text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { n: 0, err: 'не похоже на сейвы: ' + e.message }; }
+    const src = o && o.saves ? o.saves : o; if (!src || typeof src !== 'object') return { n: 0, err: 'в тексте нет сейвов' };
+    const order = [KEY].concat(PREVS), pre = k => (k.match(/^(ww_release_v\d+_)/) || [])[1]; let n = 0;
+    for (const sl of SLOTS) {
+      const have = order.find(pv => typeof src[pv + 'save_' + sl] === 'string'); if (!have) continue;
+      try { localStorage.setItem(KEY + 'save_' + sl, src[have + 'save_' + sl]); if (typeof src[have + 'meta_' + sl] === 'string') localStorage.setItem(KEY + 'meta_' + sl, src[have + 'meta_' + sl]); n++; } catch (e) { return { n, err: 'браузер не дал записать: ' + e.message }; }
+    }
+    return { n, err: n ? '' : 'в тексте нет ни одного сейва' };
+  };
+  A.mTransfer = () => {
+    const have = ['auto', '1', '2', '3'].filter(sl => MOD.meta(sl)).length;
+    MOD.show(`<h2>Перенос сейвов</h2><p class="sm mut">Сейвы живут в браузере и привязаны к сайту. Чтобы перенести их, например из GitHub Pages в артефакт: на старом месте нажми «Скопировать сейвы» (или скачай файл), на новом вставь текст в поле и нажми «Загрузить из текста». Слоты, которые есть в тексте, заменят слоты в этой версии.</p><p class="sm">Сейчас в этой версии слотов: <b>${have}</b>.</p><div class="row" style="gap:6px">${btnB('📋 Скопировать сейвы', 'mExport', 'sm')}${btnB('⬇ Скачать файл', 'mExportFile', 'sm')}${btnB('📂 Выбрать файл', 'mImportFile', 'sm')}</div><textarea id="xferText" rows="6" style="width:100%;margin-top:8px;font:12px monospace" placeholder="Сюда вставь сейвы, если переносишь"></textarea><div class="row" style="margin-top:8px">${btnB('Загрузить из текста', 'mImportText', 'pri')}${btnB('← Назад', 'mSaves', '', { m: 'load' })}</div><div id="xferMsg" class="sm" style="margin-top:6px"></div>`, '', 'sub');
+  };
+  const xmsg = (t, bad) => { const e = document.getElementById('xferMsg'); if (e) { e.textContent = t; e.className = 'sm ' + (bad ? 'bad' : 'good'); } };
+  A.mExport = () => { const t = MOD.exportSaves(), ta = document.getElementById('xferText'); if (ta) { ta.value = t; ta.select(); } let ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(t).then(() => xmsg('Скопировано. Текст ещё и в поле ниже.'), () => xmsg('Буфер не дался: выдели текст в поле и скопируй вручную.', true)); ok = true; } } catch (e) { } if (!ok) xmsg('Выдели текст в поле и скопируй вручную.', true); };
+  A.mExportFile = () => { try { const b = new Blob([MOD.exportSaves()], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wrenchworld-saves.json'; document.body.appendChild(a); a.click(); a.remove(); xmsg('Файл скачан, если браузер не заблокировал. Иначе используй «Скопировать сейвы».'); } catch (e) { xmsg('Скачать не вышло: ' + e.message, true); } };
+  A.mImportText = () => { const ta = document.getElementById('xferText'), r = MOD.importSaves(ta ? ta.value : ''); if (r.err) return xmsg('Не вышло: ' + r.err, true); xmsg('Загружено слотов: ' + r.n + '. Возвращайся назад и выбирай слот.'); };
+  A.mImportFile = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json,text/plain'; i.onchange = () => { const f = i.files && i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const r = MOD.importSaves(String(rd.result)); if (r.err) xmsg('Не вышло: ' + r.err, true); else xmsg('Загружено слотов: ' + r.n + '. Возвращайся назад и выбирай слот.'); }; rd.readAsText(f); }; i.click(); };
   A.mSave = d => { if (MOD.saveTo(d.s)) { MOD.hide(); G.toast('Сохранено в слот ' + d.s + '.', 'good'); } };
   A.mBack = () => MOD.menu();
   const btnB = (t, a, cls, data) => `<button class="btn ${cls || ''}" data-a="${a}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>${t}</button>`;

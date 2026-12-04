@@ -10,13 +10,13 @@ a:hover{background:var(--tape)}
 .top{display:flex;align-items:baseline;gap:28px;padding:18px 0 14px}
 .mark{font:700 24px/1 "Barlow Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:.05em;text-decoration:none}
 .top nav{margin-left:auto;display:flex;gap:22px;font-size:16px}
-.lang{display:flex;gap:6px;font-size:15px}
-.lang button{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:0 2px;cursor:pointer}
-.lang button[aria-pressed="true"]{border-bottom-color:var(--ink);font-weight:600}
+.lang{display:flex;gap:0;font-size:16px;font-weight:600;border:2px solid var(--ink)}
+.lang button{font:inherit;color:inherit;background:none;border:0;padding:3px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--floor)}
 .tape{height:14px;background:repeating-linear-gradient(-45deg,var(--tape) 0 16px,var(--ink) 16px 32px)}
 h1,h2,h3,dt,.btn,.stamp,.num{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:700}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:center;padding:54px 0 70px}
-h1{font-size:clamp(46px,6.6vw,92px);line-height:.96;margin:0 0 22px;letter-spacing:-.005em}
+.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:44px;align-items:center;padding:54px 0 70px}
+h1{font-size:clamp(40px,5.2vw,76px);line-height:1;margin:0 0 22px;letter-spacing:-.005em}
 .lead{max-width:34em;margin:0 0 26px}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin:0 0 20px}
 .btn{display:inline-block;background:var(--tape);color:var(--ink);border:3px solid var(--ink);padding:10px 24px 8px;font-size:30px;line-height:1.1;text-decoration:none}
