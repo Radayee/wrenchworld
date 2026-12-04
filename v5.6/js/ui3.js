@@ -150,7 +150,7 @@
     }
     const score = () => {
       if (e.type === 'paint') { let good = 0, runs = 0; for (let i = 0; i < cells.length; i++) { const gx = i % GW, gy = Math.floor(i / GW); if (!inside(gx, gy)) continue; if (cells[i] > .7 && cells[i] < 1.8) good++; if (cells[i] > 2.2) runs++; } return U.clamp((good / total - runs / total * 2) / .96, 0, 1); }  // 96% ровного слоя уже считается за 100%
-      if (e.type === 'rust') { const left = cells.reduce((a, b) => a + b, 0); return U.clamp((1 - left / Math.max(1, rust0)) / .985 - holes * .07, 0, 1); }
+      if (e.type === 'rust') { const left = cells.reduce((a, b) => a + b, 0); return U.clamp((left <= 0 ? 1 : Math.min(.99, 1 - left / Math.max(1, rust0))) - holes * .07, 0, 1); }
       let res = 0; for (const dn of dents) res += Math.abs(dn.d); return U.clamp(1 - res / 4 - bulges * .06, 0, 1);
     };
     const finish = sc => { if (done) return; done = true; B.mgResult(e.o, e.j, sc); const tx = sc > .85 ? 'Шедевр!' : sc > .65 ? 'Хорошо' : sc > .4 ? 'Сойдёт' : 'Так себе'; $('mgS').textContent = tx + ' — ' + Math.round(sc * 100) + '%. Качество +' + Math.round(sc * 22); WW.A.play(sc > .65 ? 'win' : 'done'); setTimeout(() => MOD.hide(), 1100); };
@@ -173,7 +173,7 @@
       if (e.type === 'paint' && down) { c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); c.fill(); }
       c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); if (e.type === 'paint') c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); else c.arc(mx * cv.width, my * cv.height, e.type === 'dent' ? 10 : 6 * cw, 0, 7); c.stroke();
       const sc = score(); $('mgS').textContent = (e.type === 'paint' ? 'Ровный слой: ' : e.type === 'rust' ? 'Зачищено: ' : 'Выправлено: ') + Math.round(sc * 100) + '%' + (holes ? ' · прожогов ' + holes : '') + (bulges ? ' · горбов ' + bulges : '');
-      if (el >= tl || (e.type === 'dent' && dents.every(dn => Math.abs(dn.d) < .06)) || (e.type === 'rust' && cells.reduce((a, b) => a + b, 0) < Math.max(.4, rust0 * .015)) || (e.type === 'paint' && sc >= 1 && !down)) finish(e.type === 'rust' ? Math.max(sc, 1 - holes * .07) : sc);
+      if (el >= tl || (e.type === 'dent' && dents.every(dn => Math.abs(dn.d) < .06)) || (e.type === 'rust' && cells.every(v => v <= 0)) || (e.type === 'paint' && sc >= 1 && !down)) finish(e.type === 'rust' ? Math.max(sc, 1 - holes * .07) : sc);
     }, 33));
     MOD.onKey = k => { if (k === ' ') down = !down; };
   });
