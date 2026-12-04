@@ -169,10 +169,11 @@
     WW.mgCells = cells;   // для тестов: можно обнулить ржу и проверить досрочное завершение
     const r = Math.random; const color = car.color || '#b4322b';
     // форма панели — скруглённый прямоугольник с «окном»; клетки вне формы не считаются
-    const inside = (gx, gy) => { const x = (gx + .5) / GW, y = (gy + .5) / GH; return x > .06 && x < .94 && y > .08 && y < .92 && !(e.type !== 'rust' && x > .62 && x < .86 && y > .16 && y < .44 && j.panel && /^d/.test(j.panel)); };
+    const inside = (gx, gy) => { const x = (gx + .5) / GW, y = (gy + .5) / GH; return x > .06 && x < .94 && y > .08 && y < .92; };
     const dents = [];
+    const offCv = document.createElement('canvas'); offCv.width = GW; offCv.height = GH; const off = offCv.getContext('2d');   // вмятины рисуем в малом холсте и растягиваем с гладкостью: без «квадратиков»
     if (e.type === 'rust') for (let k = 0; k < 7; k++) { const cx = .12 + r() * .76, cy = .15 + r() * .7, rad = .05 + r() * .08; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { const dx = (gx + .5) / GW - cx, dy = ((gy + .5) / GH - cy) * .56, d2 = Math.hypot(dx, dy); if (d2 < rad && inside(gx, gy)) cells[gy * GW + gx] = Math.max(cells[gy * GW + gx], 1 - d2 / rad * .5); } }
-    if (e.type === 'dent') for (let k = 0, g = 0; k < 5 && g < 200; g++) { const dx = .15 + r() * .7, dy = .2 + r() * .6; if (dx > .56 && dx < .92 && dy > .1 && dy < .5 && j.panel && /^d/.test(j.panel)) continue; dents.push({ x: dx, y: dy, d: .6 + r() * .4, rad: .06 + r() * .05 }); k++; }   // не в окне двери
+    if (e.type === 'dent') for (let k = 0, g = 0; k < 5 && g < 200; g++) { const dx = .15 + r() * .7, dy = .2 + r() * .6; dents.push({ x: dx, y: dy, d: .6 + r() * .4, rad: .06 + r() * .05 }); k++; }   // не в окне двери
     const total = (() => { let n = 0; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) if (inside(gx, gy)) n++; return n; })(), rust0 = cells.reduce((a, b) => a + b, 0);
     const pos = ev => { const rc = cv.getBoundingClientRect(); mx = (ev.clientX - rc.left) / rc.width; my = (ev.clientY - rc.top) / rc.height; };
     cv.addEventListener('pointerdown', ev => { down = true; pos(ev); if (e.type === 'dent') hammer(); }); window.addEventListener('pointerup', () => { down = false; }); cv.addEventListener('pointermove', pos);
@@ -197,12 +198,12 @@
       if (e.type === 'rust' && down && Math.random() < .5) WW.A.play('weld');
       // рисование
       c.fillStyle = '#22252a'; c.fillRect(0, 0, cv.width, cv.height);
-      if (e.type !== 'rust' && j.panel && /^d/.test(j.panel)) { c.fillStyle = '#2d3a44'; c.fillRect(.62 * cv.width, .16 * cv.height, .24 * cv.width, .28 * cv.height); c.strokeStyle = '#555c63'; c.lineWidth = 3; c.strokeRect(.62 * cv.width, .16 * cv.height, .24 * cv.width, .28 * cv.height); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillText && c.fillRect(.64 * cv.width, .18 * cv.height, .06 * cv.width, .24 * cv.height); }
       for (let yy = 0; yy < GH; yy++) for (let xx = 0; xx < GW; xx++) { if (!inside(xx, yy)) continue; const i = yy * GW + xx, v = cells[i];
         if (e.type === 'paint') c.fillStyle = v > 2.2 ? '#c0392b' : v > 1.8 ? '#e6a23c' : v > .7 ? color : v > .3 ? 'rgba(160,165,170,' + (.4 + v * .5) + ')' : '#8a8f94';
         else if (e.type === 'rust') c.fillStyle = heat[i] > 50 ? '#0c0c0c' : v > 0 ? 'rgb(' + (110 + v * 60 | 0) + ',' + (60 + v * 20 | 0) + ',22)' : heat[i] > .5 ? '#b0b5ba' : '#9ea3a8';
         else { let hgt = 0; for (const dn of dents) { const d = Math.hypot((xx + .5) / GW - dn.x, ((yy + .5) / GH - dn.y) * .56); if (d < dn.rad * 1.4) hgt -= dn.d * (1 - d / (dn.rad * 1.4)); } const l = U.clamp(55 + hgt * 60, 10, 90); c.fillStyle = 'hsl(210,8%,' + l + '%)'; }
-        c.fillRect(xx * cw, yy * ch, cw + .5, ch + .5); }
+        if (e.type === 'dent') { off.fillStyle = c.fillStyle; off.fillRect(xx, yy, 1, 1); } else c.fillRect(xx * cw, yy * ch, cw + .5, ch + .5); }
+      if (e.type === 'dent') { c.imageSmoothingEnabled = true; c.drawImage(offCv, 4, 3, 56, 30, 4 * cw, 3 * ch, 56 * cw, 30 * ch); }
       if (e.type === 'paint' && down) { c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); c.fill(); }
       c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); if (e.type === 'paint') c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); else c.arc(mx * cv.width, my * cv.height, e.type === 'dent' ? 10 : 6 * cw, 0, 7); c.stroke();
       const sc = score(); $('mgS').textContent = (e.type === 'paint' ? 'Ровный слой: ' : e.type === 'rust' ? 'Зачищено: ' : 'Выправлено: ') + Math.round(sc * 100) + '%' + (holes ? ' · прожогов ' + holes : '') + (bulges ? ' · горбов ' + bulges : '');
