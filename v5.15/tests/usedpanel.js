@@ -9,10 +9,11 @@ let nos = 0, tot = 0, lo = 1e9, hi = 0, panels = 0; for (let i = 0; i < 300; i++
 assert.ok(nos > 20 && nos < tot * .25, 'NOS встречается нечасто: ' + nos + '/' + tot); assert.ok(lo < .8 && hi > 2.5, 'цены NOS от бросовых до оверпрайса: ' + lo.toFixed(2) + '…' + hi.toFixed(2));
 // привозим панель и ставим
 let of = null; while (!of || of.nos) of = B.offers(car.model, 'p:dfl', car)[0]; of.color = '#b4322b'; car.color = '#2f7a4a'; of.truth = 70; of.stated = 70; of.dist = 12;
-const p = S.pawns[0]; for (const q of S.pawns) { q.state = 'work'; q.arriveAt = 0; q.task = null; } const m0 = S.money; assert.ok(B.fetch(of, p.id, o.id, null), 'поездка за панелью'); if (T.pending) T.pick({ m: 'taxi' });
-for (let i = 0; i < 1500 && !(S.panelParts || []).length; i++) G.step(.25);
+const p = S.pawns[0]; for (const q of S.pawns) { q.state = 'work'; q.arriveAt = 0; q.task = null; } const m0 = S.money; const j0 = O.addJob(o, { kind: 'body', key: 'swap', panel: 'dfl', grade: 'oem' }); assert.ok(j0, 'позиция замены в наряде'); assert.equal(j0.grade, 'oem');
+assert.ok(B.fetch(of, p.id, o.id, j0.id), 'заказ б/у панели (без разъездной — платная доставка)'); assert.equal(j0.grade, 'used', 'в смете сразу б/у, а не OEM'); assert.ok(j0.wait, 'позиция ждёт привоза'); assert.ok(j0.name.includes('заказана'));
+for (let i = 0; i < 6000 && !(S.panelParts || []).length; i++) { if (S.phase === 'summary') G.nextDay(); else if (S.phase !== 'day') break; G.step(.25); }
 assert.equal(S.panelParts.length, 1, 'панель привезли'); assert.ok(S.money < m0, 'деньги потрачены');
-const sj = o.jobs.find(j => j.key === 'swap' && j.panel === 'dfl' && j.panelPart != null); assert.ok(sj, 'в наряде появилась замена привезённой панелью');
+const sj = j0; assert.ok(sj.panelPart != null && !sj.wait, 'та же позиция теперь ставит привезённую панель');
 sj.status = 'ready'; sj.q = 70; O.finishJob(o, sj, p);
 assert.equal(car.body.dfl.color, '#b4322b', 'панель приехала красной'); assert.ok(car.body.dfl.dent >= 70, 'состояние по факту'); assert.equal(S.panelParts.length, 0, 'панель израсходована');
 console.log('Б/у панели и NOS — OK, NOS', nos, 'из', tot, ', цены', lo.toFixed(2), '…', hi.toFixed(2));

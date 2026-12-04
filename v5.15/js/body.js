@@ -195,28 +195,85 @@
   // насколько слова продавца выдают его: «Торговля» хозяина ловит интонацию
   B.read = function (of) { const sk = (WW.S.pawns.find(p => p.owner) || {}).skills || {}; const acc = .45 + (sk.trade || 5) * .025; if (!U.chance(acc)) return 'не понять, врёт или нет'; return of.kind === 'liar' ? 'слишком уж нахваливает…' : of.kind === 'pess' ? 'похоже, сам не уверен' : 'звучит честно'; };
   B.haggle = function (of) { if (of.haggled) return false; of.haggled = true; const sk = (WW.S.pawns.find(p => p.owner) || {}).skills.trade || 5; if (U.chance(.35 + sk * .025)) { of.price = Math.max(3, Math.round(of.price * U.rf(.7, .85))); return true; } return false; };
+  // ---------- заказ б/у: сразу меняем позицию в наряде, везём по плану ----------
+  // есть разъездная машина — едет сотрудник, бесплатно; нет — продавец или курьер привозит завтра утром за деньги
+  B.courier = () => !!(WW.T && WW.T.cars().some(c => c.courier));
+  B.deliveryFee = of => Math.max(12, Math.round(WW.T.fare(of.dist * 2 + 15) * 1.2));
+  // контакты неизменны сутки: тот же набор продавцов, пока не наступит новый день
+  B.offersToday = function (model, node, car) {
+    const S = WW.S; S.offerCache = S.offerCache || {}; const key = model + '|' + node, c = S.offerCache[key];
+    if (c && c.day === S.day) return c.offers;
+    for (const k in S.offerCache) if (S.offerCache[k].day !== S.day) delete S.offerCache[k];
+    const offers = B.offers(model, node, car); S.offerCache[key] = { day: S.day, offers }; return offers;
+  };
+  B.forget = function (of) { const S = WW.S; if (!S.offerCache) return; for (const k in S.offerCache) { const c = S.offerCache[k]; c.offers = c.offers.filter(x => x.id !== of.id); } };
+  // позиция в наряде ждёт эту деталь: показываем б/у (или NOS), цена по предложению продавца
+  B.markWait = function (o, j, of, eta) {
+    const nd = of.panel ? null : D.nodes[of.node], pn = of.panel ? D.panels[of.panel] : null;
+    if (j.status === 'ready' && j.cost) { WW.G.money(j.cost, o.type === 'own' ? 'ownParts' : 'partsCost'); if (o.type === 'own') WW.S.cars[o.car].cost -= j.cost; }   // новую деталь уже оплатили: возвращаем, ждём б/у
+    if (j.status === 'ready') { j.status = 'ordered'; O.setWorkStage(o); }
+    j.wait = of.id; j.eta = eta; j.cons = 0; j.used = !of.nos; j.grade = of.nos ? 'oem' : 'used'; j.cg = j.grade;
+    j.cost = Math.round(of.price); if (!of.panel) j.oem = Math.max(j.oem || 0, nd.part * WW.C.model(WW.S.cars[o.car]).pm * WW.G.px());
+    const tag = of.nos ? 'NOS, заказана' : 'б/у, заказана, со слов ' + of.stated + '%';
+    j.name = of.panel ? D.bodyWork.swap.n + ': ' + pn.n.toLowerCase() + ' (' + tag + ')' : nd.n + ': замена (' + tag + ')';
+    if (j.fetched != null) j.fetched = false; O.price(o, j);
+  };
   B.fetch = function (of, pid, oid, jid) {
-    const S = WW.S, g = G(), p = P().byId(pid); if (!p || p.state !== 'work' || p.arriveAt) { g.toast('Этот человек сейчас не может поехать.', 'bad'); return false; }
+    const S = WW.S, g = G(), o = S.orders[oid], j = o && jid != null ? o.jobs.find(x => x.id === jid && (x.status === 'prop' || (x.status === 'ready' && x.left == null))) : null;
     if (S.money < of.price) { g.toast('Не хватает денег.', 'bad'); return false; }
-    const until = S.min + of.dist * 2 + 15; if (until > 1125) { g.toast('Не успеть до закрытия — договорись на завтра или выбери ближе.', 'bad'); return false; }
-    return WW.T.request(p, { k: 'fetch', of, o: oid, j: jid }, of.dist * 2 + 15);
+    const trip = of.dist * 2 + 15, cour = B.courier();
+    if (!cour) {   // доставка: платная, плановая, привезут завтра утром
+      const fee = B.deliveryFee(of); if (S.money < of.price + fee) { g.toast('Не хватает денег: деталь ' + U.money(of.price) + ' и доставка ' + U.money(fee) + '.', 'bad'); return false; }
+      g.money(-fee, 'misc'); const eta = { day: S.day + 1, min: Math.round(U.rf(540, 600)) };
+      S.usedTrips = S.usedTrips || []; S.usedTrips.push({ day: eta.day, until: eta.min, of, p: null, o: oid, j: jid, fee }); if (j) B.markWait(o, j, of, eta);
+      B.forget(of); g.toast('Доставка от «' + of.who + '» заказана: ' + U.money(fee) + ', привезут ' + (eta.day > S.day ? 'завтра ' : '') + U.time(eta.min) + '.', 'info'); return true;
+    }
+    if (S.phase !== 'day' || S.min + trip > 1125) {   // поздно: поедут утром
+      S.usedQueue = S.usedQueue || []; const eta = { day: S.day + 1, min: 480 + trip }; S.usedQueue.push({ of, pid, o: oid, j: jid, day: S.day }); if (j) B.markWait(o, j, of, eta);
+      B.forget(of); g.toast('Сегодня уже не успеть: за деталью от «' + of.who + '» поедут завтра утром.', 'info'); return true;
+    }
+    const p = P().byId(pid); if (!p || p.state !== 'work' || p.arriveAt) { g.toast('Этот человек сейчас не может поехать.', 'bad'); return false; }
+    if (!WW.T.request(p, { k: 'fetch', of, o: oid, j: jid }, trip)) return false;
+    if (j) B.markWait(o, j, of, { day: S.day, min: Math.min(1439, S.min + trip) }); B.forget(of); return true;
+  };
+  // утренний выезд за деталями, заказанными поздно
+  B.morning = function () {
+    const S = WW.S; if (!S.usedQueue || !S.usedQueue.length || S.phase !== 'day' || S.min < 450) return;
+    for (let i = S.usedQueue.length - 1; i >= 0; i--) {
+      const q = S.usedQueue[i]; if (S.day <= q.day) continue;
+      let p = P().byId(q.pid); if (!p || p.state !== 'work' || p.arriveAt) p = S.pawns.find(x => x.state === 'work' && !x.arriveAt && !x.task);
+      if (!p) continue;
+      S.usedQueue.splice(i, 1);
+      if (!WW.T.request(p, { k: 'fetch', of: q.of, o: q.o, j: q.j }, q.of.dist * 2 + 15)) S.usedQueue.splice(i, 0, q);
+    }
+  };
+  // привезли: позиция в наряде становится «со склада» на месте, без повторного согласования
+  B.arrive = function (t) {
+    const S = WW.S, g = G(), of = t.of; g.money(-of.price, 'ownParts');
+    const diff = of.truth - of.stated, o = S.orders[t.o], j = o && o.jobs.find(x => x.id === t.j && x.wait === of.id);
+    const tone = (!of.nos && diff < -15) ? 'bad' : (of.nos || diff > 12) ? 'good' : 'info', verdict = diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.';
+    if (of.panel) {
+      S.panelParts = S.panelParts || []; const pp = { id: S.nextId++, panel: of.panel, model: of.model, truth: of.truth, color: of.color, nos: !!of.nos, from: of.who, price: of.price }; S.panelParts.push(pp);
+      g.note('Привезли ' + (of.nos ? 'NOS ' : 'б/у ') + D.panels[of.panel].n.toLowerCase() + ' от «' + of.who + '». ' + (of.nos ? 'Новая, в заводской упаковке.' : 'По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + verdict), tone, ['panel', 'stock']);
+      if (j) { j.panelPart = pp.id; delete j.wait; j.eta = null; j.cost = 0; j.name = D.bodyWork.swap.n + ': ' + D.panels[of.panel].n.toLowerCase() + (of.nos ? ' (NOS)' : ' (привезённая, ' + Math.round(of.truth) + '%)'); if (j.status === 'ordered') { j.status = 'ready'; O.setWorkStage(o); } }
+      else if (o && !t.j) { /* без позиции: просто на склад */ }
+      return;
+    }
+    const it = { id: S.nextId++, node: of.node, model: of.model, grade: of.nos ? 'oem' : 'used', t: of.truth, reps: of.nos ? 5 : U.ri(1, 3), from: of.who, nos: !!of.nos };
+    S.parts.push(it);
+    g.note(of.nos ? 'Привезли NOS: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». Новая, из старой партии.' : 'Привезли б/у: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + verdict, tone, ['panel', 'stock']);
+    if (j) {
+      const nd = D.nodes[of.node], car = S.cars[o.car];
+      j.kind = 'install'; j.item = it.id; j.itemT = Math.round(it.t); j.grade = it.grade; j.used = !of.nos; j.cg = j.used ? 'used' : 'oem'; delete j.wait; j.eta = null; j.cost = 0;
+      j.name = 'Со склада: ' + nd.n + ' (' + D.grades[j.cg].short + ', ' + Math.round(it.t) + '%)'; j.h = (nd.repl || nd.rep) * (car.nodes[of.node] && car.nodes[of.node].gone ? .6 : 1);
+      if (j.status === 'ordered') { j.status = 'ready'; O.setWorkStage(o); }
+    }
   };
   B.tick = function () {
-    const S = WW.S; if (!S.usedTrips || !S.usedTrips.length) return;
+    const S = WW.S; B.morning(); if (!S.usedTrips || !S.usedTrips.length) return;
     for (let i = S.usedTrips.length - 1; i >= 0; i--) {
-      const t = S.usedTrips[i]; if (S.min < t.until) continue; S.usedTrips.splice(i, 1);
-      const of = t.of, g = G(); g.money(-of.price, 'ownParts');
-      if (of.panel) {   // кузовная панель: привезли — сразу ставим в наряд заменой
-        S.panelParts = S.panelParts || []; const pp = { id: S.nextId++, panel: of.panel, model: of.model, truth: of.truth, color: of.color, nos: !!of.nos, from: of.who, price: of.price }; S.panelParts.push(pp);
-        const diff = of.truth - of.stated; g.note('Привезли ' + (of.nos ? 'NOS ' : 'б/у ') + D.panels[of.panel].n.toLowerCase() + ' от «' + of.who + '». ' + (of.nos ? 'Новая, в заводской упаковке.' : 'По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + (diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.')), (!of.nos && diff < -15) ? 'bad' : 'good', ['panel', 'stock']);
-        const o = S.orders[t.o]; if (o) { const j = o.jobs.find(x => x.id === t.j); if (j && (j.status === 'prop' || j.status === 'ready' && j.left == null)) o.jobs = o.jobs.filter(x => x !== j); const nj = O.addJob(o, { kind: 'body', key: 'swap', panel: of.panel, grade: 'used', panelPart: pp.id }); if (nj && o.type === 'own') { nj.status = 'ready'; O.setWorkStage(o); } }
-        continue;
-      }
-      const it = { id: S.nextId++, node: of.node, model: of.model, grade: of.nos ? 'oem' : 'used', t: of.truth, reps: of.nos ? 5 : U.ri(1, 3), from: of.who, nos: !!of.nos };
-      S.parts.push(it); const diff = of.truth - of.stated;
-      g.note(of.nos ? 'Привезли NOS: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». Новая, из старой партии.' : 'Привезли б/у: ' + D.nodes[of.node].n.toLowerCase() + ' от «' + of.who + '». По телефону — ' + of.stated + '%, на деле ' + of.truth + '%' + (diff < -15 ? '. Развели!' : diff > 12 ? '. Приятный сюрприз!' : '.'), (!of.nos && diff < -15) ? 'bad' : (of.nos || diff > 12) ? 'good' : 'info', ['panel', 'stock']);
-      const o = S.orders[t.o], j = o && o.jobs.find(x => x.id === t.j);
-      if (o && j && (j.status === 'prop' || j.status === 'ready' && j.left == null) && j.kind === 'replace') { if (j.status === 'ready' && j.cost) g.money(j.cost, o.type === 'own' ? 'ownParts' : 'partsCost'); o.jobs = o.jobs.filter(x => x !== j); const nj = O.addJob(o, { kind: 'install', node: of.node, item: it.id }); if (nj && o.type === 'own') { nj.status = 'ready'; O.setWorkStage(o); } }
+      const t = S.usedTrips[i]; if (t.day != null ? (S.day < t.day || (S.day === t.day && S.min < t.until)) : S.min < t.until) continue; S.usedTrips.splice(i, 1);
+      B.arrive(t);
     }
   };
   const baseMTick = M.tick; M.tick = function (dt) { baseMTick(dt); B.tick(); };

@@ -395,6 +395,7 @@
   }
   O.orderPart = function (o, j) {
     const S = WW.S, car = S.cars[o.car], g = G(), m = C.model(car);
+    if (j.wait) { j.status = 'ordered'; return; }   // б/у уже заказана по телефону: ждём привоз, деньги спишутся при получении
     if (j.cost > 0) { g.money(-j.cost, o.type === 'own' ? 'ownParts' : 'partsCost'); if (o.type === 'own') car.cost += j.cost; }
     if (j.cost <= 0 || j.cons) { j.status = 'ready'; return; }
     let day = S.day, min; const src = j.grade === 'used' ? 'junk' : (!o.fast ? 'dist' : 'store');

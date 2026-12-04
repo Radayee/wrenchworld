@@ -138,7 +138,7 @@
   CT.trips = function () {
     const S = WW.S, c = CT.get(), out = [], home = c.home, lotOf = k => (CT.poi(k) || c.lots[home]).id, hashLot = id => { const ls = c.lots.filter(l => l.kind === 'house'); return ls.length ? ls[(id * 2654435761 >>> 0) % ls.length].id : home; };
     for (const t of S.trips || []) { const l = S.listings.find(x => x.id === t.lst), mt = l && CT.meet(l); out.push({ p: t.p, until: t.until, total: 35 + ((l && l.dist) || 15) * 2, to: mt ? mt.lot : hashLot(t.lst), what: 'осмотр машины', lst: t.lst }); }
-    for (const t of S.usedTrips || []) out.push({ p: t.p, until: t.until, total: t.of.dist * 2 + 15, to: /Pull-A-Part/.test(t.of.who) ? lotOf('junk') : hashLot(t.of.id), what: 'забирает б/у деталь' });
+    for (const t of (S.usedTrips || []).filter(x => x.p != null)) out.push({ p: t.p, until: t.until, total: t.of.dist * 2 + 15, to: /Pull-A-Part/.test(t.of.who) ? lotOf('junk') : hashLot(t.of.id), what: 'забирает б/у деталь' });
     for (const t of (S.runs || []).filter(x => !x.quiet)) out.push({ p: t.p, until: t.until, total: 40, to: lotOf((t.cargo[0] && t.cargo[0].src) || 'store'), what: 'самовывоз деталей' });
     return out.map(t => { const st = t.until - t.total, f = (S.min - st) / t.total, leg = .35; t.f = f; t.state = f < leg ? 'go' : f < 1 - leg ? 'there' : 'back'; t.pts = t.state === 'back' ? CT.path(t.to, home) : CT.path(home, t.to); t.pos = t.state === 'go' ? CT.at(t.pts, f / leg) : t.state === 'back' ? CT.at(t.pts, (f - 1 + leg) / leg) : null; return t; });
   };
