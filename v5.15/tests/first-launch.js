@@ -101,6 +101,20 @@ console.log('First-launch regression passed: empty saves, all 4 save slots, canc
   console.log('Per-slot save carry-over — OK');
 }
 
+// v5.15: перенос сейвов между сайтами: экспорт текстом и импорт
+{
+  const mk = init => { const m = new Map(init); return { m, ls: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), get length() { return m.size; }, key: i => [...m.keys()][i] ?? null } }; };
+  const run = ls => { const W2 = Object.assign({}, WW, { UI: { act: {}, close() {}, pops() {}, setSpeed() {}, hud() {} } }); vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/modals.js'), 'utf8'), { WW: W2, localStorage: ls, document: {}, clearInterval() {}, clearTimeout() {}, cancelAnimationFrame() {} }); return W2.MOD; };
+  const a = mk([['ww_release_v513_save_1', '{"s":1}'], ['ww_release_v513_meta_1', '{"date":"d"}'], ['ww_release_v513_save_auto', '{"au":1}'], ['ww_release_v513_meta_auto', '{"date":"d2"}'], ['other_key', 'x']]);
+  const MA = run(a.ls); const text = MA.exportSaves(); const parsed = JSON.parse(text);
+  assert.ok(parsed.saves['ww_release_v513_save_1'] && !parsed.saves.other_key, 'exports only game saves');
+  const b = mk([]); const MB = run(b.ls); const r = MB.importSaves(text);
+  assert.equal(r.n, 2, 'two slots imported'); assert.equal(b.m.get('ww_release_v515_save_1'), '{"s":1}', 'saved under the current version'); assert.equal(b.m.get('ww_release_v515_meta_auto'), '{"date":"d2"}');
+  assert.ok(MB.importSaves('это не json').err, 'garbage is rejected'); assert.ok(MB.importSaves('{"saves":{}}').err, 'empty export is rejected');
+  const c = mk([['ww_release_v515_save_1', '{"mine":1}']]); const MC = run(c.ls); MC.importSaves(text); assert.equal(c.m.get('ww_release_v515_save_1'), '{"s":1}', 'an explicit import replaces the slot');
+  console.log('Save transfer — OK');
+}
+
 // только сейвы v5.0 (v5.1 не запускали) — тоже переезжают
 {
   const old = new Map([['ww_release_v50_save_1', '{"c":3}'], ['ww_release_v50_meta_1', '{"date":"y"}']]);
