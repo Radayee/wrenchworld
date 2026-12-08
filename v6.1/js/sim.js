@@ -14,7 +14,7 @@
       v: 5, rng: (seed || Date.now()) >>> 0, scn: scnId, site, day: 0, min: 420, year: sc.year, year0: sc.year, phase: 'day',
       money: sc.money, loan: { bal: loan0, pay: Math.round(loan0 * .012 / 5) * 5 + (loan0 ? 60 : 0), missed: 0 }, taxOwed: 0, bank: 0,
       rep: { q: 32, h: 40, s: 32, p: 40 },
-      set: { rate: D.marketRate(sc.year), markup: .4, diagFee: Math.round(20 * D.infl(sc.year)), autoDiag: true, autoEst: false, interv: true, fast: true, rustK: 1, tut: !!sc.tut, pauseEv: true, due: 'ask', duePct: 100 },
+      set: { rate: D.marketRate(sc.year), markup: .4, diagFee: Math.round(20 * D.infl(sc.year)), autoDiag: true, autoEst: false, interv: true, fast: false, rustK: 1, tut: !!sc.tut, pauseEv: true, due: 'ask', duePct: 100 },
       upg: {}, adDays: 0, cars: {}, slotCar: {}, orders: {}, nextId: 1, pawns: [], cands: [], visitors: [], arrivals: [], deliveries: [], comebacks: [], trips: [],
       parts: [], bench: [], junk: [], veh: [], runs: [],
       listings: [], offers: [], auction: null, race: null, trend: {}, mods: [], evq: [], evLast: {}, log: [], radio: [],

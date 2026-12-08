@@ -165,57 +165,91 @@
   // мини-игры хозяина: покраска, ржавчина, рихтовка
   // =====================================================================
   const GW = 64, GH = 36;
+  // v6.1: цвет — настоящий цвет машины (панели), рихтовка снова пиксельная, при покраске старый слой светлее, новый темнее,
+  // потёки — тёмный оттенок выбранного цвета. Первая встреча с игрой (в каждой мажорной версии) — правила и отсчёт 10 с; пауза открывает правила.
+  const hex2 = h0 => { const n = parseInt(String(h0 || '#b4322b').replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mixC = (c0, k) => { const [r0, g0, b0] = hex2(c0), f = v => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(r0)},${f(g0)},${f(b0)})`; };
+  const MGKEY = t => 'ww_mg_seen_v' + (WW.VERSION ? WW.VERSION[0] : 6) + '_' + t;
   WW.on('minigame', e => {
     const S = WW.S, o = S.orders[e.o], j = o && o.jobs.find(x => x.id === e.j); if (!j) return; const car = S.cars[o.car];
-    const title = { paint: '🎨 Покраска', rust: '🧽 Зачистка ржавчины', dent: '🔨 Рихтовка' }[e.type];
-    const how = { paint: 'Зажми мышь и води пистолетом. Нужен ровный слой: зелёные клетки — в самый раз, серые — мало, красные — потёки. Если слой ровный, можно отпустить мышь — игра закончится досрочно. 15 секунд.', rust: 'Зажми мышь и води болгаркой по рыжим пятнам. Не задерживайся на чистом металле — прожжёшь насквозь. Сняла всю ржу — игра закончится сама. 14 секунд.', dent: 'Бей молотком (клик) в центр вмятины. Удар мимо вмятины выбивает горб. 12 секунд.' }[e.type];
-    MOD.show(`<div class="row"><h2 style="flex:1">${title}: ${h(j.name)}</h2><span class="pill">${h(C.short(car))}</span></div><p class="sm mut">${how} Это делает хозяин сам — за чистую работу бонус к качеству и скорости. Выключить мини-игры можно в наряде или в «Финансах».</p><canvas id="mg" width="768" height="432" style="width:100%;border-radius:8px;background:#22252a;cursor:crosshair;touch-action:none"></canvas><div class="timer"><i id="mgT" style="width:100%"></i></div><div class="row"><span id="mgS" class="b"></span><span style="flex:1"></span>${btn('Пропустить (без бонуса)', 'mgSkip', {}, 'sm')}</div>`, 'mwide', 'mg');
-    const cv = $('mg'), c = cv.getContext('2d'), cw = cv.width / GW, ch = cv.height / GH, cells = new Float32Array(GW * GH), heat = new Float32Array(GW * GH), tl = e.type === 'rust' ? 14 : e.type === 'paint' ? 15 : 12, BRX = e.type === 'paint' ? 8 : 6, BRY = e.type === 'paint' ? 5.5 : 4;  // у краскопульта кисть шире: панель целиком красится за 9–11 с
-    let down = false, mx = 0, my = 0, t0 = performance.now(), done = false, holes = 0, bulges = 0, hits = 0;
+    const M6 = WW.MG61 || {}, NEW = M6[e.type] && M6.HOW && M6.HOW[e.type];
+    const title = NEW ? M6.TITLE[e.type] : { paint: '🎨 Покраска', rust: '🧽 Зачистка ржавчины', dent: '🔨 Рихтовка' }[e.type];
+    const how = NEW ? M6.HOW[e.type] : { paint: 'Зажми мышь и води пистолетом. Старый слой — светлый, новая краска ложится темнее. Нужен ровный слой без светлых проплешин; самые тёмные пятна — потёки. Если слой ровный, можно отпустить мышь — игра закончится досрочно. 15 секунд.', rust: 'Зажми мышь и води болгаркой по рыжим пятнам. Не задерживайся на чистом металле — прожжёшь насквозь. Сняла всю ржу — игра закончится сама. 14 секунд.', dent: 'Бей молотком (клик) в центр вмятины — тёмные пятна. Удар мимо вмятины выбивает горб (светлое пятно). 12 секунд.' }[e.type];
+    MOD.show(`<div class="row"><h2 style="flex:1">${title}: ${h(j.name)}</h2><span class="pill">${h(C.short(car))}</span></div><div class="row" style="gap:8px;align-items:flex-start"><p class="sm" style="flex:1;margin:4px 0">${how} <span class="mut">Это делает хозяин сам — за чистую работу бонус к качеству и скорости. Выключить мини-игры можно в наряде или в «Финансах».</span></p><button class="btn" id="mgPause" data-a="mgPause" title="Пауза: правила">⏸ Пауза</button></div><canvas id="mg" width="768" height="432" style="width:100%;border-radius:8px;background:#22252a;cursor:crosshair;touch-action:none;image-rendering:pixelated"></canvas><div class="timer"><i id="mgT" style="width:100%"></i></div><div class="row"><span id="mgS" class="b"></span><span style="flex:1"></span>${btn('Пропустить (без бонуса)', 'mgSkip', {}, 'sm')}</div>`, 'mwide', 'mg');
+    const cv = $('mg'), c = cv.getContext('2d'), cw = cv.width / GW, ch = cv.height / GH, cells = new Float32Array(GW * GH), heat = new Float32Array(GW * GH), BRX = e.type === 'paint' ? 8 : 6, BRY = e.type === 'paint' ? 5.5 : 4;  // у краскопульта кисть шире: панель целиком красится за 9–11 с
+    const G6 = NEW ? M6[e.type](cv, c, car, j) : null, tl = G6 ? G6.tl : e.type === 'rust' ? 14 : e.type === 'paint' ? 15 : 12;
+    let down = false, mx = 0, my = 0, done = false, holes = 0, bulges = 0, hits = 0, play = 0, last = performance.now();
+    // правила: новичку — 10 секунд на чтение, поле заблокировано; пауза — в любой момент
+    let seen = false; try { seen = !!localStorage.getItem(MGKEY(e.type)); localStorage.setItem(MGKEY(e.type), '1'); } catch (er) { }
+    let intro = seen ? 0 : 10, paused = false;
+    const hold = () => intro > 0 || paused;
+    A.mgPause = () => { if (done || intro > 0) return; paused = !paused; down = false; const b = $('mgPause'); if (b) b.textContent = paused ? '▶ Продолжить' : '⏸ Пауза'; };
     WW.mgCells = cells;   // для тестов: можно обнулить ржу и проверить досрочное завершение
-    const r = Math.random; const color = car.color || '#b4322b';
-    // форма панели — скруглённый прямоугольник с «окном»; клетки вне формы не считаются
+    const r = Math.random;
+    const pc = j.panel && car.body && car.body[j.panel] && car.body[j.panel].color, baseCol = pc || car.color || '#b4322b';
+    const newCol = j.color ? (Array.isArray(j.color) ? j.color[1] : j.color) : baseCol;
+    const PAINT = { old: mixC(baseCol, .45), thin: mixC(newCol, .2), good: mixC(newCol, -.12), thick: mixC(newCol, -.35), run: mixC(newCol, -.62) };
+    // форма панели — скруглённый прямоугольник; клетки вне формы не считаются
     const inside = (gx, gy) => { const x = (gx + .5) / GW, y = (gy + .5) / GH; return x > .06 && x < .94 && y > .08 && y < .92; };
-    const dents = [];
-    const offCv = document.createElement('canvas'); offCv.width = GW; offCv.height = GH; const off = offCv.getContext('2d');   // вмятины рисуем в малом холсте и растягиваем с гладкостью: без «квадратиков»
+    const dents = [], drips = [];
     if (e.type === 'rust') for (let k = 0; k < 7; k++) { const cx = .12 + r() * .76, cy = .15 + r() * .7, rad = .05 + r() * .08; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { const dx = (gx + .5) / GW - cx, dy = ((gy + .5) / GH - cy) * .56, d2 = Math.hypot(dx, dy); if (d2 < rad && inside(gx, gy)) cells[gy * GW + gx] = Math.max(cells[gy * GW + gx], 1 - d2 / rad * .5); } }
-    if (e.type === 'dent') for (let k = 0, g = 0; k < 5 && g < 200; g++) { const dx = .15 + r() * .7, dy = .2 + r() * .6; dents.push({ x: dx, y: dy, d: .6 + r() * .4, rad: .06 + r() * .05 }); k++; }   // не в окне двери
+    if (e.type === 'dent') for (let k = 0; k < 5; k++) { const dx = .15 + r() * .7, dy = .2 + r() * .6; dents.push({ x: dx, y: dy, d: .6 + r() * .4, rad: .06 + r() * .05 }); }
+    const wasR = Uint8Array.from(cells, v => v > 0 ? 1 : 0);
     const total = (() => { let n = 0; for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) if (inside(gx, gy)) n++; return n; })(), rust0 = cells.reduce((a, b) => a + b, 0);
     const pos = ev => { const rc = cv.getBoundingClientRect(); mx = (ev.clientX - rc.left) / rc.width; my = (ev.clientY - rc.top) / rc.height; };
-    cv.addEventListener('pointerdown', ev => { down = true; pos(ev); if (e.type === 'dent') hammer(); }); window.addEventListener('pointerup', () => { down = false; }); cv.addEventListener('pointermove', pos);
+    cv.addEventListener('pointerdown', ev => { pos(ev); if (hold() || done) return; down = true; if (G6) G6.down(mx, my); else if (e.type === 'dent') hammer(); });
+    const upH = () => { if (down && G6 && G6.up) G6.up(); down = false; }; window.addEventListener('pointerup', upH); cv.addEventListener('pointermove', pos);
     function hammer() {
       hits++; WW.A.play('stamp'); let any = false;
       for (const dn of dents) { const d = Math.hypot(mx - dn.x, (my - dn.y) * .56); if (d < dn.rad * 1.4) { any = true; dn.d = Math.max(0, dn.d - (.42 * (1 - d / (dn.rad * 1.4))) - .05); } }
       if (!any) { bulges++; dents.push({ x: mx, y: my, d: -.35, rad: .03 }); }
     }
     const score = () => {
+      if (G6) return G6.score();
       if (e.type === 'paint') { let good = 0, runs = 0; for (let i = 0; i < cells.length; i++) { const gx = i % GW, gy = Math.floor(i / GW); if (!inside(gx, gy)) continue; if (cells[i] > .7 && cells[i] < 1.8) good++; if (cells[i] > 2.2) runs++; } return U.clamp((good / total - runs / total * 2) / .96, 0, 1); }  // 96% ровного слоя уже считается за 100%
       if (e.type === 'rust') { const left = cells.reduce((a, b) => a + b, 0); return U.clamp((left <= 0 ? 1 : Math.min(.99, 1 - left / Math.max(1, rust0))) - holes * .07, 0, 1); }
       let res = 0; for (const dn of dents) res += Math.abs(dn.d); return U.clamp(1 - res / 4 - bulges * .06, 0, 1);
     };
-    const finish = sc => { if (done) return; done = true; B.mgResult(e.o, e.j, sc); const tx = sc > .85 ? 'Шедевр!' : sc > .65 ? 'Хорошо' : sc > .4 ? 'Сойдёт' : 'Так себе'; $('mgS').textContent = tx + ' — ' + Math.round(sc * 100) + '%. Качество +' + Math.round(sc * 22); WW.A.play(sc > .65 ? 'win' : 'done'); setTimeout(() => MOD.hide(), 1100); };
-    A.mgSkip = () => { if (done) return; done = true; const o2 = WW.S.orders[e.o], j2 = o2 && o2.jobs.find(x => x.id === e.j); if (j2) j2.interv = 'done'; MOD.hide(); };
+    const finish = sc => { if (done) return; done = true; window.removeEventListener('pointerup', upH); B.mgResult(e.o, e.j, sc); const tx = sc > .85 ? 'Шедевр!' : sc > .65 ? 'Хорошо' : sc > .4 ? 'Сойдёт' : 'Так себе'; $('mgS').textContent = tx + ' — ' + Math.round(sc * 100) + '%. Качество +' + Math.round(sc * 22); WW.A.play(sc > .65 ? 'win' : 'done'); setTimeout(() => MOD.hide(), 1100); };
+    A.mgSkip = () => { if (done) return; done = true; window.removeEventListener('pointerup', upH); const o2 = WW.S.orders[e.o], j2 = o2 && o2.jobs.find(x => x.id === e.j); if (j2) j2.interv = 'done'; MOD.hide(); };
+    const rulesOverlay = () => {
+      c.fillStyle = 'rgba(10,12,14,.82)'; c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = '#ffd36b'; c.font = '800 22px system-ui'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(I18 ? I18('Правила') : 'Правила', cv.width / 2, 28);
+      c.fillStyle = '#e9e7e0'; c.font = '500 17px system-ui'; c.textAlign = 'left'; const words = (I18 ? I18(how) : how).split(' '); let line = '', y = 70;
+      for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > cv.width - 120) { c.fillText(line, 60, y); y += 24; line = w; } else line = t; } if (line) c.fillText(line, 60, y);
+      if (intro > 0) { c.fillStyle = '#ffb300'; c.font = '900 120px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Math.ceil(intro)), cv.width / 2, cv.height - 110); c.fillStyle = '#9aa0a6'; c.font = '600 14px system-ui'; c.fillText(I18 ? I18('Игра начнётся через') : 'Игра начнётся через', cv.width / 2, cv.height - 190); }
+      else { c.fillStyle = '#9aa0a6'; c.font = '600 16px system-ui'; c.textAlign = 'center'; c.fillText(I18 ? I18('Пауза. Нажми «Продолжить».') : 'Пауза. Нажми «Продолжить».', cv.width / 2, cv.height - 60); }
+    };
+    const I18 = WW.I18n && WW.I18n.text ? (t => WW.I18n.text(t)) : null;
     MOD.timers.push(setInterval(() => {
-      if (done) return; const el = (performance.now() - t0) / 1000, dt = .033; $('mgT').style.width = Math.max(0, 100 - el / tl * 100) + '%';
-      const gx = Math.floor(mx * GW), gy = Math.floor(my * GH);
-      if (down && e.type !== 'dent') for (let yy = gy - Math.ceil(BRY); yy <= gy + Math.ceil(BRY); yy++) for (let xx = gx - BRX; xx <= gx + BRX; xx++) { if (xx < 0 || yy < 0 || xx >= GW || yy >= GH || !inside(xx, yy)) continue; const d = Math.hypot((xx - gx) / BRX, (yy - gy) / BRY); if (d > 1) continue; const i = yy * GW + xx;
-        if (e.type === 'paint') cells[i] += dt * 4.5 * (1 - d * .7);
-        else { if (cells[i] > 0) cells[i] = Math.max(0, cells[i] - dt * 2.2 * (1 - d * .6)); else if (d < .5) { heat[i] += dt * 1.3; if (heat[i] > 1 && heat[i] < 50) { heat[i] = 99; holes++; WW.A.play('bad'); } } } }
-      if (e.type === 'rust' && down && Math.random() < .5) WW.A.play('weld');
-      // рисование
-      c.fillStyle = '#22252a'; c.fillRect(0, 0, cv.width, cv.height);
-      for (let yy = 0; yy < GH; yy++) for (let xx = 0; xx < GW; xx++) { if (!inside(xx, yy)) continue; const i = yy * GW + xx, v = cells[i];
-        if (e.type === 'paint') c.fillStyle = v > 2.2 ? '#c0392b' : v > 1.8 ? '#e6a23c' : v > .7 ? color : v > .3 ? 'rgba(160,165,170,' + (.4 + v * .5) + ')' : '#8a8f94';
-        else if (e.type === 'rust') c.fillStyle = heat[i] > 50 ? '#0c0c0c' : v > 0 ? 'rgb(' + (110 + v * 60 | 0) + ',' + (60 + v * 20 | 0) + ',22)' : heat[i] > .5 ? '#b0b5ba' : '#9ea3a8';
-        else { let hgt = 0; for (const dn of dents) { const d = Math.hypot((xx + .5) / GW - dn.x, ((yy + .5) / GH - dn.y) * .56); if (d < dn.rad * 1.4) hgt -= dn.d * (1 - d / (dn.rad * 1.4)); } const l = U.clamp(55 + hgt * 60, 10, 90); c.fillStyle = 'hsl(210,8%,' + l + '%)'; }
-        if (e.type === 'dent') { off.fillStyle = c.fillStyle; off.fillRect(xx, yy, 1, 1); } else c.fillRect(xx * cw, yy * ch, cw + .5, ch + .5); }
-      if (e.type === 'dent') { c.imageSmoothingEnabled = true; c.drawImage(offCv, 4, 3, 56, 30, 4 * cw, 3 * ch, 56 * cw, 30 * ch); }
-      if (e.type === 'paint' && down) { c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); c.fill(); }
-      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); if (e.type === 'paint') c.ellipse(mx * cv.width, my * cv.height, BRX * cw, BRY * ch, 0, 0, 7); else c.arc(mx * cv.width, my * cv.height, e.type === 'dent' ? 10 : 6 * cw, 0, 7); c.stroke();
-      const sc = score(); $('mgS').textContent = (e.type === 'paint' ? 'Ровный слой: ' : e.type === 'rust' ? 'Зачищено: ' : 'Выправлено: ') + Math.round(sc * 100) + '%' + (holes ? ' · прожогов ' + holes : '') + (bulges ? ' · горбов ' + bulges : '');
-      if (el >= tl || (e.type === 'dent' && dents.every(dn => Math.abs(dn.d) < .06)) || (e.type === 'rust' && cells.every(v => v <= 0)) || (e.type === 'paint' && sc >= 1 && !down)) finish(e.type === 'rust' ? Math.max(sc, 1 - holes * .07) : sc);
+      if (done) return; const now = performance.now(), dtr = Math.min(.1, (now - last) / 1000); last = now;
+      if (intro > 0) intro = Math.max(0, intro - dtr); else if (!paused) play += dtr;
+      const el = play, dt = .033; $('mgT').style.width = Math.max(0, 100 - el / tl * 100) + '%';
+      const gx = Math.floor(mx * GW), gy = Math.floor(my * GH), on = down && !hold();
+      if (G6) { if (!hold()) G6.step(dtr, on, mx, my); G6.draw(); }
+      else {
+        if (on && e.type !== 'dent') for (let yy = gy - Math.ceil(BRY); yy <= gy + Math.ceil(BRY); yy++) for (let xx = gx - BRX; xx <= gx + BRX; xx++) { if (xx < 0 || yy < 0 || xx >= GW || yy >= GH || !inside(xx, yy)) continue; const d = Math.hypot((xx - gx) / BRX, (yy - gy) / BRY); if (d > 1) continue; const i = yy * GW + xx;
+          if (e.type === 'paint') { cells[i] += dt * 4.5 * (1 - d * .7); if (cells[i] > 2.2 && !drips.some(q => q.x === xx && q.y0 === yy) && r() < .08) drips.push({ x: xx, y0: yy, len: 1 }); }
+          else { if (cells[i] > 0) cells[i] = Math.max(0, cells[i] - dt * 2.2 * (1 - d * .6)); else if (d < .5) { heat[i] += dt * 1.3; if (heat[i] > 1 && heat[i] < 50) { heat[i] = 99; holes++; WW.A.play('bad'); } } } }
+        if (e.type === 'rust' && on && Math.random() < .5) WW.A.play('weld');
+        for (const q of drips) if (q.len < 6 && r() < .06) q.len++;
+        // рисование: по клетке, без сглаживания — как в ранних версиях
+        c.fillStyle = '#22252a'; c.fillRect(0, 0, cv.width, cv.height);
+        for (let yy = 0; yy < GH; yy++) for (let xx = 0; xx < GW; xx++) { if (!inside(xx, yy)) continue; const i = yy * GW + xx, v = cells[i];
+          if (e.type === 'paint') c.fillStyle = v > 2.2 ? PAINT.run : v > 1.8 ? PAINT.thick : v > .7 ? PAINT.good : v > .3 ? PAINT.thin : PAINT.old;
+          else if (e.type === 'rust') c.fillStyle = heat[i] > 50 ? '#0c0c0c' : v > 0 ? 'rgb(' + (110 + v * 60 | 0) + ',' + (60 + v * 20 | 0) + ',22)' : heat[i] > .5 || wasR[i] ? '#b0b5ba' : baseCol;
+          else { let hgt = 0; for (const dn of dents) { const d = Math.hypot((xx + .5) / GW - dn.x, ((yy + .5) / GH - dn.y) * .56); if (d < dn.rad * 1.4) hgt -= dn.d * (1 - d / (dn.rad * 1.4)); } const q = Math.round(U.clamp(hgt, -1, .6) * 4) / 4; c.fillStyle = q < 0 ? mixC(baseCol, q * .7) : q > 0 ? mixC(baseCol, q * .7) : baseCol; }
+          c.fillRect(xx * cw, yy * ch, Math.ceil(cw), Math.ceil(ch)); }
+        if (e.type === 'paint') for (const q of drips) { c.fillStyle = PAINT.run; c.fillRect(q.x * cw + cw * .25, q.y0 * ch, cw * .5, q.len * ch); }
+        // пиксельный курсор
+        c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; if (e.type === 'paint') c.strokeRect((gx - BRX) * cw, (gy - Math.ceil(BRY)) * ch, (BRX * 2 + 1) * cw, (Math.ceil(BRY) * 2 + 1) * ch); else if (e.type === 'dent') c.strokeRect((gx - 1) * cw, (gy - 1) * ch, 3 * cw, 3 * ch); else c.strokeRect((gx - 4) * cw, (gy - 3) * ch, 9 * cw, 7 * ch);
+      }
+      if (hold()) rulesOverlay();
+      const sc = score(); $('mgS').textContent = hold() ? (intro > 0 ? 'Читай правила — старт через ' + Math.ceil(intro) + ' с' : 'Пауза') : G6 ? G6.status() + ' · ' + Math.round(sc * 100) + '%' : (e.type === 'paint' ? 'Ровный слой: ' : e.type === 'rust' ? 'Зачищено: ' : 'Выправлено: ') + Math.round(sc * 100) + '%' + (holes ? ' · прожогов ' + holes : '') + (bulges ? ' · горбов ' + bulges : '');
+      if (hold()) return;
+      if (el >= tl || (G6 && G6.done()) || (!G6 && e.type === 'dent' && dents.every(dn => Math.abs(dn.d) < .06)) || (!G6 && e.type === 'rust' && cells.every(v => v <= 0)) || (!G6 && e.type === 'paint' && sc >= 1 && !down)) finish(!G6 && e.type === 'rust' ? Math.max(sc, 1 - holes * .07) : sc);
     }, 33));
-    MOD.onKey = k => { if (k === ' ') down = !down; };
+    MOD.onKey = k => { if (hold()) return; if (k === ' ') down = !down; };
   });
 
   // =====================================================================
@@ -238,7 +272,7 @@
       <div class="row"><b style="width:90px">Люди</b>${b('Навыки 20', 'dbg', { k: 'skills' })}${b('+3 кандидата', 'dbg', { k: 'cands' })}${b('Настроение 90', 'dbg', { k: 'mood' })}</div>
       <div class="row"><b style="width:90px">Репутация</b>${b('100', 'dbg', { k: 'rep' })}${b('Событие', 'dbg', { k: 'ev' })}</div>
       <div class="row"><b style="width:90px">Склад</b>${b('+5 б/у деталей', 'dbg', { k: 'parts' })}${b('+все запчасти в трейлер', 'dbg', { k: 'spares' })}${b('Отходы ×20', 'dbg', { k: 'waste' })}</div>
-      <div class="row"><b style="width:90px">Мини-игры</b>${b('Покраска', 'dbg', { k: 'mg', a: 'paint' })}${b('Ржавчина', 'dbg', { k: 'mg', a: 'rust' })}${b('Рихтовка', 'dbg', { k: 'mg', a: 'dent' })}</div>
+      <div class="row"><b style="width:90px">Мини-игры</b>${b('Покраска', 'dbg', { k: 'mg', a: 'paint' })}${b('Ржавчина', 'dbg', { k: 'mg', a: 'rust' })}${b('Рихтовка', 'dbg', { k: 'mg', a: 'dent' })}${b('Электрика', 'dbg', { k: 'mg', a: 'elec' })}${b('Колесо', 'dbg', { k: 'mg', a: 'torque' })}${b('Тормоза', 'dbg', { k: 'mg', a: 'bleed' })}</div>
       <div class="row"><b style="width:90px">Прочее</b>${b('Гонка сегодня', 'dbg', { k: 'race' })}${b('Бесплатная стройка: ' + (S.freeBuild ? 'вкл' : 'выкл'), 'dbg', { k: 'free' })}${b('Пропустить обучение', 'dbg', { k: 'tut' })}</div>
       </div><div class="row" style="margin-top:10px"><span class="mut sm">Горячая клавиша: \` или Ё</span><span style="flex:1"></span>${btn('Закрыть', 'mResume')}</div>`, 'mwide', 'dbg');
     DBG.sel = sel;

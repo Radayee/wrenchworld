@@ -1,6 +1,6 @@
-# WRENCHWORLD — v6.0
+# WRENCHWORLD — v6.1
 
-Simulator: 50 components, access and seized parts, consumables and fluids, recommendations, used parts after approval, warranty talk and a trophy shelf. Plan for the next versions: ../ROADMAP.md.
+Industrial Park and Traffic: a 3×3 map with buyable lots, loading/unloading, a street queue, a stock room with a storekeeper, shifts and night, a 60-bidder auction, incomplete cars, three new minigames and a trophy shelf. Plan for the next versions: ../ROADMAP.md.
 
 ## Play the history
 

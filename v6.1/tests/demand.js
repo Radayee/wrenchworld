@@ -4,7 +4,7 @@ const WW = require('./load.js').load();
 const { G, O, D, DM, N } = WW;
 
 // ---------- цена ----------
-G.newGame('legacy', 7, 'gas'); let S = WW.S; S.set.tut = false;
+G.newGame('legacy', 7, 'gas'); let S = WW.S; S.set.tut = false; S.set.fast = true;
 const mr = D.marketRate(S.year);
 assert.ok(Math.abs(DM.priceIndex() - 1) < 1e-9, 'рыночная ставка и наценка 40% дают индекс 1.00');
 assert.ok(Math.abs(DM.priceF(1, 50) - 1) < 1e-9, 'на рынке поток ×1');

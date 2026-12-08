@@ -225,11 +225,11 @@
     if (!own) {
       if (o.stage === 'diag') s += btn('Предложить по диагнозу', 'suggest', { o: o.id }) + btn('+ всё изношенное', 'upsell', { o: o.id }).replace('<button', '<button' + tip('Добавить в смету замену всех узлов, про которые известно, что они ниже 60%. Доверчивый клиент согласится хоть на полмашины, прижимистый откажет, а скандалист устроит сцену. Допы на живые узлы бьют по «Честности».')) + btn('Отправить смету клиенту →', 'send', { o: o.id }, 'pri', hasProp ? null : 'Сначала добавь работы') + btn('Не берёмся (только диагностика)', 'giveUp', { o: o.id }, 'red');
       else if ((o.stage === 'work' || o.stage === 'parts') && hasProp) s += btn('Согласовать доп. работы →', 'send', { o: o.id }, 'pri');
-      s += `<label${tip('Срочно: магазин, 1–3 часа, розница. Иначе дистрибьютор: завтра утром, −20%.')}><input type="checkbox" data-c="ofast" data-o="${o.id}" ${o.fast ? 'checked' : ''}> детали срочно</label>`;
+      s += UI.fastTog(o);
       if (o.stage !== 'ready' && o.stage !== 'intake' && !o.buyTried) { const v = Math.round(C.value(car, 't') * .5 / 25) * 25; s += `<span style="margin-left:auto"${tip('Смета дороже машины? Предложи купить «как есть». Ты знаешь о ней больше всех — лучший источник машин. Слишком низкая цена бьёт по «Честности».')}>Выкупить за <input type="number" id="buy_${o.id}" value="${v}" step="25"> ${btn('Предложить', 'buyout', { o: o.id }, 'sm')}</span>`; }
     } else {
       s += btn('Заказать детали и в работу →', 'send', { o: o.id }, 'pri', hasProp ? null : 'Нет новых работ в смете') + btn('Предложить по известным дефектам', 'ownSuggest', { o: o.id }) + btn('Закрыть наряд', 'closeOwn', { o: o.id }, 'red', o.jobs.some(j => j.status === 'doing') ? 'Сначала дождись окончания текущей работы' : null);
-      s += `<label><input type="checkbox" data-c="ofast" data-o="${o.id}" ${o.fast ? 'checked' : ''}> детали срочно</label>`;
+      s += UI.fastTog(o);
     }
     s += '</div>';
     return s;
@@ -250,6 +250,8 @@
   A.giveUp = d => { const o = ord(d); if (o) O.giveUp(o); }; A.closeOwn = d => { const o = ord(d); if (o && O.closeOwn(o)) UI.open('cars'); };
   A.findSkip = d => { const o = ord(d); if (o) o.findings = o.findings.filter(n => n !== d.node); };
   A.oflag = (d, el) => { const o = ord(d); if (o) o[d.k] = el.checked; }; A.oold = (d, el) => { const o = ord(d); if (o) { o.oldParts = el.value; UI.render && UI.render(); } }; A.assign = (d, el) => { const o = ord(d); if (o) o.assign = el.value ? +el.value : null; };
+  // v6.1: «детали срочно» — заметный переключатель, по умолчанию выключен
+  UI.fastTog = o => `<label class="fasttog ${o.fast ? 'on' : ''}"${tip('Срочно: магазин, 1–3 часа, розничная цена.\nОбычно: дистрибьютор, завтра утром, на 20% дешевле.')}><input type="checkbox" data-c="ofast" data-o="${o.id}" ${o.fast ? 'checked' : ''}> ⚡ <b>Детали срочно</b> <span class="sm">${o.fast ? 'магазин · 1–3 ч · розница' : 'выкл.: дистрибьютор · завтра утром · −20%'}</span></label>`;
   A.ofast = (d, el) => { const o = ord(d); if (o) O.setFast(o, el.checked); };
   A.buyout = d => { const o = ord(d), el = $('buy_' + d.o); if (o && el && O.buyout(o, Math.max(0, +el.value || 0))) UI.open('cars'); };
   A.set = (d, el) => { WW.S.set[d.k] = el.type === 'checkbox' ? el.checked : (isNaN(+el.value) || el.value === '' ? el.value : +el.value); };

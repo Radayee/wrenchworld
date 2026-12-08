@@ -27,6 +27,44 @@
       c.save(); c.translate(x, y); c.rotate(r() * 1.4); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-.2, -.15, .46, .36); c.fillStyle = r() < .5 ? '#b08d57' : '#8a6d45'; c.fillRect(-.24, -.2, .46, .36); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = .03; c.strokeRect(-.24, -.2, .46, .36); c.restore(); });
   };
 
+  // ---------- «не продавать детали для машины» ----------
+  const baseStock2 = V.stock; V.stock = function () {
+    const S = WW.S, mine = Object.values(S.cars).filter(c => c.owner === 'player'), keep = WW.ST.keepFor();
+    let t = `<div class="card" style="margin:6px 0 10px;padding:8px 10px;border-left:3px solid var(--acc,#e0a030)"><b>Не продавать в газете детали для своей машины:</b> <span class="sm mut">купил пять машин, чтобы собрать одну? Отметь проект — подходящие к нему детали не уйдут в массовую рассылку, в план и в лом.</span><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">`;
+    t += mine.length ? mine.map(c => { const on = keep.includes(c.id), n = S.parts.filter(it => WW.C.fits(it, c)).length; return `<button class="btn sm ${on ? 'on' : ''}" data-a="keepCar" data-id="${c.id}">${on ? '🔒 ' : ''}${h(WW.C.name(c))}${n ? ' · ' + n + ' дет.' : ''}</button>`; }).join('') : '<span class="sm mut">Своих машин нет.</span>';
+    t += '</div></div>';
+    const s = baseStock2.apply(this, arguments), j = s.indexOf('<h3>На складе');
+    return j >= 0 ? s.slice(0, j) + t + s.slice(j) : t + s;
+  };
+  A.keepCar = d => { const S = WW.S, id = +d.id, L = WW.ST.keepFor(); const i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else L.push(id); S.keepCars = L; G.toast(i >= 0 ? 'Детали для этой машины снова можно продавать.' : 'Детали для ' + WW.C.name(S.cars[id]) + ' не уйдут в газету и в лом.', 'info'); };
+  // в карточке детали — пометка
+  // ---------- 6.1: совет начать заново на новой карте (3 секунды нельзя закрыть) ----------
+  const MOD = WW.MOD, baseMenu = MOD.menu;
+  MOD.menu = function () {
+    const r = baseMenu.apply(this, arguments);
+    let seen = false; try { seen = !!localStorage.getItem('ww61_restart_tip'); } catch (e) { }
+    let hasSave = !!(WW.started && WW.S); try { for (let i = 0; i < localStorage.length; i++) if (/^ww_release_.*save_/.test(localStorage.key(i))) hasSave = true; } catch (e) { }   // всем, кто уже играл
+    if (!seen && hasSave && !MOD.r61shown) { MOD.r61shown = true; MOD.restart61(); }
+    return r;
+  };
+  MOD.restart61 = function () {
+    let left = 3;
+    const body = () => `<div class="restart61"><h2>Версия 6.1: новая карта и новое движение</h2><p>Советуем начать игру заново на <b>«Промзоне 3×3»</b>: девять участков, свой в центре у улицы, соседние докупаются. Под неё сделана новая логика движения: очередь клиентов на улице, погрузка/выгрузка, эвакуатор задом, грузовикам нужна дорога шириной 3.</p><p class="sm mut">Старые сохранения работают, но старые участки маленькие — новые механики там раскрываются хуже. Новый сценарий «Три в одну»: пикап и три Nisora 240 1994 года.</p>${left > 0 ? `<div class="cd">${left}</div>` : ''}<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="r61old" ${left > 0 ? 'disabled' : ''}>Продолжить старую игру</button><span style="flex:1"></span><button class="btn pri" data-a="r61new" ${left > 0 ? 'disabled' : ''}>★ Новая игра на промзоне</button></div></div>`;
+    MOD.show(body(), '', 'sub'); MOD.lock61 = true;
+    const t = setInterval(() => { left--; const el = document.querySelector('.restart61'); if (!el) { clearInterval(t); return; } el.outerHTML = body(); if (left <= 0) { clearInterval(t); MOD.lock61 = false; } }, 1000);
+  };
+  const done61 = () => { try { localStorage.setItem('ww61_restart_tip', '1'); } catch (e) { } MOD.lock61 = false; };
+  A.r61old = () => { if (MOD.lock61) return; done61(); MOD.menu(); };
+  A.r61new = () => { if (MOD.lock61) return; done61(); MOD.selScn = 'build94'; MOD.selSite = 'ind3'; A.mNew({ s: 'build94', site: 'ind3' }); };
+  if (MOD.hide) { const baseHide = MOD.hide; MOD.hide = function () { if (MOD.lock61) return; return baseHide.apply(this, arguments); }; }
+  // ---------- рынок: вычеркнуть объявление, пометка «некомплект» ----------
+  if (WW.V5 && WW.V5.lstPanel) { const baseLP = WW.V5.lstPanel; WW.V5.lstPanel = function (l, compact) {
+    let s = baseLP.apply(this, arguments); const trip = WW.S.trips.some(t => t.lst === l.id);
+    const strike = trip ? '' : `<button class="btn sm" style="margin-left:auto" data-a="strikeLst" data-id="${l.id}"${tip('Вычеркнуть: объявление пропадёт и больше не будет мозолить глаза')}>✕ вычеркнуть</button>`;
+    const pill = l.kit ? `<span class="pill r"${tip('Некомплект: ' + WW.MK61.KITS[l.kit].n)}>некомплект</span>` : '';
+    return s.replace('<div class="row"><b style="font-size:14px">', '<div class="row">' + strike.replace('margin-left:auto', 'order:9;margin-left:auto') + pill + '<b style="font-size:14px">');
+  }; }
+  A.strikeLst = d => { if (WW.M.strike(+d.id)) G.toast('Объявление вычеркнуто.', 'info'); else G.toast('Нельзя: к продавцу уже кто-то едет.', 'bad'); };
   // ---------- смены и переработка ----------
   const TM = WW.TM, P = WW.P;
   const basePeople = V.people; V.people = function () {
@@ -47,6 +85,10 @@
   A.nightSkip = () => { TM.skip(); };
   // ---------- ночь: затемнение, свет в окнах, полоса «ночь» ----------
   R.overlay = function (c, S, W, H, T) {
+    // туман за краями карты: машины въезжают из него и уезжают в него, а не появляются посреди дороги
+    { const N0 = WW.N, a0 = R.toScreen(0, 0)[0], a1 = R.toScreen(-5, 0)[0], b0 = R.toScreen(N0.W, 0)[0], b1 = R.toScreen(N0.W + 3.4, 0)[0], fog = 'rgba(126,134,128,';
+      if (a0 > 0) { const g = c.createLinearGradient(a1, 0, a0, 0); g.addColorStop(0, fog + '1)'); g.addColorStop(1, fog + '0)'); c.fillStyle = fog + '1)'; c.fillRect(0, 0, Math.max(0, a1), H); c.fillStyle = g; c.fillRect(a1, 0, a0 - a1, H); }
+      if (b0 < W) { const g = c.createLinearGradient(b0, 0, b1, 0); g.addColorStop(0, fog + '0)'); g.addColorStop(1, fog + '1)'); c.fillStyle = g; c.fillRect(b0, 0, b1 - b0, H); c.fillStyle = fog + '1)'; c.fillRect(b1, 0, W - b1, H); } }
     const t = TM.tintOf(); if (!t) return;
     c.fillStyle = `rgba(${t[0]},${t[1]},${t[2]},${t[3]})`; c.fillRect(0, 0, W, H);
     if (TM.isNight(S.min)) { // звёзды
@@ -63,7 +105,7 @@
     const m = WW.S.map; let s = '';
     if (m.plots) {
       const b = N_.plotsBuyable();
-      s += `<div class="card" style="margin:4px 0 10px;padding:8px 10px"><b>Участки промзоны</b> <span class="sm mut">твоих ${m.plots.own.length} из 9. Купить можно только соседний с твоими. Старые постройки и деревья переходят вместе с землёй.</span><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">`;
+      s += `<div class="card" style="margin:4px 0 10px;padding:8px 10px"><b>Участки промзоны</b> <span class="sm mut">${m.plots.own.length}/9. Купить можно только соседний с твоими. Старые постройки и деревья переходят вместе с землёй.</span><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">`;
       s += b.length ? b.map(k => btn('🏗 ' + PLN[k] + ' — ' + U.money(N_.plotPrice(k)), 'buyPlot', { k }, 'sm', WW.S.money < N_.plotPrice(k))).join('') : '<span class="sm mut">Вся промзона твоя.</span>';
       s += '</div></div>';
     }

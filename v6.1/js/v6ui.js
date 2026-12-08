@@ -72,9 +72,10 @@
   const baseStock = V.stock; V.stock = function () {
     const S = WW.S, st = V6.stock(), px = G.px();
     let s = '<h3>Жидкости</h3><table class="sm"><tr><th>Жидкость</th><th>На складе</th><th></th></tr>';
-    for (const id of D.fluidIds) { const fd = D.fluids[id]; s += `<tr><td>${h(fd.n)}</td><td>${(st.flSt[id] || 0).toFixed(1)} л</td><td>${btn('Канистра ' + fd.can.l + ' л · ' + $m(fd.can.p * px), 'v6buyF', { f: id, b: 0 }, 'sm')} ${btn((fd.drum.l >= 100 ? 'Бочка ' : 'Канистра ') + fd.drum.l + ' л · ' + $m(fd.drum.p * px), 'v6buyF', { f: id, b: 1 }, 'sm')}</td></tr>`; }
+    const inb = V6.inbound();
+    for (const id of D.fluidIds) { const fd = D.fluids[id]; s += `<tr><td>${h(fd.n)}</td><td>${(st.flSt[id] || 0).toFixed(1)} л${inb.fl[id] ? ` <span class="sm mut">+${inb.fl[id]} л в пути 🚚</span>` : ''}</td><td>${btn('Канистра ' + fd.can.l + ' л · ' + $m(fd.can.p * px), 'v6buyF', { f: id, b: 0 }, 'sm')} ${btn((fd.drum.l >= 100 ? 'Бочка ' : 'Канистра ') + fd.drum.l + ' л · ' + $m(fd.drum.p * px), 'v6buyF', { f: id, b: 1 }, 'sm')}</td></tr>`; }
     s += '</table><h3>Расходники</h3><table class="sm"><tr><th>Баллон</th><th>Есть</th><th>Для чего</th><th></th></tr>';
-    for (const id of D.consIds) { const cd = D.cons[id], n = st.cons[id] || 0; s += `<tr><td>${h(cd.n)}</td><td class="${n < .3 ? 'bad' : ''}">${n.toFixed(2)}</td><td class="mut">${h(cd.use)}</td><td>${btn('1 · ' + $m(cd.p * px), 'v6buyC', { c: id, n: 1 }, 'sm')} ${btn('6 · ' + $m(cd.p * 6 * px), 'v6buyC', { c: id, n: 6 }, 'sm')}</td></tr>`; }
+    for (const id of D.consIds) { const cd = D.cons[id], n = st.cons[id] || 0; s += `<tr><td>${h(cd.n)}</td><td class="${n < .3 ? 'bad' : ''}">${n.toFixed(2)}${inb.cons[id] ? ` <span class="sm mut">+${inb.cons[id]} в пути 🚚</span>` : ''}</td><td class="mut">${h(cd.use)}</td><td>${btn('1 · ' + $m(cd.p * px), 'v6buyC', { c: id, n: 1 }, 'sm')} ${btn('6 · ' + $m(cd.p * 6 * px), 'v6buyC', { c: id, n: 6 }, 'sm')}</td></tr>`; }
     s += '</table><p class="sm mut">Без расходников тесты дают вилку шире, а работы идут дольше и хуже. Без WD-40 закисшая гайка отнимает втрое больше времени.</p>';
     return s + baseStock();
   };

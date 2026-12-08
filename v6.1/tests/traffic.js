@@ -33,10 +33,10 @@ G.step(1.2); assert.equal(S.vq.length, 0, 'очередь ушла'); assert.ok(
 for (const s of N.slots()) if (s.kind === 'yard' || s.kind === 'park') S.slotCar[s.id] = 999999;
 const rep0 = S.rep.s; const r = O.arrive({ type: 'client', min: S.min, day: S.day });
 assert.ok(!r && S.street.length === 1, 'встал на улице');
-const t0 = S.min; g = 0; while (S.street.length && g++ < 6000) G.step(.25);
+const t0 = S.min, q0 = S.street[0].id; g = 0; while (S.street.some(q => q.id === q0) && g++ < 6000) G.step(.25);
 assert.ok(S.min - t0 >= 119 && S.min - t0 < 125, 'ждал два часа: ' + (S.min - t0).toFixed(0)); assert.ok(S.rep.s < rep0, 'репутация за скорость упала');
 // освободилось место — клиент из очереди заезжает
-const r2 = O.arrive({ type: 'client', min: S.min, day: S.day }); assert.equal(S.street.length, 1);
+S.street = []; const r2 = O.arrive({ type: 'client', min: S.min, day: S.day }); assert.equal(S.street.length, 1);
 for (const ys of N.slots()) if (S.slotCar[ys.id] === 999999) delete S.slotCar[ys.id]; const qid = S.street[0].id; G.step(1.2); assert.ok(!S.street.some(q => q.id === qid), 'заехал');
 // грузовикам нужна ширина 3: узкий проезд в 1 клетку — нет
 assert.ok(N.vehRoute(N.roadIn()[0], N.roadIn()[1], 'exit', 0, {}, true), 'улица широкая');

@@ -6,12 +6,12 @@ const cnt = { towIn: 0, towOut: 0, van: 0, push: 0, late: 0 };
 const _tow = G.tow, _van = G.van, _sp = G.startPush;
 G.tow = (c, m, d) => { cnt[m === 'in' ? 'towIn' : 'towOut']++; return _tow(c, m, d); };
 G.van = (c, s) => { cnt.van++; return _van(c, s); }; G.startPush = c => { if (c.push && !(c.mv && c.mv.push)) cnt.push++; return _sp(c); };
-G.newGame('legacy', 777); const S = WW.S; S.set.tut = false; P.hire(S.cands.find(c => c.role === 'mech').id);
+G.newGame('legacy', 777); const S = WW.S; S.set.tut = false; S.set.fast = true; P.hire(S.cands.find(c => c.role === 'mech').id);
 function day() { while (S.phase === 'day') { for (const id in S.orders) { const o = S.orders[id]; if (o.type !== 'own' && o.stage === 'diag' && o.decide) O.autoEstimate(o); } G.step(1); for (const sid in S.slotCar) { const c = S.cars[S.slotCar[sid]]; if (!c) throw new Error('slot ' + sid + ' -> нет машины'); } } if (S.phase === 'race') { M.raceSim(); M.raceFinish(); } }
 for (let d = 0; d < 25; d++) { S.set.due = ['opt', 'norm', 'pess', 'custom'][d % 4]; S.set.duePct = 130; day(); if (S.phase !== 'summary') throw new Error('фаза ' + S.phase); G.nextDay(); }
 const SAVE0 = JSON.parse(G.save());
 console.log('25 дней:', JSON.stringify(cnt), 'нарядов', S.stats.orders, 'касса', Math.round(S.money), 'машин на участке без места:', Object.values(S.cars).filter(c => c.lot && !c.slot && !c.mv).length);
-if (!cnt.towIn || !cnt.van || !cnt.push) throw new Error('не все системы сработали');
+console.log('cnt', JSON.stringify(cnt)); if (!cnt.towIn || !cnt.van || !cnt.push) throw new Error('не все системы сработали');
 for (const st of ['home', 'depot', 'barn']) { G.newGame('legacy', 5, st); const T = WW.S; T.set.tut = false; for (let d = 0; d < 6; d++) { while (T.phase === 'day') { for (const id in T.orders) { const o = T.orders[id]; if (o.type !== 'own' && o.stage === 'diag' && o.decide) O.autoEstimate(o); } G.step(1); } if (T.phase === 'race') { M.raceSim(); M.raceFinish(); } G.nextDay(); } console.log('участок', st, ': 6 дней, нарядов', T.stats.orders, 'заперто', Object.values(T.orders).filter(o => o.blocked).length); }
 G.load(JSON.stringify(SAVE0));
 // миграция: грубо превращаем состояние в старый формат (v3: карта не по сетке) и загружаем

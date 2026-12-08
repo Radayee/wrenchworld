@@ -26,4 +26,10 @@ for (let i = 0; i < 4 * 400 && S.parts.includes(it); i++) { if (S.phase !== 'day
 const bv = S.veh.find(v => v.item === it.id); assert.ok(!S.parts.includes(it), 'деталь выдали: ' + JSON.stringify({ q: S.haulQ, v: bv && [bv.st, bv.waited | 0, bv.asked], min: S.min | 0, ph: S.phase, tasks: S.pawns.map(p => p.task && p.task.type + ':' + p.pri.haul) }));
 // кладовщик есть среди ролей
 assert.ok(D.roles.store && D.specs.store && D.specs.store.pri.haul === 1);
+// бронь деталей под свою машину: массовая продажа их не выставляет
+{ const S = WW.S, own = WW.C.gen({ model: 'bug', quality: 'private', owner: 'player' }); S.cars[own.id] = own;
+  const it = { id: S.nextId++, node: 'alt', model: 'bug', grade: 'used', t: 60, reps: 2, from: 'тест' }, it2 = { id: S.nextId++, node: 'alt', model: 'stallion', grade: 'used', t: 60, reps: 2, from: 'тест' };
+  S.parts.push(it, it2); S.ads = []; S.keepCars = [own.id]; S.money = 1e5;
+  WW.O.bulkSell('fair', false);
+  assert.ok(!S.ads.some(a => a.item === it.id), 'деталь для своей машины не в газете'); assert.ok(S.ads.some(a => a.item === it2.id), 'чужая деталь выставлена'); assert.ok(S.parts.includes(it), 'деталь осталась на складе'); }
 console.log('Склад v6.1 — OK (в лом ' + n + ', хозяин считал ' + r.m + ' мин, план ' + JSON.stringify(pl) + ')');

@@ -440,7 +440,7 @@
   D.priKeys = { desk: 'Приёмка', diag: 'Диагностика', eng: 'Мотор и КПП', chassis: 'Ходовая', elec: 'Электрика', body: 'Кузов', haul: 'Перегон', clean: 'Уборка' };
   D.priOf = sk => sk === 'trans' ? 'eng' : sk;
   D.specs = {
-    general: { n: 'Универсал', col: '#2F5D9E', pri: { desk: 0, diag: 2, eng: 2, chassis: 2, elec: 2, body: 3, haul: 3, clean: 3 } },
+    general: { n: 'Мастер-универсал', col: '#2F5D9E', pri: { desk: 0, diag: 2, eng: 2, chassis: 2, elec: 2, body: 3, haul: 3, clean: 3 } },
     engine:  { n: 'Моторист', col: '#8a3d2f', pri: { desk: 0, diag: 3, eng: 1, chassis: 3, elec: 0, body: 0, haul: 3, clean: 0 } },
     chassis: { n: 'Ходовик', col: '#3d6f8a', pri: { desk: 0, diag: 3, eng: 3, chassis: 1, elec: 0, body: 0, haul: 2, clean: 0 } },
     elec:    { n: 'Электрик-диагност', col: '#b58a1f', pri: { desk: 0, diag: 1, eng: 0, chassis: 0, elec: 1, body: 0, haul: 3, clean: 0 } },

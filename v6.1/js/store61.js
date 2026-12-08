@@ -3,7 +3,7 @@
 // «всё неремонтопригодное в лом», умный план «объединить / починить / продать / в лом», оценка склада отнимает время хозяина.
 (function (WW) {
   'use strict';
-  const U = WW.U, D = WW.D, N = WW.N, O = WW.O, G = WW.G;
+  const U = WW.U, D = WW.D, N = WW.N, O = WW.O, G = WW.G, C = WW.C;
   const ST = WW.ST = {}, S = () => WW.S, P = () => WW.P;
   ST.CAP = 20;
   ST.cap = () => N.objs('shelf').length * ST.CAP;
@@ -50,6 +50,7 @@
     const by = {}; for (const it of pool) if (D.nodes[it.node].rep && !O.junkPart(it)) (by[it.node + '|' + it.model] = by[it.node + '|' + it.model] || []).push(it);
     for (const k in by) { const L = by[k].sort((a, b) => a.t - b.t); while (L.length >= 2) { const a = L.shift(), b = L.shift(), bp = P().best(D.nodes[a.node].sk); const t = O.mergeT(a, b, bp ? bp.skills[D.nodes[a.node].sk] : 5); if (t < Math.max(a.t, b.t) + 12 || Math.max(a.t, b.t) > 70) continue; if (!O.benchAdd('merge', a.id, b.id)) { r.merge++; used.add(a.id); used.add(b.id); } } }
     for (const it of pool) { if (used.has(it.id)) continue; const v = O.verdict(it); if (!v) continue;
+      if ((v.k === 'scrap' || v.k === 'sell') && ST.keptBy(it)) { r.kept = (r.kept || 0) + 1; continue; }   // запчасть для своей машины
       if (v.k === 'scrap') { if (ST.push('scrap', it.id)) r.scrap++; }
       else if (v.k === 'fix') { const c = O.kitCost(it, v.kit); if (s.money >= c && !O.benchAdd('fix', it.id, null, v.kit)) { r.fix++; r.spent += c; } }
       else if (v.k === 'sell' && !(s.ads || []).some(a => a.item === it.id)) { if (O.advertise(it.id, 'fair') !== false) r.sell++; } }
@@ -77,4 +78,12 @@
   };
   // раз в игровую минуту — раскладка
   const baseStep = G.step; G.step = function (dt) { const s = S(), m0 = s && s.min; baseStep.apply(this, arguments); if (s && Math.floor(s.min) !== Math.floor(m0)) { ST.restack(); for (const h of Q()) if (h.by) { const p = P().byId(h.by); if (!p || !p.task || p.task.q !== h.id) h.by = null; } } };
+
+  // v6.1: «не продавать детали для машины» — детали, которые подходят к выбранным своим машинам, газета, план и лом не трогают
+  ST.keepFor = () => { const S = WW.S; S.keepCars = (S.keepCars || []).filter(id => S.cars[id] && S.cars[id].owner === 'player'); return S.keepCars; };
+  ST.keptBy = function (it) { const S = WW.S; for (const id of ST.keepFor()) { const car = S.cars[id]; if (car && C.fits(it, car)) return car; } return null; };
+  const baseBulk = O.bulkSell; O.bulkSell = function (lv, smart) {
+    const S = WW.S, hide = S.parts.filter(it => ST.keptBy(it)); S.parts = S.parts.filter(it => !hide.includes(it));
+    try { const r = baseBulk.apply(this, arguments); if (hide.length) G.toast('Не выставлено ' + hide.length + ' дет.: подходят к машинам, для которых продажа запрещена.', 'info'); return r; } finally { S.parts = S.parts.concat(hide); }
+  };
 })(globalThis.WW);

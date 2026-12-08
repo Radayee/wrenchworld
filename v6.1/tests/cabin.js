@@ -4,7 +4,7 @@ const WW = require('./load.js').load();
 const { G, M, C, O, D, V5 } = WW;
 G.newGame('legacy', 5, 'gas'); let S = WW.S; S.set.tut = false;
 // перекупщик с утопленником: просит как за чистую
-let l, car; for (let i = 0; i < 2000; i++) { S.listings = []; l = M.addListing({ seller: 'curb' }); car = S.cars[l.car]; if (car.hidden.flood) break; delete S.cars[l.car]; }
+let l, car; for (let i = 0; i < 2000; i++) { S.listings = []; l = M.addListing({ seller: 'curb', complete: true }); car = S.cars[l.car]; if (car.hidden.flood) break; delete S.cars[l.car]; }
 assert.ok(car.hidden.flood, 'нашёлся утопленник у перекупщика');
 assert.ok(C.value(car, 'claim') > C.value(car, 't') * 1.25, 'цена «со слов» заметно выше правды');
 const before = C.valueRange(car, l.ask);

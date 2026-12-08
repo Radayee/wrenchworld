@@ -25,6 +25,19 @@
   dec('pallets', 'Штабель поддонов', '🪵', 10, 2, 1, -1, 1, 'Пригодится. Наверное.');
   dec('clock', 'Уличные часы', '🕰', 190, 1, 1, 2, 1, 'Клиенты видят, что ты не опаздываешь.');
   D.DECOR61 = ['flowerbed', 'hedge', 'palm', 'hydrant', 'mailbox', 'neon', 'flagpole', 'picnic', 'umbrella', 'oilcans', 'tireplanter', 'gnome', 'bikerack', 'phonebooth', 'newsbox', 'sculpture', 'birdbath', 'lights', 'pallets', 'clock'];
+  // полка с трофеями в зале приёмки: сначала пустая, кубки появляются с достижениями
+  D.build.trophies = { n: 'Полка с трофеями', i: '🏆', cost: 140, w: 3, h: 1, solid: 1, beauty: 1, g: 'Мебель', d: 'Стоит в зале приёмки. Каждое достижение — кубок на полке, клиенты видят, к кому приехали.' };
+  N.autoTrophies = function () {
+    const S = WW.S, m = S.map; if (!m || m.objs.some(o => o.t === 'trophies')) return false;
+    const desk = m.objs.find(o => o.t === 'desk'); if (!desk) return false;
+    let best = null;
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -8; dx <= 8; dx++) for (const r of [0, 1]) {
+      const p = N.snap('trophies', desk.x + dx, desk.y + dy, r); if (N.canPlace('trophies', p[0], p[1], r) !== '') continue; const sz0 = N.size('trophies', r); let bad = false; for (let k = 0; k < Math.max(sz0[0], sz0[1]); k++) { const tx = Math.floor(p[0] - sz0[0] / 2 + (sz0[0] > 1 ? k : 0) + .5), ty = Math.floor(p[1] - sz0[1] / 2 + (sz0[1] > 1 ? k : 0) + .5); if (N.isRoad(tx, ty) || N.zoneAt && N.zoneAt(tx, ty) === 'service') bad = true; } if (bad) continue;
+      const d = Math.hypot(p[0] - desk.x, p[1] - desk.y) + (N.indoor && !N.indoor(p[0], p[1]) ? 20 : 0); if (!best || d < best.d) best = { p, r, d };
+    }
+    if (!best) return false;
+    const sz = N.size('trophies', best.r); m.objs.push({ id: m.nid++, t: 'trophies', x: best.p[0], y: best.p[1], r: best.r }); N.sync(); return true;
+  };
   const baseNew = G.newGame; G.newGame = function (scnId, seed, siteId) {
     const sc = D.scenarios[scnId]; if (sc && sc.site) siteId = sc.site;
     const S = baseNew.call(this, scnId, seed, siteId);
@@ -35,7 +48,8 @@
       for (const [k, ins] of [[1, 52], [2, 38]]) put({ model: 'n240', year: 1994, quality: 'junk', title: 'salvage', set: { panels: 6, interior: ins, alt: 86, start: 82, fpump: 80, ign: 84, ecu: 88, battery: 70, gauges: 80, hvac: 75, glass: 40, block: 62 + k * 6, head: 66, gearbox: 70 }, rustSet: { farch: 70, rarch: 78, sills: 82, floor: 60, frame: 35, doors: 65 }, note: 'Донор №' + k + ': кузов в хлам, документы «восстановленная». Навесное живое, салон частично.' }, ['yard']);
       G.note('Цель: собери из трёх Nisora 240 одну на 90–95% — чистые документы у первой, остальное снимай с доноров.', 'story');
     }
+    N.autoTrophies();
     return S;
   };
-  const baseLoad = G.load; G.load = function () { const r = baseLoad.apply(this, arguments); if (r && WW.S && WW.S.map) N.dims(WW.S.map); return r; };
+  const baseLoad = G.load; G.load = function () { const r = baseLoad.apply(this, arguments); const S = WW.S; if (S && S.map) N.dims(S.map); if (S && S.set && !S.v61fast) { S.v61fast = 1; S.set.fast = false; N.autoTrophies(); } return r; };   // «срочно» больше не по умолчанию
 })(globalThis.WW);

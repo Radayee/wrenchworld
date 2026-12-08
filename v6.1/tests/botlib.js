@@ -6,7 +6,7 @@ const { G, O, P, M, C, D } = WW;
 function run(opt) {
   opt = Object.assign({ days: 112, scn: 'legacy', site: 'gas', seed: 1, strat: 'honest', staffCap: 1, rateK: 1, markup: null, grade: 'econ', lifts: 2, contracts: true, flip: false }, opt);
   G.newGame(opt.scn, opt.seed, opt.site);
-  const S0 = WW.S; S0.set.tut = false; S0.set.rate = Math.round(S0.set.rate * opt.rateK); if (opt.markup != null) S0.set.markup = opt.markup;
+  const S0 = WW.S; S0.set.tut = false; S0.set.fast = opt.fast !== false; S0.set.rate = Math.round(S0.set.rate * opt.rateK); if (opt.markup != null) S0.set.markup = opt.markup;
   const daily = [];
   while (WW.S.day < opt.days && WW.S.phase !== 'over') {
     const S = WW.S;

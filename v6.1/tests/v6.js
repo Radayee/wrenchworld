@@ -45,4 +45,7 @@ assert.ok(O.normMins(o3) >= 600, 'сроки выросли: ' + O.normMins(o3))
 const m0 = G.mod('parts'); S.ach.collector = 1; assert.ok(G.mod('parts') < m0, 'трофей удешевил детали');
 // затор
 S.veh = []; assert.equal(V6.unjam() >= 0, true);
+// v6.1: купленное масло не появляется само — его везёт фургон
+{ const V6 = WW.V6, S = WW.S; S.money = 1e5; S.phase = 'day'; S.min = 600; const before = S.flSt.oil; V6.buyFluid('oil', false); assert.equal(S.flSt.oil, before, 'сразу масла не прибавилось'); assert.ok(V6.inbound().fl.oil > 0, 'в пути');
+  let g = 0; while (S.flSt.oil === before && g++ < 4000) G.step(.25); assert.ok(S.flSt.oil > before, 'фургон привёз масло'); }
 console.log('Симулятор v6 — OK (закисшая подвеска: без WD-40 +' + Math.round(a.ex) + ' мин, с WD-40 +' + Math.round(b.ex) + ' мин)');

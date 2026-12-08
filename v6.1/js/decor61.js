@@ -25,6 +25,13 @@
     birdbath(c, o, S) { sh(c, .4, .4); dot(c, 0, 0, .4, '#b9b2a2'); dot(c, 0, 0, .3, '#6fa8c9'); const t = T(); if ((S.min % 1440) > 330 && (S.min % 1440) < 600) { dot(c, Math.cos(t) * .18, Math.sin(t) * .18, .07, '#6b4a2e'); dot(c, -Math.cos(t * .7) * .2, .1, .06, '#8a6a3a'); } },
     lights(c, o, S) { c.strokeStyle = '#2a2c30'; c.lineWidth = .03; c.beginPath(); c.moveTo(-1.45, 0); c.quadraticCurveTo(0, .35, 1.45, 0); c.stroke(); const on = night(S); for (let i = 0; i < 11; i++) { const x = -1.35 + i * .27, y = .3 * (1 - Math.pow(x / 1.45, 2)) * .58; if (on) dot(c, x, y, .16, 'rgba(255,220,120,.2)'); dot(c, x, y, .06, on ? ['#ffe08a', '#ff8a80', '#80d8ff'][i % 3] : '#7a7f85'); } },
     pallets(c) { sh(c, 1, .45); c.fillStyle = '#a07a4a'; rr(c, -.95, -.42, 1.9, .84, .04); c.fill(); c.fillStyle = '#7a5a34'; for (let i = 0; i < 5; i++) c.fillRect(-.92 + i * .45, -.42, .12, .84); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = .03; c.strokeRect(-.95, -.42, 1.9, .84); },
+    trophies(c, o, S) {   // полка: кубков столько, сколько достижений (до 12 видно, дальше — «+N»)
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-1.42, -.3, 2.95, .72); c.fillStyle = '#6b4a2e'; rr(c, -1.48, -.4, 2.96, .8, .05); c.fill(); c.fillStyle = '#8a6040'; c.fillRect(-1.4, -.32, 2.8, .64);
+      const ids = Object.keys(S.ach || {}).sort((a, b) => S.ach[a] - S.ach[b]), n = ids.length, cols = ['#e3b23c', '#c0c4c8', '#c07a3e'];
+      if (!n) { c.fillStyle = 'rgba(255,255,255,.18)'; c.font = '600 .22px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(WW.I18n ? WW.I18n.text('пока пусто') : 'пока пусто', 0, 0); return; }
+      for (let i = 0; i < Math.min(12, n); i++) { const x = -1.25 + (i % 6) * .5, y = i < 6 ? -.13 : .15, col = cols[i % 3]; c.fillStyle = '#3a2a1e'; c.fillRect(x - .1, y + .04, .2, .06); c.fillStyle = col; c.beginPath(); c.moveTo(x - .11, y - .14); c.lineTo(x + .11, y - .14); c.lineTo(x + .05, y + .03); c.lineTo(x - .05, y + .03); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x - .07, y - .12, .03, .1); }
+      if (n > 12) { c.fillStyle = '#ffd36b'; c.font = '700 .2px system-ui'; c.textAlign = 'right'; c.fillText('+' + (n - 12), 1.42, .3); }
+    },
     clock(c, o, S) { sh(c, .3, .3); dot(c, 0, 0, .32, '#2a2c30'); dot(c, 0, 0, .26, '#f2efe6'); const m = S.min % 720, ha = m / 720 * Math.PI * 2 - Math.PI / 2, ma = (S.min % 60) / 60 * Math.PI * 2 - Math.PI / 2; c.strokeStyle = '#17181a'; c.lineWidth = .04; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ha) * .14, Math.sin(ha) * .14); c.moveTo(0, 0); c.lineTo(Math.cos(ma) * .21, Math.sin(ma) * .21); c.stroke(); }
   };
 })(globalThis.WW);

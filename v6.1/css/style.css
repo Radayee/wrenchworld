@@ -165,3 +165,11 @@ h3{color:#f0c454}
 .scn-softgate{filter:grayscale(1);opacity:.5}
 .scn-softgate:hover,.scn-softgate.on{opacity:.8}
 .scn-recommended{border:2px solid var(--acc);box-shadow:0 0 14px rgba(227,178,60,.25)}
+/* v6.1: заметный переключатель «Детали срочно» */
+.fasttog{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:2px dashed var(--ln);border-radius:6px;cursor:pointer;background:var(--bg3)}
+.fasttog.on{border:2px solid #ffb300;background:rgba(255,179,0,.14);color:#ffd36b}
+.fasttog input{accent-color:#ffb300;width:16px;height:16px}
+.pill.newmap{background:linear-gradient(90deg,#ffb300,#ff6f3c);color:#111;font-weight:700;animation:nmglow 1.6s ease-in-out infinite}
+.card.scn-new{border-color:#ffb300;box-shadow:0 0 0 1px #ffb300,0 0 14px rgba(255,179,0,.35)}
+@keyframes nmglow{50%{filter:brightness(1.25)}}
+.restart61 .cd{font-size:40px;font-weight:800;color:#ffb300;text-align:center;margin:8px 0}

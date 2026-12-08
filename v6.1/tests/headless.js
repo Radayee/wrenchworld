@@ -46,7 +46,7 @@ function bot(strat, night) {
       for (const u of ['compr', 'air', 'shelf', 'tester', 'sign']) if (!S.upg[u] && S.money > D.upg[u].cost * px * 1.8 + 800) { G.buyUpg(u); break; }
       const N = WW.N;
       const want = [['b_eng', 9.5, 8, 1], ['b_trans', 15.5, 8, 1], ['chairs', 32.5, 7.5, 0], ['sofa', 28, 3.5, 0], ['lift', 23.5, 6.5, 0], ['vending', 31.5, 3.5, 0], ['plant', 34.5, 15.5, 0]];
-      if (S.site === 'gas') for (const b of want) if (!N.has(b[0]) || (b[0] === 'lift' && N.objs('lift').length < 3)) { if (S.money > D.build[b[0]].cost * px * 1.8 + 1200) { if (b[0] === 'lift') for (let y = 9; y <= 10; y++) for (let x = 22; x <= 24; x++) N.place('road', x, y, 0); const q = N.snap(b[0], b[1], b[2], b[3]), w = N.place(b[0], q[0], q[1], b[3]); if (w && w !== 'не хватает денег') throw new Error('build ' + b[0] + ': ' + w); } break; }
+      if (S.site === 'gas') for (const b of want) if (!N.has(b[0]) || (b[0] === 'lift' && N.objs('lift').length < 3)) { if (S.money > D.build[b[0]].cost * px * 1.8 + 1200) { if (b[0] === 'lift') for (let y = 9; y <= 10; y++) for (let x = 22; x <= 24; x++) N.place('road', x, y, 0); const q = N.snap(b[0], b[1], b[2], b[3]), w = N.place(b[0], q[0], q[1], b[3]); if (w && w !== 'не хватает денег' && w !== 'место занято') throw new Error('build ' + b[0] + ': ' + w); } break; }
       // свой сток: починить и продать
       for (const id in S.cars) {
         const car = S.cars[id]; if (car.owner !== 'player' || car.mv) continue;

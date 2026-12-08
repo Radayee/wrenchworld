@@ -20,14 +20,17 @@
     const prepared = source.replace(/(\d+(?:[.,]\d+)?) с(?=\s*(?:$|[·.,)→]))/giu, '$1 s')
       .replace(/(\d+)-е место из (\d+)/giu, 'place $1 of $2')
       .replace(/(\d+)-е место/giu, 'place $1')
-      .replace(/Заявка на (\d+)-й этап принята/giu, 'Entry accepted for round $1');
+      .replace(/Заявка на (\d+)-й этап принята/giu, 'Entry accepted for round $1')
+      .replace(/(\d+) из (\d+)/giu, '$1 of $2').replace(/(\d+) л\.\s?с\./giu, '$1 hp');   // v6.1
     const result = prepared.replace(terms, term => {
       const value = catalog[term.toLowerCase()];
       if (term.length > 1 && term === term.toUpperCase() && /[а-яё]{2}/i.test(term)) return value.toUpperCase();
       // v5.0: регистр первой буквы берём из оригинала (новые строки хранятся со строчной)
       if (/^\p{Lu}/u.test(term) && /^[a-z]/.test(value)) return value[0].toUpperCase() + value.slice(1);
+      // v6.1: русское слово со строчной — и по-английски со строчной (кроме имён и аббревиатур)
+      if (/^\p{Ll}/u.test(term) && /^[A-Z][a-z]/.test(value) && !/^(I|I'|Pops|Halford|Corvan|Tomiya|Nisora|Big|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|English|Russian|Georgia|America|Detroit|Texas)\b/.test(value)) return value[0].toLowerCase() + value.slice(1);
       return value;
-    });
+    }).replace(/(^|[.!?]\s+|\n)([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/«/g, '“').replace(/»/g, '”');   // v6.1: начало предложения — с заглавной
     if (cache.size >= 4096) cache.clear();
     cache.set(source, result);
     return result;

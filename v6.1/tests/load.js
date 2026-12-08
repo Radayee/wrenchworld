@@ -3,7 +3,7 @@
 // регистрируют кнопки интерфейса, поэтому им подставляются пустые заглушки, а таймер опроса отключается.
 const path = require('path');
 const JS = path.join(__dirname, '..', 'js');
-const SIM = ['util', 'bidders61', 'data', 'data2', 'data6', 'map', 'car', 'sim', 'pawns', 'orders', 'market', 'events', 'race', 'waste', 'body', 'demand', 'sale', 'travel', 'sim6', 'store61', 'time61', 'world61', 'traffic61', 'city', 'v5market', 'v5money'];
+const SIM = ['util', 'bidders61', 'data', 'sellers61', 'data2', 'data6', 'map', 'car', 'sim', 'pawns', 'orders', 'market', 'events', 'race', 'waste', 'body', 'demand', 'sale', 'travel', 'sim6', 'store61', 'time61', 'world61', 'market61', 'traffic61', 'city', 'v5market', 'v5money'];
 function load() {
   if (globalThis.WW && globalThis.WW.__simLoaded) return globalThis.WW;
   const si = globalThis.setInterval; globalThis.setInterval = () => 0;
