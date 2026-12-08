@@ -94,7 +94,7 @@
       l.y = l.y0 + (laneY(1) - l.y0) * (1 - Math.cos(Math.min(1, d / 7) * Math.PI)) / 2;
       if (l.x < -16) { S.leave.splice(k, 1); continue; }
       const car = l.spec.key ? R.fakeCar(l.spec.key, S.year) : Object.assign({ detail: .6, rust: RUST0 }, l.spec);
-      const k = Math.min(1, d / 7), an = k < 1 ? Math.PI - Math.sin(k * Math.PI) * .32 : Math.PI;
+      const kk = Math.min(1, d / 7), an = kk < 1 ? Math.PI - Math.sin(kk * Math.PI) * .32 : Math.PI;
       R.drawFake(c, car, l.x, l.y, an); if (lit(S)) R.carLights(c, l.x, l.y, an, car);
     }
   }
