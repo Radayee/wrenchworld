@@ -10,6 +10,7 @@ function load() {
   try {
     for (const f of SIM) {
       if (f === 'v5market') { const W = globalThis.WW; W.UI = W.UI || { act: {}, render() {}, views: {} }; W.MOD = W.MOD || { hide() {}, show() {} }; }
+      if (f === 'radio64') require(path.join(JS, '..', 'audio', 'kaleidoscope', 'songs.js'));
       require(path.join(JS, f + '.js'));
     }
   } finally { globalThis.setInterval = si; }

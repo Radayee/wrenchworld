@@ -1,6 +1,6 @@
 # WRENCHWORLD — v6.4
 
-Tow Truck, Headlights and Kaleidoscope: the tow truck backs into the loading zone with hazards on, live street traffic with lane changes and a density setting, headlights and taillights at night (broken lamps stay dark), rusty and funny wrecks in traffic, the engine block is added automatically under a cylinder head, a radio band quiz with a Music Lover trophy, clicking the car diagram jumps to the part, the ticker pauses with the game, 50 new news items, smaller sun visors, cabin sounds stop when you leave the car, an offer to play the new map after training, cleaner plot borders. 6.3 saves carry over. Plan for the next versions: ../ROADMAP.md.
+Tow Truck, Headlights and Kaleidoscope: the tow truck backs into the loading zone with hazards on, live street traffic with lane changes and a density setting, headlights and taillights at night (broken lamps stay dark), rusty and funny wrecks in traffic, the engine block is added automatically under a cylinder head, the "Kaleidoscope" radio station (107.9, your own 8-bit songs go into v6.4/audio/kaleidoscope) with a Music Lover trophy, clicking the car diagram jumps to the part, the ticker pauses with the game, 50 new news items, smaller sun visors, cabin sounds stop when you leave the car, an offer to play the new map after training, cleaner plot borders. 6.3 saves carry over. Plan for the next versions: ../ROADMAP.md.
 
 ## Play the history
 

@@ -11,8 +11,16 @@ assert.ok(haz, 'аварийка включалась'); assert.ok(rev, 'сда�
 // ГБЦ без блока: блок добавляется сам
 const sh = Object.values(S.cars).find(c => c.incomplete === 'noengine'), o = O.create(sh, null, 'own'); O.addJob(o, { kind: 'replace', node: 'head', grade: 'oem' });
 assert.deepEqual(o.jobs.map(j => j.node), ['block', 'head'], 'блок встал в наряд перед ГБЦ');
-// викторина
-S.money = 1000; const i0 = QZ.cur(), m0 = S.money; assert.equal(QZ.call('кто-то не тот').r, 'no'); assert.equal(S.money, m0 - 5, 'звонок стоит $5');
-const ans = QZ.SONGS[i0].a[0]; assert.equal(QZ.call('The ' + ans.toUpperCase() + '!').r, 'yes', 'регистр, артикль и знаки не важны'); assert.equal(S.money, m0 - 10 + 100);
+// «Калейдоскоп»: звонок отгадывает играющую песню
+S.money = 1000; assert.equal(QZ.now, null); assert.equal(QZ.call('кино').r, 'off', 'ничего не играет: звонить нельзя'); assert.equal(S.money, 1000, 'и деньги не списываются');
+QZ.now = 4; const m0 = S.money; assert.equal(QZ.call('кто-то не тот').r, 'no'); assert.equal(S.money, m0 - 5, 'звонок стоит $5');
+const ans = QZ.SONGS[4].a[0]; assert.equal(QZ.call('The ' + ans.toUpperCase() + '!').r, 'yes', 'регистр, артикль и знаки не важны'); assert.equal(S.money, m0 - 10 + 100);
+assert.equal(QZ.call(ans).r, 'again', 'повтор: без награды'); assert.equal(S.money, m0 - 10 + 100, 'и бесплатно');
+// чекбокс «не ставить угаданные»
+assert.equal(QZ.pool().length, 20); QZ.setSkip(true); assert.equal(QZ.pool().length, 19); assert.ok(!QZ.pool().includes(4)); for (let k = 0; k < 50; k++) assert.notEqual(QZ.pick(), 4);
+QZ.setSkip(false); assert.equal(QZ.pool().length, 20);
+for (let i = 0; i < 20; i++) if (!S.quiz.solved.includes(i)) S.quiz.solved.push(i); QZ.setSkip(true); assert.equal(QZ.pick(), null, 'все угаданы и галочка стоит: эфир молчит'); QZ.setSkip(false); assert.ok(QZ.pick() != null);
+// 20 слотов под файлы
+assert.equal(WW.KALEIDO.length, 20); assert.ok(WW.KALEIDO.every((x, i) => x.n === i + 1 && x.band && x.title && 'file' in x));
 assert.equal(QZ.norm('Guns N\' Roses'), QZ.norm('guns n roses')); assert.equal(QZ.norm('The Rolling Stones'), 'rolling stones');
 console.log('v6.4 — OK');

@@ -255,10 +255,10 @@ function airSched(id,ahead){if(!AC)return;const T0=wallNow(),off=RQ.w,T1=T0+(ahe
 
   // ===================== радио на стойке приёмки =====================
   const UI = WW.UI, h = WW.U.esc;
-  const STN = { 88.1: 'country', 92.3: 'rock', 95.5: 'talk', 98.7: 'wrnc', 101.9: 'soul', 104.5: 'synth' };
-  const FREQS = [88.1, 92.3, 95.5, 98.7, 101.9, 104.5];
-  const SHORT = { country: 'кантри', rock: 'рок', talk: 'новости и разговоры', wrnc: 'WRNC', soul: 'соул и диско', synth: 'синти-поп' };
-  const LONG = { country: 'KCTY, кантри и блюграсс', rock: 'классический рок', talk: 'новости и разговоры, без музыки', wrnc: 'WRNC — лёгкая музыка, диджей и новости', soul: 'соул, фанк и диско', synth: 'синти-поп' };
+  const STN = { 88.1: 'country', 92.3: 'rock', 95.5: 'talk', 98.7: 'wrnc', 101.9: 'soul', 104.5: 'synth', 107.9: 'kaleido' };
+  const FREQS = [88.1, 92.3, 95.5, 98.7, 101.9, 104.5, 107.9];
+  const SHORT = { country: 'кантри', rock: 'рок', talk: 'новости и разговоры', wrnc: 'WRNC', soul: 'соул и диско', synth: 'синти-поп', kaleido: 'Калейдоскоп' };
+  const LONG = { country: 'KCTY, кантри и блюграсс', rock: 'классический рок', talk: 'новости и разговоры, без музыки', wrnc: 'WRNC — лёгкая музыка, диджей и новости', soul: 'соул, фанк и диско', synth: 'синти-поп', kaleido: 'Калейдоскоп: угадай группу, звони в эфир' };
   const KEY = 'ww5_deskRadio';
   const RD = WW.RADIO = { st: { on: false, f: 98.7, vol: .6 }, opened: false };
   try { Object.assign(RD.st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
@@ -280,7 +280,7 @@ function airSched(id,ahead){if(!AC)return;const T0=wallNow(),off=RQ.w,T1=T0+(ahe
     musicG = AC.createGain(); musicG.gain.value = 1; musicG.connect(out); BUS = {}; RQ.id = null;
   }
   function crackle() { if (!out) return; const t = AC.currentTime; for (let k = 0; k < 3; k++) { const g = AC.createGain(), b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 1800 + k * 700; b.Q.value = .6; const s = AC.createBufferSource(); s.buffer = NB; s.connect(b); b.connect(g); g.connect(out); g.gain.setValueAtTime(.0001, t + k * .05); g.gain.exponentialRampToValueAtTime(.12, t + k * .05 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + k * .05 + .09); s.start(t + k * .05, Math.random()); s.stop(t + k * .05 + .12); } }
-  RD.onAir = () => onAir(STN[RD.st.f], Date.now() / 1000); // для проверок: что сейчас в эфире (в интерфейсе не показываем)
+  RD.onAir = () => STN[RD.st.f] === 'kaleido' ? null : onAir(STN[RD.st.f], Date.now() / 1000); // для проверок: что сейчас в эфире (в интерфейсе не показываем)
   RD.label = () => {
     if (!RD.hasDesk()) return '📻 Радио';
     if (!RD.st.on) return '📻 Радио: выкл';
@@ -293,7 +293,7 @@ function airSched(id,ahead){if(!AC)return;const T0=wallNow(),off=RQ.w,T1=T0+(ahe
     duck = WW.MOD && WW.MOD.key === 'interior' ? 0 : 1; // сидишь в машине — стойку не слышно
     const lv = want ? (.12 + RD.st.vol * .88) * duck : 0;
     out.gain.setTargetAtTime(lv * .85, AC.currentTime, .15);
-    if (lv > 0) airSched(STN[RD.st.f], 1.2); else RQ.id = null; // выключено — эфир всё равно идёт, просто мимо нас
+    if (lv > 0 && STN[RD.st.f] !== 'kaleido') airSched(STN[RD.st.f], 1.2); else RQ.id = null; // выключено — эфир всё равно идёт, просто мимо нас
   };
   setInterval(RD.tick, 200);
   RD.tune = f => { f = +f; if (!STN[f]) return; RD.st.f = f; RD.st.on = true; save(); if (out) { retune(); crackle(); } RD.render(); };
