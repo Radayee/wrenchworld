@@ -88,10 +88,10 @@
   SITES.ind3 = function (m, k) {
     const kk = { box: (a, b, c, d, g) => k.box(a + OX, b, c + OX, d, (g || []).map(q => [q[0] + OX, q[1]])), fill: (l, a, b, c, d, v) => k.fill(l, a + OX, b, c + OX, d, v), vwall: (x, y0, y1, gap) => k.vwall(x + OX, y0, y1, gap), wall: (x, y) => k.wall(x + OX, y), obj: (t, x, y, r) => k.obj(t, x + OX, y, r), unwall: (x, y) => { delete m.walls[y * 158 + x + OX]; }, unroof: (a, b, c, d) => { for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) delete m.roof[y * 158 + x + OX]; } };
     // стартовый участок 7 (x 26..50, y 37..54): одно здание — мастерская на 2 поста и приёмка в одном зале; ниже парковка, зазор в клетку и улица
-    kk.box(28, 37, 50, 45, gate(30, 34, 45).concat(gate(37, 41, 45), [[47, 45]])); kk.vwall(36, 38, 44, 41);
+    kk.box(28, 37, 50, 45, gate(30, 34, 45).concat(gate(37, 41, 45), [[47, 45]])); kk.vwall(36, 38, 44, 41); kk.vwall(43, 38, 44);   // v6.4.1: стена между мастерской и приёмкой с офисом (вход в офис — снаружи, через ворота справа)
     kk.fill('road', 27, 46, 50, 48); kk.fill('road', 30, 44, 34, 45); kk.fill('road', 37, 44, 41, 45); kk.fill('road', 27, 54, 50, 54); kk.fill('road', 34, 49, 36, 54); kk.fill('road', 27, 49, 33, 53);
     kk.obj('lift', 31, 38); kk.obj('lift', 38, 38);
-    kk.obj('shelf', 29, 38); kk.obj('shelf', 29, 40); kk.obj('shelf', 29, 42); kk.obj('toolbox', 35, 38); kk.obj('toolbox', 42, 38); kk.obj('b_chassis', 34, 43, 0); kk.obj('b_elec', 41, 43, 0);
+    kk.obj('shelf', 29, 38); kk.obj('shelf', 29, 40); kk.obj('shelf', 29, 42); kk.obj('toolbox', 35, 38); kk.obj('toolbox', 42, 38); kk.obj('b_chassis', 35, 43, 1); kk.obj('b_elec', 42, 43, 1);
     kk.obj('trophies', 44, 38); kk.obj('desk', 44, 41); kk.obj('chairs', 49, 42); kk.obj('plant', 49, 38); kk.obj('plant', 48, 44); kk.obj('flags', 49, 50, 1); kk.obj('bin_gen', 27, 37);
     kk.obj('dockpad', 28, 49); kk.obj('proj', 31, 49); for (const x of [37, 40, 43, 46]) kk.obj('yard', x, 49);
     kk.obj('lamp', 26, 46); kk.obj('lamp', 51, 46);
