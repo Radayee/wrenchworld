@@ -1,0 +1,28 @@
+// WRENCHWORLD v6.2 — дома на жилой улице: у каждого дома своя настоящая машина.
+// Клиент приезжает на машине своего дома; пока машина в сервисе, у дома пусто; уехала навсегда — машина снова стоит у дома.
+(function (WW) {
+  const U = WW.U, D = WW.D, HS = WW.HS = {};
+  HS.LW = 13;   // ширина участка дома, клеток
+  HS.count = () => Math.max(0, Math.floor(WW.N.W / HS.LW));
+  function pick(S) {
+    const pool = Object.values(D.models).filter(m => m.y[0] + 2 <= S.year || m.y[1] < S.year);
+    const m = U.wpick(pool, x => x.share);
+    const yHi = Math.min(m.y[1], S.year - 1), yLo = Math.min(yHi, Math.max(m.y[0], S.year - 14)), year = U.ri(yLo, yHi);
+    const pal = D.paint.find(p => year <= p.to) || D.paint[D.paint.length - 1];
+    return { model: m.id, year, col: U.pick(pal.c)[1], seed: U.ri(1, 2e9), car: null };
+  }
+  HS.spec = function (i) {
+    const S = WW.S; if (!S) return null; if (!S.houses) S.houses = {};
+    if (!S.houses[i]) S.houses[i] = U.chance(.18) ? { none: 1 } : pick(S);
+    return S.houses[i];
+  };
+  HS.away = function (i) { const S = WW.S, h = S.houses && S.houses[i]; return !!(h && h.car && S.cars[h.car]); };
+  HS.free = function () { const out = []; for (let i = 0; i < HS.count(); i++) { const h = HS.spec(i); if (h && !h.none && !HS.away(i)) out.push(i); } return out; };
+  // выбрать дом для нового клиента: чем больше машина подходит типу клиента, тем вероятнее
+  HS.take = function (arch) {
+    const f = HS.free(); if (!f.length) return null;
+    const i = U.wpick(f, k => (arch && arch.pref[HS.spec(k).model]) || .5);
+    return i;
+  };
+  HS.bind = function (i, car) { const h = HS.spec(i); h.car = car.id; car.house = i; car.color = h.col; car.seed = h.seed; };
+})(globalThis.WW);

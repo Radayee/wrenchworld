@@ -78,12 +78,12 @@
   };
   // ---------- проверка обновлений: идём по версиям по порядку, непропускаемое окно перед предупреждением ----------
   WW.VERSION = [6, 1]; WW.PAGES = 'https://radayee.github.io/wrenchworld/';
-  const vName = v => v[0] + '.' + v[1], vUrl = v => WW.PAGES + 'v' + vName(v) + '/';
+  const vName = v => v[0] + '.' + v[1] + (v[2] ? '.' + v[2] : ''), vUrl = v => WW.PAGES + 'v' + vName(v) + '/';
   // существует ли версия: GitHub Pages отдаёт index.html только у выпущенных папок
   MOD.hasVersion = async v => { const r = await fetch(vUrl(v) + 'index.html', { method: 'HEAD', cache: 'no-store' }); return r.ok; };
   // последняя версия: v5.12 есть? v5.13 есть? ... нет — пробуем следующую мажорную v6.0, нет и её — остаёмся на найденной. Потолок: 10.30
   // v6.1: следующие минорные (до трёх вперёд — на случай пропущенного номера), потом мажорные (до двух вперёд). Потолок 10.30
-  MOD.CANDS = v => { const out = []; for (let k = 1; k <= 3; k++) out.push([v[0], v[1] + k]); for (let M = 1; M <= 2; M++) out.push([v[0] + M, 0]); return out.filter(c => c[0] <= 10 && c[1] <= 30); };
+  MOD.CANDS = v => { const out = [], p = v[2] || 0; for (let k = 1; k <= 3; k++) out.push([v[0], v[1], p + k]); for (let k = 1; k <= 3; k++) out.push([v[0], v[1] + k]); for (let M = 1; M <= 2; M++) out.push([v[0] + M, 0]); return out.filter(c => c[0] <= 10 && c[1] <= 30); };
   MOD.findLatest = async function (cur, onStep) {
     let last = cur, v = cur.slice();
     for (;;) {
@@ -103,7 +103,7 @@
       try { latest = await MOD.findLatest(cur, c => { const e = $('updStep'); if (e) e.textContent = 'Проверяю v' + vName(c) + '…'; }); }
       catch (e) { if (!body()) return; body().innerHTML = '<h2>Не удалось проверить</h2><p class="mut">Нет связи с сервером версий. Можно повторить или играть в эту версию.</p><div class="row" style="margin-top:12px"><span style="flex:1"></span><button class="btn pri" data-a="updCheck">Повторить</button><button class="btn" style="background:#b3261e;border-color:#b3261e;color:#fff" data-a="updPlay">Играть в эту версию</button></div>'; return; }
       if (!body()) return;
-      if (latest[0] === cur[0] && latest[1] === cur[1]) {
+      if (vName(latest) === curN) {
         let left = 3; body().innerHTML = '<h2>Вы играете в последнюю версию игры!</h2><p class="mut">v' + curN + ' — самая свежая.</p><div class="row" style="margin-top:14px;justify-content:center"><button class="btn pri" data-a="updHooray" style="font-size:30px;padding:14px 48px">УРА <span id="updT" class="sm">(3)</span></button></div>';
         A.updHooray = () => { clearInterval(timer); proceed(); };
         timer = setInterval(() => { left--; const t = $('updT'); if (t) t.textContent = '(' + Math.max(0, left) + ')'; if (left <= 0) { clearInterval(timer); if (A.updHooray) proceed(); } }, 1000);

@@ -74,7 +74,7 @@
         return;
       }
       const n = vName(latest); A.updGo = () => { location.href = vUrl(latest); };
-      body().innerHTML = '<h2>Вышла новая версия: v' + n + '</h2><p class="mut">Ты играешь в v' + curN + '. Сохранения новой версии подхватят твои, а старые версии остаются доступными.</p><div class="row" style="margin-top:14px"><button class="btn" style="background:#2e7d32;border-color:#2e7d32;color:#fff" data-a="updGo">Перейти к новой версии</button><span style="flex:1"></span><button class="btn" style="background:#b3261e;border-color:#b3261e;color:#fff" data-a="updPlay">Играть в эту версию</button></div>';
+      body().innerHTML = '<h2>Вышла новая версия: v' + n + '</h2><p class="mut">Ты играешь в v' + curN + '. Сохранения новой версии подхватят твои, а старые версии остаются доступными.</p><div class="row" style="margin-top:14px"><button class="btn" style="background:#b3261e;border-color:#b3261e;color:#fff" data-a="updPlay">Играть в эту версию</button><span style="flex:1"></span><button class="btn" style="background:#2e7d32;border-color:#2e7d32;color:#fff" data-a="updGo">Перейти к новой версии</button></div>';
     };
   };
   // предупреждение при каждом запуске: игра сделана под ПК
