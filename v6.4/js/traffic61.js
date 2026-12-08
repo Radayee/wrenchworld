@@ -1,0 +1,160 @@
+// WRENCHWORLD v6.1 — движение: «Погрузка/выгрузка» как место-модуль (пустое — это дорога), очередь клиентов на улице
+// с поворотником (2 часа терпения), фургоны ждут свободной зоны сколько угодно (через 2 часа водитель ругается),
+// эвакуатор сдаёт задом в зону погрузки, все уступают дорогу, грузовикам нужна дорога шириной 3 клетки.
+(function (WW) {
+  'use strict';
+  const U = WW.U, D = WW.D, G = WW.G, N = WW.N, O = WW.O, R = WW.R, MAP = D.MAP;
+  const TR = WW.TR = {}, S = () => WW.S;
+  const PATIENCE = 120, NAG = 120;
+  TR.abs = () => S().day * 1440 + S().min;
+
+  // ---------- модуль «Погрузка/выгрузка» ----------
+  if (D.build.dock) D.build.dock.n = 'Погрузка/выгрузка (разметка)';
+  TR.docks = () => N.slots().filter(s => s.kind === 'dock');
+  TR.dockVan = id => S().veh.some(v => v.kind === 'van' && v.dockId === id && v.st !== 'leave');
+  // свободный модуль, до которого грузовик доедет (дорога шириной 3); busy — доехать можно, но все такие заняты
+  TR.dockState = function () {
+    const r = N.roadIn(); let busy = false;
+    for (const s of TR.docks()) { const a = {}; a[s.id] = 1; if (!N.vehRoute(r[0], r[1], s.x, s.y, a, true)) continue; if (S().slotCar[s.id] || TR.dockVan(s.id)) { busy = true; continue; } return { free: s, busy: false }; }
+    return { free: null, busy };
+  };
+  TR.freeDock = () => TR.dockState().free;
+  // куда подъезжает фургон или покупатель: свободный модуль; модули есть, но заняты — 'busy' (фургон встанет в очередь)
+  const baseDrop = N.dropPoint; N.dropPoint = function () {
+    const st = TR.dockState(); if (st.free) return [st.free.x, st.free.y, 'dock', st.free.id];
+    if (st.busy) return N.streetSpot().concat(['busy']);
+    return baseDrop.apply(this, arguments);
+  };
+
+  // ---------- фургоны: очередь к занятой зоне ----------
+  const baseVan = G.van; G.van = function (cargo, src) {
+    const s = S(); if (!s.vq) s.vq = [];
+    const d = N.dropPoint();
+    if (d[2] === 'busy') { const q = { id: s.nextId++, cargo, src: src || 'store', t0: TR.abs(), nag: 0 }; s.vq.push(q); if (s.vq.length === 1) G.toast('Фургон с деталями ждёт у въезда: зона погрузки/выгрузки занята.', 'bad', ['panel', 'build']); return q; }
+    const v = baseVan.call(this, cargo, src);
+    if (v && d[2] === 'dock') v.dockId = d[3];
+    return v;
+  };
+  TR.tickVans = function () {
+    const s = S(); if (!s.vq || !s.vq.length) return;
+    const now = TR.abs(), q = s.vq[0];
+    if (!TR.dockState().busy) { s.vq.shift(); const v = baseVan(q.cargo, q.src); const d = N.dropPoint(); if (v && d && d[2] === 'dock') v.dockId = d[3]; return; }
+    for (const x of s.vq) if (now - x.t0 >= NAG * (x.nag + 1)) { x.nag++; G.note('Водитель доставки: «Освободи зону погрузки/выгрузки! Стою уже ' + Math.floor((now - x.t0) / 60) + ' ч.»', 'bad', ['panel', 'build']); }
+  };
+
+  // ---------- эвакуатор: сдаёт задом в зону погрузки ----------
+  const baseTow = G.tow; G.tow = function (car, mode, dest) {
+    const s = S();
+    if (mode === 'in' && dest) {
+      const dk = TR.freeDock();
+      if (dk && dk.id !== dest) { s.slotCar[dk.id] = car.id; car.after = dest; dest = dk.id; }
+    }
+    const v = baseTow.call(this, car, mode, dest);
+    const sl = mode === 'in' && N.slot(dest);
+    if (v && sl && sl.kind === 'dock' && s.map.plots && (N.SW || 4) >= 6) TR.towScript(v, sl);   // v6.4: встал в правой полосе, аварийка, задом в зону
+    else if (mode === 'in' && v && v.pts && v.pts.length > 2) v.revFrom = Math.max(1, v.pts.length - 3);   // последние метры — задом
+    return v;
+  };
+  // v6.4: эвакуатор едет по правой полосе (очередь объезжает по левой), встаёт за зоной, включает аварийку и аккуратно сдаёт задом
+  const bez = (a, b, c, u) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * b[0] + u * u * c[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * b[1] + u * u * c[1]];
+  TR.towScript = function (v, sl) {
+    const yR = N.STREET + 1.5, yL = N.STREET + 4.5, stopX = sl.x - 6.5, pts = [[N.W + 4, yR]], s = S();
+    if (s.street && s.street.length) { const h0 = TR.streetPos(0)[0], h1 = TR.streetPos(s.street.length - 1)[0]; pts.push([h1 + 12, yR], [h1 + 6, yL], [h0 - 6, yL], [Math.max(stopX + 6, h0 - 12), yR]); }
+    pts.push([stopX + 4, yR], [stopX, yR]);
+    v.revFrom = pts.length;
+    const P0 = [stopX, yR], P1 = [sl.x, yR], P2 = [sl.x, sl.y]; for (let k = 1; k <= 12; k++) pts.push(bez(P0, P1, P2, k / 12));
+    v.x = pts[0][0]; v.y = pts[0][1]; v.pts = pts; v.i = 1; v.in = pts.map(q => q.slice()); v.dockScript = { x: sl.x, y: sl.y, stopX };
+  };
+  TR.towLeave = function (v) { const yR = N.STREET + 1.5, d = v.dockScript, P0 = [d.x, d.y], P1 = [d.x, yR], P2 = [d.x - 6, yR], pts = []; for (let k = 1; k <= 10; k++) pts.push(bez(P0, P1, P2, k / 10)); pts.push([-8, yR]); return pts; };
+  const basePlace = G.place; G.place = function (car, slotId) {
+    basePlace.apply(this, arguments);
+    const sl = N.slot(slotId), s = S();
+    if (sl && sl.kind === 'dock' && car.after) {
+      const to = car.after; car.after = null;
+      if (s.slotCar[to] === car.id) delete s.slotCar[to];
+      if (!N.slot(to) || s.slotCar[to] || !G.send(car, to)) { const f = G.freeSlot(['yard', 'park'], car); if (!f || !G.send(car, f.id)) G.note(WW.C.short(car) + ' стоит в зоне погрузки/выгрузки: откатить некуда. Фургоны встанут в очередь.', 'bad'); }
+    }
+  };
+
+  // ---------- клиенты: очередь на улице с поворотником ----------
+  const baseArrive = O.arrive; O.arrive = function (a) {
+    const s = S();
+    if (!s.street) s.street = [];
+    if (a.type === 'comeback' || a.fromQ || (!s.street.length && G.freeSlot(['park', 'yard']))) return baseArrive.apply(this, arguments);   // в очереди — по порядку, без обгона
+    if (s.street.length >= 6) return baseArrive.apply(this, arguments);   // очередь до перекрёстка — разворачиваются сразу
+    // v6.3: в очереди стоит настоящая машина того дома, откуда клиент
+    if (WW.HS && s.map && s.map.plots && !a.model && a.type !== 'regular' && !a.con && a.hi == null) { const hi = WW.HS.take(WW.D.arch[a.arch]); if (hi != null) { WW.HS.spec(hi).q = 1; a.hi = hi; } }
+    s.street.push({ id: s.nextId++, a, t0: TR.abs() });
+    if (s.street.length === 1) G.toast('Клиент ждёт на улице с поворотником: во дворе нет места. Подождёт 2 часа.', 'bad', ['panel', 'build']);
+    return null;
+  };
+  TR.tickStreet = function () {
+    const s = S(); if (!s.street || !s.street.length) return;
+    const now = TR.abs();
+    while (s.street.length && G.freeSlot(['park', 'yard'])) { const q = s.street.shift(); q.a.fromQ = true; TR.nextFrom = TR.streetPos(0); baseArrive(q.a); TR.nextFrom = null; }
+    for (let i = s.street.length - 1; i >= 0; i--) {
+      const q = s.street[i]; if (now - q.t0 < PATIENCE && s.phase === 'day' && s.min < 1140) continue;
+      s.street.splice(i, 1); const a = q.a; TR.release(q, i);
+      if (a.type === 'regular') { const DM = WW.DM, r = DM && DM.regOf(a.reg); if (r) r.next = s.day + 1; G.note('Постоянный клиент прождал на улице два часа и уехал. Приедет завтра.', 'bad', ['panel', 'build']); }
+      else { G.note(a.con ? 'Машина по контракту простояла у въезда два часа и уехала. Заказчик это запомнит.' : 'Клиент простоял на улице с поворотником два часа и уехал.', 'bad', ['panel', 'build']); G.repAdd('s', a.con ? -1.2 : -.8); }
+    }
+  };
+  // v6.3: уехавший из очереди не исчезает: перестраивается в левую полосу и уезжает в туман
+  TR.release = function (q, i) { const s = S(); const p = TR.streetPos(i || 0); if (!s.leave) s.leave = []; s.leave.push({ x: p[0], y: p[1], t0: TR.abs(), spec: TR.qSpec(q) }); const h = q.a.hi != null && WW.HS ? WW.HS.spec(q.a.hi) : null; if (h) h.q = 0; };
+  TR.qSpec = function (q) { const h = q.a.hi != null && WW.HS ? WW.HS.spec(q.a.hi) : null; return h && !h.none ? { model: h.model, year: h.year, color: h.col, seed: h.seed } : { key: 'q' + q.id }; };
+  // v6.2: очередь стоит у самого въезда в правой полосе (ряд у участка) с поворотником; поток объезжает по левой полосе
+  TR.streetPos = i => { if (S().map && S().map.plots) { const p0 = N.streetSpot(); return [p0[0] + i * 5.6, p0[1]]; } return [N.W - 2 - i * 5.6, MAP.roadY + 2.1]; };
+
+  // ---------- уступить дорогу ----------
+  // перед собой в конусе ±35° ближе 2.6 м кто-то движется или стоит — ждём; взаимная блокировка — через минуту едет тот, у кого id меньше
+  TR.movers = function () {
+    const s = S(), L = [];
+    for (const v of s.veh) if (v.st !== 'load') L.push(v);
+    for (const id in s.cars) { const c = s.cars[id]; if (c.lot && c.mv && !c.mv.tow) L.push(c); }
+    return L;
+  };
+  G.yieldTo = function (o, dt, st) {
+    if (st.grace > 0) { st.grace -= dt; return false; }
+    const cx = Math.cos(o.ang), cy = Math.sin(o.ang), rev = st.rev || (st.revFrom != null && st.i >= st.revFrom) || st.revSeg === st.i, f = rev ? -1 : 1;
+    for (const x of TR.movers()) {
+      if (x === o || (o.car && x.id === o.car) || (x.mv && x.mv.tow === o.id) || x.carry) continue;
+      const dx = x.x - o.x, dy = x.y - o.y, along = (dx * cx + dy * cy) * f, side = Math.abs(-dx * cy + dy * cx);
+      if (along > .5 && along < 2.8 + (o.kind === 'tow' ? 1.5 : 0) && side < 1.6) {
+        st.yT = (st.yT || 0) + dt;
+        if (st.yT > 1 + ((o.id || 0) % 5) * .25) { st.yT = 0; st.grace = 1.2; return false; }
+        return true;
+      }
+    }
+    st.yT = 0; return false;
+  };
+
+  // ---------- шаг ----------
+  const baseStep = G.step; G.step = function (dt) {
+    const r = baseStep.apply(this, arguments), s = S();
+    if (s && (s.phase === 'day' || s.phase === 'night') && Math.floor(s.min) !== s.trMin) { s.trMin = Math.floor(s.min); TR.tickVans(); TR.tickStreet(); }
+    return r;
+  };
+  // конец дня: очередь на улице разъезжается без штрафа (клиенты знают, что сервис закрыт)
+  const baseEnd = G.endDay; G.endDay = function () { const s = S(); if (s.street) for (const q of s.street) { const a = q.a; TR.release(q, 0); if (a.type === 'regular') { const DM = WW.DM, rr = DM && DM.regOf(a.reg); if (rr) rr.next = s.day + 1; } } s.street = []; return baseEnd.apply(this, arguments); };
+
+  // ---------- картинка: машины в очереди мигают поворотником, фургоны ждут с аварийкой ----------
+  TR.draw = function (c, s) {
+    const T = performance.now() / 1000, blink = Math.sin(T * 9) > 0;
+    (s.street || []).forEach((q, i) => {
+      const p = TR.streetPos(i), sp = TR.qSpec(q), car = sp.key ? R.fakeCar(sp.key, s.year) : Object.assign({ detail: .6, rust: { farch: { r: 0 }, rarch: { r: 0 }, sills: { r: 0 }, floor: { r: 0 }, frame: { r: 0 }, doors: { r: 0 } } }, sp);
+      R.drawFake(c, car, p[0], p[1], Math.PI); const m = WW.D.models[car.model], hl = m ? m.L / 2 : 2.2, hw = m ? m.W / 2 : .9;
+      if (blink) { c.fillStyle = '#ffb300'; c.beginPath(); c.arc(p[0] - hl + .25, p[1] - hw + .1, .2, 0, 7); c.arc(p[0] + hl - .25, p[1] - hw + .1, .2, 0, 7); c.fill(); }   // поворотник направо (к участку)
+    });
+    (s.vq || []).forEach((q, i) => {
+      const p = TR.streetPos((s.street || []).length + i), v = { kind: 'van', src: q.src, x: p[0], y: p[1], ang: Math.PI }; R.vehicle(c, v);
+      if (blink) { c.fillStyle = '#ffb300'; for (const yy of [-.9, .9]) for (const xx of [-2.8, 2.9]) { c.beginPath(); c.arc(p[0] + xx, p[1] + yy, .2, 0, 7); c.fill(); } }
+    });
+    for (const sl of TR.docks()) {   // разметка модуля
+      const r = sl.rect; c.save(); c.strokeStyle = 'rgba(214,165,47,.8)'; c.lineWidth = .12; c.setLineDash([.5, .35]); c.strokeRect(r[0] + .1, r[1] + .1, r[2] - r[0] - .2, r[3] - r[1] - .2); c.setLineDash([]);
+      c.fillStyle = 'rgba(214,165,47,.12)'; c.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+      c.strokeStyle = 'rgba(214,165,47,.35)'; c.lineWidth = .1; for (let k = r[1] + .8; k < r[3]; k += 1.1) { c.beginPath(); c.moveTo(r[0] + .3, k); c.lineTo(r[2] - .3, k - .6); c.stroke(); }
+      c.restore();
+    }
+  };
+  if (R) { const baseAW = R.afterWorld; R.afterWorld = function (c, s) { if (baseAW) baseAW(c, s); TR.draw(c, s); }; }
+})(globalThis.WW);
