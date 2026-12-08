@@ -1,0 +1,41 @@
+/* v5.0: осмотр салона во весь экран, звонок */
+#modalBox.intbox{width:min(1880px,99vw);max-width:none;height:97vh;max-height:none;padding:0;overflow:hidden;display:flex}
+.intwrap{display:flex;flex-direction:column;width:100%;height:100%}
+.inthead{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--ln);background:#1b1d21}
+.inthead b{font-size:15px}
+#intFrame{flex:1;width:100%;border:0;background:#14161a}
+#callLog .quote{margin:0}
+
+/* v5.0 — куда ушли деньги */
+.v5m{padding:6px 0;border-bottom:1px solid #2a2e33}
+.v5m .row{gap:8px}
+.v5bar{height:5px;background:#24282d;border-radius:3px;margin:3px 0 2px}
+.v5bar i{display:block;height:100%;background:#c9573f;border-radius:3px}
+.v5sum{margin-top:10px}
+.v5t td.r{white-space:nowrap}
+/* новая игра: название мастерской, песочница, закрытые участки в обучении */
+.coRow{margin:2px 0 10px}.coRow label{display:block;margin-bottom:4px}
+.coRow input{width:min(260px,60vw);font-size:15px;padding:6px 8px}
+.coSign{display:inline-block;background:#c0392b;color:#ffe9a8;font-weight:700;letter-spacing:2px;padding:5px 12px;border-radius:6px;border:2px solid #2b2d30;font-size:14px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+.scn-locked{cursor:not-allowed;pointer-events:none}
+.sbx{display:flex;flex-direction:column;gap:6px}
+.sbxr{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,1.4fr) minmax(64px,auto);align-items:center;gap:8px;font-size:13px}
+.sbxr b{text-align:right;font-variant-numeric:tabular-nums}.sbxr select{grid-column:2/4}
+.sbxc{display:flex;align-items:center;gap:8px;cursor:pointer}.sbxc input{width:18px;height:18px}
+.v5teaser{margin-top:12px;padding:8px 10px;border:1px solid rgba(227,178,60,.35);border-radius:8px;background:rgba(227,178,60,.06)}
+.newsv{margin:14px 0 2px;font-size:14px}.newsv:first-of-type{margin-top:6px}.newsl{margin:6px 0 0;padding-left:20px;line-height:1.45}.newsl li{margin:4px 0}
+.hist .card{padding:8px 10px}
+.pcwarn{display:flex;gap:14px;align-items:flex-start;max-width:620px}.pcwarn .pcico{font-size:44px;line-height:1}.pcwarn h2{margin:2px 0 8px}.pcwarn p{margin:6px 0;line-height:1.45}
+
+/* радио на стойке приёмки */
+#radio .rdbtn{flex:none;height:100%;border:0;border-left:1px solid #000;background:#1b1712;color:#c9b98a;font:inherit;font-size:12px;padding:0 12px;cursor:pointer;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#radio .rdbtn:hover{background:#2a2118;color:var(--acc)}#radio .rdbtn.on{color:var(--acc);font-weight:700}
+#rdPop{position:fixed;right:10px;top:70px;z-index:25;width:min(430px,94vw);background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;box-shadow:0 10px 36px #000a}
+#rdPop .rdh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#rdPop .rdrow{gap:8px;margin-bottom:8px}#rdPop input[type=range]{flex:1}
+#rdPop .rdst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#rdPop .rdf{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:5px 8px}#rdPop .rdf span{font-size:11px;opacity:.8;font-weight:400;text-align:left}#rdPop .rdf b{background:none;color:inherit;padding:0;font-size:13px}#rdPop .rdf{text-align:left}
+/* v6.3: крестик закрытия в окнах «Что нового» и «История обновлений» */
+#modalBox{position:relative}
+#modalBox .mclose{position:sticky;top:0;float:right;margin:-4px -4px 0 8px;z-index:3;min-width:32px;font-size:15px;line-height:1}
+.scn-locked{opacity:.42;filter:grayscale(.8)}
+/* v6.3: группы узлов в наряде */
+.ngrp{margin:8px 0 3px;padding-bottom:2px;border-bottom:1px solid var(--ln)}
