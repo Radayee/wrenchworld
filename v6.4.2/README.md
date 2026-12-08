@@ -1,6 +1,6 @@
 # WRENCHWORLD — v6.4.2
 
-v6.4.2: the "Three Donors" scenario (formerly "Three into One") is the default for a new game, the tow-truck cab is drawn on top of the carried car, the Kaleidoscope station has all 20 songs (`audio/kaleidoscope/`) with a hint button; The Cure replaced Guns N' Roses. 6.4.1, 6.4 and 6.3 saves carry over.
+v6.4.2: some in-game text corrected, the tow-truck cab is drawn on top of the carried car. 6.4.1, 6.4 and 6.3 saves carry over.
 
 v6.4.1 is a fix: cars on the street change lanes nose-first instead of sliding sideways, queue customers pull out the same way, the Kaleidoscope rules are shorter. 6.4 and 6.3 saves carry over. Songs for the Kaleidoscope station go to `audio/kaleidoscope/` in this folder.
 
