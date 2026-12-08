@@ -1,0 +1,113 @@
+// WRENCHWORLD v6.1 — интерфейс: склад (полки, пол, лом, умный план, оценка руками хозяина), детали на полу на карте.
+(function (WW) {
+  const U = WW.U, D = WW.D, O = WW.O, G = WW.G, N = WW.N, R = WW.R, UI = WW.UI, ST = WW.ST, X = WW.X;
+  const A = UI.act, V = UI.views, h = U.esc, tip = t => ' data-tip="' + h(t) + '"';
+  const btn = (label, a, data, cls, dis) => `<button class="btn ${cls || ''}" data-a="${a}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')} ${dis ? 'disabled' + tip(dis === true ? '' : dis) : ''}>${label}</button>`;
+
+  // ---------- склад ----------
+  const baseStock = V.stock; V.stock = function () {
+    const S = WW.S, cap = ST.cap(), fl = ST.floorN(), onSh = S.parts.length - fl, junk = S.parts.filter(it => ST.free(it) && ST.unfixable(it)).length, q = (S.haulQ || []).length;
+    const own = S.pawns.find(p => p.owner), busy = own && own.task && own.task.type === 'apr', apr = S.stockApr && S.stockApr.day === S.day;
+    let s = `<div class="card" style="margin:4px 0 10px;padding:8px 10px"><div class="row" style="gap:10px"><b>Склад</b><span${tip('Каждый стеллаж держит ' + ST.CAP + ' деталей. Лишнее кладут на пол вокруг стеллажей: там ходят медленнее, а если на полу больше 10 деталей, старые детали клиентов сразу отдаём клиенту.')}>полки: <b>${Math.min(onSh, cap)}/${cap}</b></span><span class="${fl ? (fl > 10 ? 'bad' : 'acc') : 'mut'}">на полу: <b>${fl}</b>${fl > 10 ? ' — старые детали отдаём клиентам' : ''}</span>${q ? `<span class="mut">отнести руками: ${q}</span>` : ''}</div>`;
+    s += `<div class="row" style="gap:6px;margin-top:6px">${btn('🗑 Всё неремонтопригодное в лом (' + junk + ')', 'stScrapJunk', {}, 'sm', junk ? null : 'Нечего: всё либо чинится, либо ещё живое.')}${btn(busy ? '🔎 Хозяин считает склад…' : '🔎 Оценить склад (~' + ST.aprMins() + ' мин хозяина)', 'stAppr', {}, 'sm', busy ? 'Уже считает' : null)}${btn('🧠 Умный план: объединить, починить, продать, в лом', 'stPlan', {}, 'sm pri', apr ? null : 'Сначала оценка склада')}</div>`;
+    s += '<p class="sm mut" style="margin:6px 0 0">В лом и покупателю детали носят руками: кладовщик, а без него — подсобник или любой свободный. Покупатель по объявлению приезжает на «Погрузку/выгрузку» и ждёт до двух часов.</p></div>';
+    return s + baseStock();
+  };
+  A.stScrapJunk = () => { const n = ST.scrapJunk(); G.toast(n ? 'В лом: ' + n + ' ' + U.plural(n, 'деталь', 'детали', 'деталей') + '. Отнесут руками.' : 'Нечего выносить.', n ? 'info' : 'info'); };
+  A.stAppr = () => { const r = ST.appraise(); if (r.err) G.toast('Нельзя: ' + r.err + '.', 'bad'); else G.toast('Хозяин ушёл пересчитывать склад: около ' + r.m + ' мин. Своими делами он в это время не занят.', 'info'); };
+  A.stockAppr = A.stAppr;
+  A.stPlan = () => { const r = ST.plan(); G.toast('План склада: объединить ' + r.merge + ', починить ' + r.fix + (r.spent ? ' (комплекты ' + U.money(r.spent) + ')' : '') + ', продать ' + r.sell + ', в лом ' + r.scrap + '.', 'good'); };
+  // одиночное «в контейнер» тоже несут руками
+  const baseTrash = X.trashPart; X.trashPart = function (id) { if (ST.push('scrap', id)) { G.toast('Отнесут в лом руками.', 'info'); return; } return baseTrash.apply(this, arguments); };
+
+  // ---------- детали на полу: коробки вокруг стеллажей ----------
+  R.afterWorld = function (c, S) {
+    const fl = (S.parts || []).filter(x => x.floor); if (!fl.length) return; const sh = N.objs('shelf'); if (!sh.length) return;
+    fl.forEach((it, i) => { const o = sh[i % sh.length], r = U.mk(it.id), a = r() * 6.28, d = 1.1 + r() * .9, x = o.x + .5 + Math.cos(a) * d, y = o.y + 1 + Math.sin(a) * d;
+      c.save(); c.translate(x, y); c.rotate(r() * 1.4); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-.2, -.15, .46, .36); c.fillStyle = r() < .5 ? '#b08d57' : '#8a6d45'; c.fillRect(-.24, -.2, .46, .36); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = .03; c.strokeRect(-.24, -.2, .46, .36); c.restore(); });
+  };
+
+  // ---------- смены и переработка ----------
+  const TM = WW.TM, P = WW.P;
+  const basePeople = V.people; V.people = function () {
+    const S = WW.S; let s = basePeople();
+    let t = `<h3>Смены</h3><p class="sm mut">Часы с 19:00 до 07:00 наёмным платятся вдвойне, хозяин работает бесплатно. После восьмого часа работы — минус 5% скорости за каждый час. Восемь часов отдыха — снова свежий. Ночь после итогов дня идёт сама: если в ночную никого нет — пролетает за секунды.</p><table class="tbl"><tr><th>Кто</th><th>Смена</th><th>Переработка</th><th>Часы сегодня</th><th>Сейчас</th></tr>`;
+    for (const p of S.pawns) {
+      const sp = TM.span(p), tired = p.hours > 8 ? Math.round(Math.min(50, (p.hours - 8) * 5)) : 0;
+      t += `<tr><td><b>${h(p.name)}</b></td><td><select data-c="shift" data-id="${p.id}">${Object.keys(TM.SHIFTS).map(k => `<option value="${k}" ${(p.shift || 'day') === k ? 'selected' : ''}>${TM.SHIFTS[k].n}</option>`).join('')}</select></td>`;
+      t += `<td>${TM.OT.map(n => `<button class="btn sm ${(p.ot || 0) === n ? 'on' : ''}" data-a="ot" data-id="${p.id}" data-n="${n}">${n ? '+' + n + ' ч' : 'нет'}</button>`).join(' ')}</td>`;
+      t += `<td class="sm">${(p.hours || 0).toFixed(1)} ч${tired ? ` <span class="bad"${tip('Устал: работает медленнее')}>−${tired}%</span>` : ''}<div class="mut">${U.time(sp[0])}–${U.time(sp[1])}</div></td>`;
+      t += `<td class="sm mut">${p.state === 'off' ? 'дома, не его смена' : p.state === 'absent' ? 'нет на работе' : p.state === 'away' ? 'в отъезде' : 'на месте'}</td></tr>`;
+    }
+    t += '</table>';
+    const i = s.indexOf('<h3>Команда</h3>'); return i > 0 ? s.slice(0, i) + t + s.slice(i) : s + t;
+  };
+  A.shift = (d, el) => { const p = WW.S.pawns.find(x => x.id === +d.id); if (!p) return; p.shift = el.value; G.toast(p.name + ': смена «' + TM.SHIFTS[p.shift].n + '».', 'info'); };
+  A.ot = d => { const p = WW.S.pawns.find(x => x.id === +d.id); if (!p) return; p.ot = +d.n; G.toast(p.name + (p.ot ? ': переработка +' + p.ot + ' ч' + (p.owner ? ' (хозяину не платим)' : ' по двойной ставке') : ': без переработки') + '.', 'info'); };
+  A.nightSkip = () => { TM.skip(); };
+  // ---------- ночь: затемнение, свет в окнах, полоса «ночь» ----------
+  R.overlay = function (c, S, W, H, T) {
+    const t = TM.tintOf(); if (!t) return;
+    c.fillStyle = `rgba(${t[0]},${t[1]},${t[2]},${t[3]})`; c.fillRect(0, 0, W, H);
+    if (TM.isNight(S.min)) { // звёзды
+      c.fillStyle = 'rgba(255,255,230,.55)'; for (let i = 0; i < 40; i++) { const x = (i * 211) % W, y = (i * 97) % (H * .35); if (Math.sin(T * 2 + i) > .2) c.fillRect(x, y, 1.5, 1.5); }
+    }
+  };
+  WW.on('dawn', () => { if (TM.birds) TM.birds(); G.toast('🐦 Рассвет. Птицы проснулись раньше механиков.', 'info'); });
+  WW.on('night', () => { const n = TM.workers().filter(p => p.state !== 'absent').length; G.toast(n ? '🌙 Ночь. Работает ночная смена и переработка: ' + n + ' чел. Часы идут быстрее.' : '🌙 Ночь. В сервисе никого — ночь пролетит за секунды.', 'info'); });
+  const baseHud = UI.hud; UI.hud = function () { const r = baseHud.apply(this, arguments), S = WW.S, el = document.getElementById('tClock'); if (S && el) { if (S.phase === 'night') { el.innerHTML = '🌙 ' + U.time(S.min) + ' <button class="btn sm" data-a="nightSkip"' + tip('Промотать ночь до утра') + '>⏩ утро</button>'; } } return r; };
+
+  // ---------- промзона 3×3: участки, рельсы, жилая улица напротив ----------
+  const N_ = WW.N, PLN = ['северо-запад', 'север', 'северо-восток', 'запад', 'центр', 'восток', 'юго-запад', 'юг', 'юго-восток'];
+  const baseBuild = V.build; V.build = function () {
+    const m = WW.S.map; let s = '';
+    if (m.plots) {
+      const b = N_.plotsBuyable();
+      s += `<div class="card" style="margin:4px 0 10px;padding:8px 10px"><b>Участки промзоны</b> <span class="sm mut">твоих ${m.plots.own.length} из 9. Купить можно только соседний с твоими. Старые постройки и деревья переходят вместе с землёй.</span><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">`;
+      s += b.length ? b.map(k => btn('🏗 ' + PLN[k] + ' — ' + U.money(N_.plotPrice(k)), 'buyPlot', { k }, 'sm', WW.S.money < N_.plotPrice(k))).join('') : '<span class="sm mut">Вся промзона твоя.</span>';
+      s += '</div></div>';
+    }
+    return s + baseBuild.apply(this, arguments);
+  };
+  A.buyPlot = d => { const k = +d.k, why = N_.buyPlot(k); if (why) G.toast('Нельзя: ' + why + '.', 'bad'); else { G.note('Куплен участок «' + PLN[k] + '». Двор стал больше.', 'good'); WW.emit('mapchange'); } };
+  const baseNb = R.drawNeighbors; R.drawNeighbors = function (c, S) { if (S.map.plots) return; if (baseNb) baseNb(c, S); };
+  const hcol = ['#c9b79c', '#a9c4c9', '#d8c3a5', '#b8a9c9', '#c9a9a0', '#e0d6b8', '#9fb8a0'], rcol = ['#7a3b2e', '#4b4f55', '#5a4632', '#6b2f2f', '#3f5a6b', '#6b6b4b'];
+  function street(c, S) {
+    const m = S.map, ST = N_.STREET, y0 = ST + 4, W0 = N_.W, night = TM && TM.isNight(S.min);
+    c.fillStyle = '#9a9890'; c.fillRect(-40, y0, W0 + 80, 1.4);   // тротуар
+    c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = .04; c.beginPath(); for (let x = -40; x < W0 + 40; x += 1.5) { c.moveTo(x, y0); c.lineTo(x, y0 + 1.4); } c.stroke();
+    for (let i = -2; i * 9 < W0 + 9; i++) {
+      const r = U.mk(i * 7919 + 17), x0 = i * 9, ly = y0 + 1.4, hw = 5.4 + r() * 1.4, hh = 4.2 + r() * 1.2, hx = x0 + 1 + r() * (8 - hw - 1.6), hy = ly + 2.6;
+      c.fillStyle = r() < .5 ? '#5c7a4a' : '#567446'; c.fillRect(x0, ly, 9, 14);   // газон
+      c.fillStyle = '#6b6d6a'; const dx = x0 + (hx - x0 > 3 ? .6 : 6.6); c.fillRect(dx, ly, 2.2, hy + 1 - ly);   // подъездная дорожка
+      c.fillStyle = '#b9b2a2'; c.fillRect(hx + hw / 2 - .35, ly, .7, hy - ly);   // дорожка к двери
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(hx + .35, hy + .35, hw, hh);
+      c.fillStyle = hcol[Math.floor(r() * hcol.length)]; c.fillRect(hx, hy, hw, hh);
+      const rc = rcol[Math.floor(r() * rcol.length)]; c.fillStyle = rc; c.fillRect(hx - .2, hy - .2, hw + .4, hh / 2 + .2); c.fillStyle = shadeHex(rc, -.18); c.fillRect(hx - .2, hy + hh / 2, hw + .4, hh / 2 + .2);   // скат крыши
+      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .06; c.beginPath(); c.moveTo(hx - .2, hy + hh / 2); c.lineTo(hx + hw + .2, hy + hh / 2); c.stroke();
+      if (r() < .6) { c.fillStyle = '#6b4a3a'; c.fillRect(hx + hw * .7, hy + .3, .6, .7); }   // труба
+      c.fillStyle = night ? 'rgba(255,214,120,.9)' : 'rgba(170,200,220,.9)'; for (const wx of [hx + .6, hx + hw - 1.4]) c.fillRect(wx, hy - .05, .8, .18);   // окна по фасаду
+      c.fillStyle = '#5a3a2a'; c.fillRect(hx + hw / 2 - .3, hy - .1, .6, .22);
+      c.fillStyle = '#dcd6c8'; c.fillRect(x0 + .3, ly + .2, .25, .4); c.fillStyle = '#2f5d9e'; c.fillRect(x0 + .22, ly + .05, .41, .25);   // почтовый ящик
+      if (r() < .55) { c.fillStyle = '#3f6b3a'; c.beginPath(); c.arc(x0 + (dx > x0 + 4 ? 2 : 7), ly + 2.2, 1.1 + r() * .5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.arc(x0 + (dx > x0 + 4 ? 1.7 : 6.7), ly + 1.9, .5, 0, 7); c.fill(); }
+      if (r() < .35) { c.strokeStyle = '#e8e4da'; c.lineWidth = .08; c.beginPath(); c.moveTo(x0 + .1, ly + .9); c.lineTo(dx - .1, ly + .9); c.moveTo(dx + 2.3, ly + .9); c.lineTo(x0 + 8.9, ly + .9); c.stroke(); }   // штакетник
+      if (r() < .4) R.vehicle(c, { kind: 'buyer', x: dx + 1.1, y: hy - .6, ang: -Math.PI / 2, col: hcol[Math.floor(r() * hcol.length)] });
+    }
+    if (night) { c.fillStyle = 'rgba(255,220,140,.12)'; for (let x = 4; x < W0; x += 12) { c.beginPath(); c.arc(x, y0 + .3, 2.2, 0, 7); c.fill(); } }
+    // рельсы через северный ряд
+    const ry = 6.5; c.fillStyle = '#5b4a3a'; for (let x = -40; x < W0 + 40; x += .9) c.fillRect(x, ry - .2, .3, 2.2); c.fillStyle = '#9aa0a6'; c.fillRect(-40, ry, W0 + 80, .14); c.fillRect(-40, ry + 1.6, W0 + 80, .14);
+  }
+  function shadeHex(h0, k) { const n = parseInt(h0.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join(''); }
+  function plots(c, S) {
+    const m = S.map, P = m.plots, buy = N_.plotsBuyable();
+    for (let k = 0; k < P.c * P.r; k++) {
+      const r = N_.plotRect(k, m);
+      if (N_.owns(k, m)) { c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = .08; c.setLineDash([.6, .4]); c.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); c.setLineDash([]); continue; }
+      c.fillStyle = 'rgba(20,24,20,.28)'; c.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+      c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = .05; c.beginPath(); for (let t = r[0] - (r[3] - r[1]); t < r[2]; t += 1.6) { c.moveTo(Math.max(r[0], t), Math.max(r[1], r[1] + (r[0] - t))); c.lineTo(Math.min(r[2], t + (r[3] - r[1])), Math.min(r[3], r[3] - Math.max(0, t + (r[3] - r[1]) - r[2]))); } c.stroke();
+      c.strokeStyle = 'rgba(160,160,150,.6)'; c.lineWidth = .1; c.strokeRect(r[0] + .1, r[1] + .1, r[2] - r[0] - .2, r[3] - r[1] - .2);   // забор
+      if (buy.includes(k)) { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; c.fillStyle = '#e9e2cf'; c.fillRect(cx - 2.6, cy - 1, 5.2, 2); c.fillStyle = '#b8392e'; c.fillRect(cx - 2.6, cy - 1, 5.2, .5); c.fillStyle = '#2a2c30'; c.font = '600 .55px system-ui'; c.textAlign = 'center'; c.fillText(WW.I18n ? WW.I18n.text('ПРОДАЁТСЯ') : 'ПРОДАЁТСЯ', cx, cy + .2); c.font = '600 .5px system-ui'; c.fillText(U.money(N_.plotPrice(k)), cx, cy + .8); }
+    }
+  }
+  const baseAW2 = R.afterWorld; R.afterWorld = function (c, S) { if (S.map.plots) { plots(c, S); street(c, S); } if (baseAW2) baseAW2(c, S); };
+})(globalThis.WW);
