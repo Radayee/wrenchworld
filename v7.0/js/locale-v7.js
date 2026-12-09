@@ -1,0 +1,41 @@
+// WRENCHWORLD v7.0 — английские строки новых машин, салонов и карт.
+(function (WW) {
+  const E = WW.english || (WW.english = {});
+  Object.assign(E, {
+    'ржавчина рамы и порогов после такси': 'frame and sill rust from taxi duty',
+    'автомат после миллиона миль такси': 'automatic worn out by a million taxi miles',
+    'бывшее такси, бронебойный кузов': 'ex-taxi with a bulletproof body',
+    'ржавчина низа задних крыльев и днища': 'rust in the lower rear quarters and the floor',
+    'вакуумный привод скрытых фар': 'vacuum-operated hidden headlights',
+    'икона масл-каров, дорогая реставрация': 'muscle car icon, expensive to restore',
+    'рама гниёт под стеклопластиком': 'the frame rots under the fiberglass',
+    'вакуумный привод фар и дворников': 'vacuum-operated headlights and wipers',
+    'стеклопластик': 'fiberglass',
+    'стеклопластиковый спорткар, рама под ним': 'fiberglass sports car, watch the frame underneath',
+    'перегрев оппозита под нагрузкой': 'the boxer engine overheats under load',
+    'гниль порогов и пола под ковриком': 'rotten sills and floor under the mat',
+    'кемпер': 'camper',
+    'культовый автобус для кемперов и сёрферов': 'cult bus for campers and surfers',
+    'ржавчина пола, арок и заднего борта': 'rust in the floor, the arches and the rear tub',
+    'раздатка и шкворни': 'transfer case and kingpins',
+    'неубиваемый внедорожник, цена растёт': 'unkillable 4x4, prices are rising',
+    'ржавчина пола и чашек стоек': 'rust in the floor and the strut towers',
+    'два карбюратора: синхронизация': 'twin carburetors need syncing',
+    'доступный японский gt, ржавеет': 'affordable Japanese GT that rusts',
+    'реле и проводка: сыплется всё': 'relays and wiring: everything fails',
+    'трескается эпоксидное покрытие рамы': 'the epoxy coating on the frame cracks',
+    'нержавейка': 'stainless steel',
+    'нержавейка, двери-крылья и кинобум': 'stainless steel, gullwing doors and a movie boom',
+    'кино': 'movie car',
+    'механический впрыск: дозатор и подсос': 'mechanical injection: distributor and vacuum leaks',
+    'цепь грм и успокоители': 'timing chain and guides',
+    'родстер богатых пенсионеров': 'roadster for wealthy retirees',
+    'деревянный': 'woodgrain',
+    'ржавчина под деревянной плёнкой': 'rust under the woodgrain vinyl',
+    'карбюратор и бензонасос': 'carburetor and fuel pump',
+    'роскошь загородного клуба': 'country-club luxury',
+    'ржавчина низа дверей и пола кузова': 'rust in the lower doors and the bed floor',
+    'наполовину машина, наполовину пикап': 'half car, half pickup',
+    'оппозит 2.0 возд.': 'air-cooled flat-four 2.0'
+  });
+})(globalThis.WW);

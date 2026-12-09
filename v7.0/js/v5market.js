@@ -185,6 +185,10 @@
     camria: 'jp', concord: 'jp', civa: 'jp', n240: 'jp', zeta: 'jp', sora: 'jp', roadster: 'jp', imprex: 'jp', outrider: 'jp', corsa: 'jp', rota7: 'jp',
     stern124: 'euro', e3: 'euro', covxj: 'euro', skarv9: 'euro', volund240: 'euro', s300d: 'euro', stahl944: 'euro',
     bug: 'small', rabbit: 'small', modela: 'small' };
+  // v7.0: семь новых салонов
+  Object.assign(KIT, { skarv9: 'saab', covxj: 'jag', stern124: 'merc', s300d: 'merc', sl450: 'merc', belrey: 'fifties', chequer: 'fifties', modela: 'fifties',
+    sora: 'wrap', zeta: 'wrap', rota7: 'wrap', n240: 'wrap', imprex: 'wrap', vetta: 'twin', dmc: 'twin', zcar: 'twin', kombi: 'bus',
+    chaser: 'muscle', trekker: 'truck', gwag: 'truck', elpaso: 'us' });
   V5.kitOf = id => KIT[id] || ({ pickup: 'truck', jeep: 'truck', suv: 'truck', van: 'truck', coupe: 'muscle' })[(D.models[id] || {}).body] || 'us';
   const STC = { 'Огайо': 'OH', 'Мичиган': 'MI', 'Пенсильвания': 'PA', 'Индиана': 'IN', 'Флорида': 'FL', 'Аризона': 'AZ', 'Техас': 'TX', 'Калифорния': 'CA' };
   V5.wearOf = function (car) {
@@ -278,7 +282,7 @@
     const S = WW.S, car = S.cars[carId], l = lid ? M.lst(lid) : null, MOD = WW.MOD; if (!car) return;
     const spec = V5.spec(car, l);
     const who = l ? 'продавец ' + h(l.name) + ' ждёт снаружи · ' : car.owner === 'client' && spec.client ? 'машина клиента ' + h(spec.client) + ', стоит у нас · ' : car.owner === 'player' ? 'своя машина, стоит у нас · ' : '';
-    MOD.show(`<div class="intwrap"><div class="inthead"><b>🔍 Салон: ${h(C.name(car))}</b><span class="mut sm">${who}время в игре стоит</span><span style="flex:1"></span><span id="intKz" class="row sm" style="display:none;gap:6px;align-items:center"></span><button class="btn pri" id="intDone">Закончить осмотр</button></div><iframe id="intFrame" src="interior/index.html?embed=1&v=68a" title="Осмотр салона"></iframe></div>`, 'intbox', 'interior');
+    MOD.show(`<div class="intwrap"><div class="inthead"><b>🔍 Салон: ${h(C.name(car))}</b><span class="mut sm">${who}время в игре стоит</span><span style="flex:1"></span><span id="intKz" class="row sm" style="display:none;gap:6px;align-items:center"></span><button class="btn pri" id="intDone">Закончить осмотр</button></div><iframe id="intFrame" src="interior/index.html?embed=1&v=70a" title="Осмотр салона"></iframe></div>`, 'intbox', 'interior');
     const fr = document.getElementById('intFrame'); let ready = false;
     const send = () => { try { fr.contentWindow.postMessage({ type: 'ww-car', spec }, '*'); } catch (e) {} };
     fr.addEventListener('load', () => { send(); setTimeout(send, 300); });

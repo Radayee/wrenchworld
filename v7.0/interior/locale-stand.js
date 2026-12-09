@@ -1006,3 +1006,28 @@ Object.assign(WW.english, {
   "тяни вниз — стекло опускается, вверх — поднимается": "drag down to lower the glass, up to raise it",
   "ручку крути по кругу или просто тяни вниз-вверх": "turn the crank in a circle or just drag up and down"
 });
+// v7.0 — новые салоны
+Object.assign(WW.english, {
+  "шведский хэтч": "Swedish hatchback", "английский седан": "British saloon", "немецкий седан": "German sedan", "американец 50-х": "'50s American",
+  "японский спорткар": "Japanese sports car", "спорткар с двумя кокпитами": "twin-cockpit sports car", "автобус": "bus",
+  "серый велюр": "gray velour", "чёрная кожа": "black leather", "бежевая кожа": "beige leather", "синий велюр": "blue velour",
+  "кожа «магнолия»": "magnolia leather", "кожа «голубь»": "dove gray leather", "чёрный mb-tex": "black MB-Tex", "mb-tex «паломино»": "palomino MB-Tex",
+  "кремовый mb-tex": "cream MB-Tex", "синий mb-tex": "blue MB-Tex", "красно-белый винил": "red and white vinyl", "бирюзовый винил": "turquoise vinyl",
+  "чёрно-белый винил": "black and white vinyl", "бежевый винил": "beige vinyl", "чёрная ткань": "black cloth", "серая ткань": "gray cloth",
+  "чёрно-красная ткань": "black and red cloth", "синяя ткань": "blue cloth", "красная кожа": "red leather", "серая кожа": "gray leather",
+  "кожа «седло»": "saddle leather", "чёрный винил": "black vinyl", "коричневый винил": "brown vinyl", "клетчатый винил": "plaid vinyl",
+  "шпон корня ореха": "burl walnut veneer",
+  "длинная щель дефлектора через всю панель пассажира.": "A long vent slot across the whole passenger side.",
+  "«black panel»: погасли все приборы, кроме спидометра. так задумано для ночной трассы — меньше бликов в глазах.": "Black panel: every gauge goes dark except the speedometer. It's meant for night highways, less glare in your eyes.",
+  "приборы снова горят все.": "All the gauges are lit again.",
+  "часы со стрелками в хромированном ободке, посреди шпона. идут.": "An analog clock in a chrome bezel, set in the veneer. It runs.",
+  "хромированная решётка динамика во всю середину панели. под ней один динамик на всю машину.": "A chrome speaker grille across the middle of the dash. Behind it, the one speaker the whole car has.",
+  "хромированный поручень для пассажира. держит крепко.": "A chrome grab bar for the passenger. It holds firm.",
+  "поручень пассажира прямо под козырьком его «кокпита».": "The passenger's grab bar, right under the hood of their own cockpit.",
+  "масло держит, вольтметр на 14, температура ползёт к середине.": "Oil pressure holds, the voltmeter reads 14, the temperature creeps toward the middle.",
+  "маленькие приборы между кокпитами: масло, вольты, температура, бензин. без мотора все лежат.": "Small gauges between the cockpits: oil, volts, temperature, fuel. With the engine off they all rest at zero.",
+  "стрелка наддува шевелится с газом — турбина живая.": "The boost needle moves with the throttle. The turbo is alive.",
+  "указатель наддува saab-стиля: белая, жёлтая и красная зоны. без мотора лежит.": "A boost gauge with white, yellow and red zones. With the engine off it rests at zero.",
+  "табло vcm: английская электроника пишет буквами, что ей не нравится.": "The VCM display: British electronics spell out what they don't like.",
+  " если на ходу «oil pressure» — так и есть.": " If it says OIL PRESSURE with the engine running, believe it."
+});
