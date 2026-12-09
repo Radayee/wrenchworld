@@ -37,7 +37,7 @@
     hl: { t: 'round', x: .2, y: .84 }, gr: { t: 'bar', x: .12, w: .7, d: .07, chrome: 1 }, tl7: { t: 'round', x: .1, y: .84 },
     fa: 1.12, wb: 2.92, chromeTrim: 1, bench: 1, mirror: 'chrome', mirror1: 1, sunroof: 0, eng: 'v8',
     hoodX: (c, car, g) => { for (const sy of [-1, 1]) { c.fillStyle = A.chrome(c, 0, sy * .2, 0, sy * .26); rr(c, g.hf - .55, sy * .23 - .025, .4, .05, .02); c.fill(); } c.fillStyle = A.chrome(c, g.hf - .2, -.04, g.hf, .04); rr(c, g.hf - .3, -.03, .26, .06, .03); c.fill(); },
-    extra: (c, car, g) => { for (const sy of [-1, 1]) { const x0 = -g.hl + .14, x1 = g.dR - .1, yo = x => sy * (g.e(x) - .07);
+    extra: (c, car, g) => { for (const sy of [-1, 1]) { const x0 = g.xr0 + .08, x1 = g.dR - .1, yo = x => sy * (g.e(x) - .07);
       c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .03; c.beginPath(); c.moveTo(x1, yo(x1) - sy * .02); c.lineTo(x0, yo(x0) - sy * .03); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .025; c.beginPath(); c.moveTo(x1, yo(x1)); c.lineTo(x0, yo(x0)); c.stroke();
       c.fillStyle = A.chrome(c, 0, sy * (g.hw - .1), 0, sy * g.hw); c.beginPath(); c.moveTo(x0 - .04, sy * (g.e(x0) - .01)); c.lineTo(x0 + .55, sy * (g.e(x0 + .55) - .02)); c.lineTo(x0 + .02, sy * (g.e(x0) - .13)); c.closePath(); c.fill();
@@ -115,7 +115,7 @@
     byYear: y => ({ hl: y < 1980 ? { t: 'round', x: .13, y: .8 } : { t: 'rect', x: .13, y: .8, w: .1, h: .24 } }),
     gr: { t: 'cross', x: .09, w: .5, chrome: 1, badge: 1 }, tl7: { t: 'vert' }, fa: .98, wb: 2.67, tp: .04, tw: .26, tl: .76,
     pillar: 'body', bp: .55, mirror: 'chrome', bench: 1, sunroof: 0, eng: 'v8', rr: .06,
-    roofExtra: (c, car, g) => { }, extra: (c, car, g) => { c.fillStyle = '#141516'; c.beginPath(); c.ellipse(-g.hl + .06, .3, .1, .3, 0, 0, 7); c.fill(); c.fillStyle = '#6d7277'; c.beginPath(); c.ellipse(-g.hl + .06, .3, .04, .12, 0, 0, 7); c.fill(); } });
+    });
   S.bronc.color2 = '#ebe9e2';
 
   // Sternberg 300D (Mercedes W123): вертикальная хромированная решётка со звездой, сдвоенные круглые фары (США), хром с резиной
@@ -145,7 +145,7 @@
     hl: { t: 'round', x: .1, y: .66 }, gr: { t: 'cross', x: .07, w: .48 }, tl7: { t: 'vert' }, fa: .82, wb: 2.29, tp: .06, tw: .26, tl: .76,
     pillar: 'body', bp: .56, mirror: 'black', bench: 0, sunroof: 0, eng: 'i6', rr: .04,
     hoodX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(g.cowl - .05, -.01, g.hf - g.cowl, .02); },
-    extra: (c, car, g) => { c.fillStyle = '#141516'; c.beginPath(); c.ellipse(-g.hl - .02, -.32, .1, .3, 0, 0, 7); c.fill(); c.fillStyle = '#6d7277'; c.beginPath(); c.ellipse(-g.hl - .02, -.32, .04, .12, 0, 0, 7); c.fill(); } });
+    extra: (c, car, g) => { const x = g.xr0 - .03; c.fillStyle = '#121314'; rr(c, x - .2, -.68, .2, .62, .06); c.fill(); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = .012; for (let y = -.64; y < -.1; y += .06) { c.beginPath(); c.moveTo(x - .19, y); c.lineTo(x - .01, y + .02); c.stroke(); } c.fillStyle = '#5c6166'; c.fillRect(x - .04, -.45, .05, .16); } });
   S.trekker.color2 = '#ece9df';
 
   // ======================================================================
@@ -168,7 +168,7 @@
     nf: 14, nr: 22, fb: .18, rb: .14, bf: 'chrome', br: 'chrome', bt: .12, sh: .22, hoodW: .78, hf: .14, tb: .1,
     byYear: y => ({ hl: y < 1987 ? { t: 'rect', x: .14, y: .76, w: .1, h: .26 } : { t: 'aero', x: .16, y: .72, w: .16, h: .42 }, gr: y < 1987 ? { t: 'cross', x: .1, w: .46, chrome: 1, badge: 1 } : { t: 'egg', x: .1, w: .42, badge: 1 } }),
     tl7: { t: 'vert' }, fa: .95, wb: 3.32, tp: .03, tw: .24, chromeTrim: 1, bench: 1, two: 1, mirror: 'chrome', bed: 1, bedF: .52, sunroof: 0, eng: 'i6', rr: .08,
-    hoodX: (c, car, g) => bulge(c, car, g.cowl - .05, g.hf - .3, .34, P7.metal(car, 'hood')) });
+    hoodX: (c, car, g) => crease(c, g, [.36, .3]) });
 
   def('haul', { cowl: .26, ws: .33, roof: .45, back: .47, sg: .45, dR: .45, belt: .9, rw: .78, rwR: .78,
     nf: 14, nr: 22, fb: .15, rb: .12, bf: 'chrome', br: 'steel', bt: .1, sh: .2, hoodW: .8, hf: .12, tb: .08,

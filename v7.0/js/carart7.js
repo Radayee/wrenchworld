@@ -208,7 +208,7 @@
   }
   // фары: тип и положение по спеке
   function headlamps(c, car, g, s) {
-    const H = s.hl || { t: 'rect' }, fx = g.hl - (H.x != null ? H.x : .14), hw = g.hw;
+    const H = s.hl || { t: 'rect' }, lw = H.t === 'popup' || H.t === 'cover' ? (H.w || .3) / 2 : H.t === 'aero' ? (H.w || .18) / 2 : .07, fx = Math.min(g.hl - (H.x != null ? H.x : .14), g.xf0 - lw - .02), hw = g.hw;
     for (const sy of [-1, 1]) {
       const id = sy < 0 ? 'hl_fl' : 'hl_fr', yc = sy * (H.y != null ? H.y * hw : hw - .3);
       if (A.gone(car, id)) { A.lamp(c, car, id, fx, yc, .1); continue; }
@@ -236,7 +236,7 @@
     if (G.badge) { c.fillStyle = A.chrome(c, gx - .04, -.04, gx + .04, .04); c.beginPath(); c.arc(gx - .01, 0, .035, 0, 7); c.fill(); }
   }
   function taillamps(c, car, g, s) {
-    const T = s.tl7 || { t: 'block' }, x = -g.hl + (T.x != null ? T.x : .08), hw = g.hw;
+    const T = s.tl7 || { t: 'block' }, x = Math.max(-g.hl + (T.x != null ? T.x : .08), g.xr0 + (T.w || .06) / 2 + .03), hw = g.hw;
     const red = (x0, y0, w, h) => { const gr = c.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, '#6e1512'); gr.addColorStop(1, '#c8302a'); c.fillStyle = gr; rr(c, x0, y0, w, h, .02); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x0 + w * .55, y0 + .01, w * .25, h - .02); };
     for (const sy of [-1, 1]) {
       const id = sy < 0 ? 'tl_rl' : 'tl_rr';
@@ -257,10 +257,13 @@
     for (const end of ['f', 'r']) {
       const sep = end === 'f' ? g.sepF : g.sepR; if (!sep) continue; const id = end + 'bump', dir = end === 'f' ? 1 : -1;
       const d = end === 'f' ? g.fbD : g.rbD, k = (end === 'f' ? s.bf : s.br) || (car.year < 1974 ? 'chrome' : car.year < 1984 ? 'chrome5' : 'black');
-      const bt = Math.min(d - .02, s.bt || (k === 'chrome' ? .1 : .12)), x1 = dir * g.hl, xc = x1 - dir * bt / 2, rc = s.brc != null ? s.brc : .16, wrap = s.wrap != null ? s.wrap : .05;
-      const yS = Math.min((s.bw || .96) * g.hw, g.e(x1 - dir * (d + .02)) + .005) - bt / 2, bow = s.bbow != null ? s.bbow : .03, xw = xc - dir * (rc + wrap);
+      const bt = Math.min(d - .02, s.bt || (k === 'chrome' ? .1 : .12)), x1 = dir * g.hl, xe = dir > 0 ? g.xf0 : g.xr0, wrap = s.wrap != null ? s.wrap : .22, shift = (x1 - dir * bt / 2) - xe;
       if (A.off(car, id)) { c.fillStyle = '#3a3d40'; for (const sy of [-1, 1]) c.fillRect(Math.min(x1 - dir * d, x1 - dir * .02), sy * (g.hw - .45) - .025, d - .02, .05); continue; }
-      const path = () => { c.beginPath(); c.moveTo(xw, -yS); c.lineTo(xc - dir * rc, -yS); c.quadraticCurveTo(xc, -yS, xc, -yS + rc); c.quadraticCurveTo(xc + dir * bow * 2, 0, xc, yS - rc); c.quadraticCurveTo(xc, yS, xc - dir * rc, yS); c.lineTo(xw, yS); };
+      // средняя линия бампера — контур носа (кормы) кузова, сдвинутый наружу: бампер повторяет форму машины
+      const N = 22, side = []; for (let i = 0; i <= N; i++) { const t = i / N, x = xe - dir * wrap * (1 - t) * (1 - t); side.push([x + shift * Math.min(1, t * 2.2), g.e(x) + bt * .25]); }
+      const yMax = (s.bw || .97) * g.hw; for (const q of side) q[1] = Math.min(q[1], yMax);
+      const path = () => { c.beginPath(); c.moveTo(side[0][0], -side[0][1]); for (const q of side) c.lineTo(q[0], -q[1]); for (let i = side.length - 1; i >= 0; i--) c.lineTo(side[i][0], side[i][1]); };
+      const xc = x1 - dir * bt / 2, yS = yMax - bt / 2;
       const p = A.pan(car, id), alu = k === 'alu', chrome = k === 'chrome' || k === 'chrome5' || alu;
       c.lineCap = 'round'; c.lineJoin = 'round';
       const base = alu ? '#8e9296' : chrome ? '#8b9095' : k === 'steel' ? '#2a2c2f' : k === 'gray' ? '#56595d' : k === 'black' ? '#1d1e20' : shade((p && p.color) || car.color, -.15);
@@ -273,7 +276,7 @@
       if (k === 'chrome5' || alu || s.bstrip) { c.save(); c.translate(dir * d * .05, 0); path(); c.strokeStyle = '#1a1b1d'; c.lineWidth = d * .26; c.stroke(); c.restore(); }
       if (s.bchrome && !chrome) { c.save(); c.translate(-dir * d * .22, 0); path(); c.strokeStyle = '#cfd2d4'; c.lineWidth = .018; c.stroke(); c.restore(); }
       } c.lineCap = 'butt';
-      if (s.guards && !(s.guardsF && end === 'r')) for (const sy of [-1, 1]) { c.fillStyle = s.guards === 'black' ? '#1b1c1e' : A.chrome(c, x1 - dir * .1, 0, x1 + dir * .04, 0); rr(c, Math.min(x1 - dir * .14, x1 + dir * .03), sy * (s.guardY || .34) * g.hw - .05, .11, .1, .03); c.fill(); }
+      if (s.guards && !(s.guardsF && end === 'r')) for (const sy of [-1, 1]) { c.fillStyle = s.guards === 'black' ? '#1b1c1e' : A.chrome(c, x1 - dir * .1, 0, x1 + dir * .04, 0); rr(c, xc - .055, sy * (s.guardY || .34) * g.hw - .05, .11, .1, .03); c.fill(); }
       if (p && p.dent < 75) { c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = .016; c.beginPath(); c.moveTo(xc + dir * .03, -yS * .3); c.lineTo(xc - dir * .03, -yS * .15); c.lineTo(xc + dir * .02, 0); c.stroke(); }
       if (p && p.rust > 40 && chrome) { c.fillStyle = 'rgba(130,64,24,.6)'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(xc, (rnd() - .5) * yS * 1.6, .03, .07, 0, 0, 7); c.fill(); } }
     }
