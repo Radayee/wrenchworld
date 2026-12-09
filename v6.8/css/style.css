@@ -18,7 +18,7 @@ button,select,input{font:inherit;color:inherit}
 #radio .rl{padding:0 10px;background:#2a2118;height:100%;display:flex;align-items:center;white-space:nowrap;color:var(--acc);font-weight:700}
 #radio .rt{flex:1;overflow:hidden;position:relative;height:100%}
 #radioText{position:absolute;white-space:nowrap;top:2px;left:100%}
-@keyframes mq{from{left:100%}to{left:-120%}}
+@keyframes mq{from{left:100%}to{left:calc(-1 * var(--tw, 120%))}}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #world{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #nav{display:flex;gap:4px;padding:5px 8px;background:linear-gradient(#1c1e22,#141518);border-top:2px solid #000;flex:none;overflow-x:auto}

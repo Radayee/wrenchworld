@@ -33,8 +33,11 @@
       const w = tp.offsetWidth, hh = tp.offsetHeight; tp.style.left = Math.min(window.innerWidth - w - 8, e.clientX + 14) + 'px'; tp.style.top = (e.clientY + 18 + hh > window.innerHeight ? e.clientY - hh - 10 : e.clientY + 18) + 'px';
     });
     WW.on('toast', t => UI.toast(t)); const rq = []; let rbusy = false;
-    const rnext = () => { const el = $('radioText'); if (!rq.length) { rbusy = false; return; } rbusy = true; { let t = rq.shift(); const me = t.indexOf('\u2063') >= 0; t = t.replace(/\u2063/g, ''); el.textContent = WW.I18n && WW.I18n.text ? WW.I18n.text(t) : t; el.dataset.full = el.textContent; el.style.color = me ? '#ff5a4d' : ''; el.style.fontWeight = me ? '700' : ''; } el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'mq ' + Math.max(16, el.textContent.length * .13) + 's linear 1'; };
-    $('radioText').addEventListener('animationend', rnext);
+    // v6.8: эфир без долгих пауз — строка уехала целиком, 5 секунд тишины (пауза игры не считается) и следующая новость
+    let rgap = 0, rwait = false, rlast = 0; setInterval(() => { const now = performance.now(), dt = Math.min(1, (now - rlast) / 1000); rlast = now; if (!rwait || UI.speed === 0) return; rgap += dt; if (rgap < 5) return; rwait = false; rgap = 0;
+      if (rq.length) rnext(); else { rbusy = false; if (WW.started && WW.S && WW.E && WW.E.radioIdle) WW.E.radioIdle(true); } }, 250);
+    const rnext = () => { const el = $('radioText'); rgap = 0; if (!rq.length) { rbusy = false; return; } rbusy = true; { let t = rq.shift(); const me = t.indexOf('\u2063') >= 0; t = t.replace(/\u2063/g, ''); el.textContent = WW.I18n && WW.I18n.text ? WW.I18n.text(t) : t; el.dataset.full = el.textContent; el.style.color = me ? '#ff5a4d' : ''; el.style.fontWeight = me ? '700' : ''; } el.style.animation = 'none'; void el.offsetWidth; const cw = el.parentNode.clientWidth || 900, tw = el.scrollWidth || el.textContent.length * 7; el.style.setProperty('--tw', tw + 'px'); el.style.animation = 'mq ' + Math.max(8, (cw + tw) / 150).toFixed(1) + 's linear 1'; };   // v6.8: едет ровно до полного исчезновения
+    $('radioText').addEventListener('animationend', () => { rwait = true; rgap = 0; });   // строка уехала — ждём 5 секунд
     // v6.6: клик по бегущей строке — новость целиком на листке-факсе
     $('radio').style.cursor = 'pointer'; $('radio').addEventListener('mouseover', () => { const r = $('radio'); r.dataset.tip = WW.I18n && WW.I18n.text ? WW.I18n.text('Нажми — новость откроется целиком') : 'Нажми — новость откроется целиком'; });
     // v6.8: факс открывается только по самой бегущей строке; кнопки «Радио» и «Калейдоскоп» в той же полосе — нет
