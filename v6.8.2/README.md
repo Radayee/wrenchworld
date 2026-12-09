@@ -1,6 +1,6 @@
 # WRENCHWORLD — v6.8.2
 
-v6.8.2 is a fix: the Zones/Driveways buttons no longer break the frame (cars and layers vanished), and space only pauses. 6.8.1 saves carry over.
+v6.8.2 is a fix: the Zones/Access buttons no longer break the frame (cars and layers vanished), and space only pauses. 6.8.1 saves carry over.
 
 v6.8.1 is a fix: the street lamp housing is black from above and the light falls down; the yard lamp is now the same street lamp. 6.8 saves carry over.
 

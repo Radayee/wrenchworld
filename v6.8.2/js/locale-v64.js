@@ -3,10 +3,10 @@
   const E = WW.english || (WW.english = {});
   Object.assign(E, {
     // v6.8: новый эфир WRNC, утро и вечер
-    "починил пропадание машин и слоёв: после кнопок «зоны» или «проезд» (в том числе нажатых пробелом) кадр обрывался на середине отрисовки.": "Fixed cars and layers disappearing: after the Zones or Driveways buttons (including when pressed with space) the frame stopped drawing halfway.",
+    "починил пропадание машин и слоёв: после кнопок «зоны» или «проезд» (в том числе нажатых пробелом) кадр обрывался на середине отрисовки.": "Fixed cars and layers disappearing: after the Zones or Access buttons (including when pressed with space) the frame stopped drawing halfway.",
     "пробел теперь только ставит паузу: кнопка, на которую нажали мышью, больше не срабатывает от пробела.": "Space now only pauses: a button you clicked with the mouse no longer fires again on space.",
     "пробел и слои": "Space and Layers",
-    "кнопки «зоны» и «проезд» больше не ломают отрисовку, пробел — только пауза. сейвы 6.8.1 открываются.": "The Zones and Driveways buttons no longer break drawing; space only pauses. 6.8.1 saves open.",
+    "кнопки «зоны» и «проезд» больше не ломают отрисовку, пробел — только пауза. сейвы 6.8.1 открываются.": "The Zones and Access buttons no longer break drawing; space only pauses. 6.8.1 saves open.",
     "уличный фонарь больше не светит вверх: сверху корпус чёрный, свет падает вниз на дорогу и выбивается из-под края плафона.": "The street lamp no longer shines upward: the housing is black from above, the light falls down onto the road and spills from under the edge of the shade.",
     "покупной фонарь для двора теперь такой же уличный фонарь: столб, вылет и плафон. светит туда, куда смотрит вылет (поворачивается при установке).": "The lamp you buy for the yard is now the same street lamp: a post, an arm and a shade. It lights where the arm points (rotate it when placing).",
     "фонари": "Street Lamps",
