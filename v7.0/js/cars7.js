@@ -44,7 +44,7 @@
       c.fillStyle = A.chrome(c, 0, -.01, 0, .01); c.fillRect(g.dR, sy * (g.e(g.dR) - .015) - .006, g.fa - g.dR - .3, .012); } } }));
 
   // Chequer Marathon (Checker, 1961–82): вечное такси — прямоугольник, четыре круглые фары, хромированная сетка, тяжёлые бамперы
-  def('chequer', D4({ cowl: .3, ws: .4, roof: .7, back: .78, sg: .71, dM: .53, dR: .7, belt: .86, rw: .74, rwR: .74,
+  def('chequer', D4({ cf: 0.14, cr: 0.14, cowl: .3, ws: .4, roof: .7, back: .78, sg: .71, dM: .53, dR: .7, belt: .86, rw: .74, rwR: .74,
     nf: 12, nr: 12, fb: .2, rb: .2, bf: 'chrome', br: 'chrome', bt: .14, guards: 'chrome', sh: .21, hoodW: .72, hf: .2,
     hl: { t: 'round2', x: .18, y: .8, gap: .2 }, gr: { t: 'egg', x: .13, w: .44 }, tl7: { t: 'round', y: .78 },
     fa: 1.03, wb: 3.07, chromeTrim: 1, bench: 1, seatR: 1.85, mirror: 'chrome', sunroof: 0, eng: 'i6', rr: .1,
@@ -60,7 +60,7 @@
     deckX: (c, car, g) => { if ((car.seed >>> 4) % 2) return; c.fillStyle = (car.seed >>> 6) % 2 ? '#f1efe6' : '#141516'; for (const k of [0, 1]) c.fillRect(-g.hl + .45 + k * .14, -g.hw + .03, .08, g.W - .06); } });
 
   // Volkswerk Kombi (VW Type 2 «бас», 1968–79): мотор сзади, нос — сразу лобовое, белая крыша, сдвижная дверь справа
-  def('kombi', D4({ cowl: .045, ws: .13, roof: .955, back: .975, sg: .9, dM: .2, dR: .52, belt: .9, rw: .82, rwR: .82,
+  def('kombi', D4({ cf: 0.38, cr: 0.2, cowl: .045, ws: .13, roof: .955, back: .975, sg: .9, dM: .2, dR: .52, belt: .9, rw: .82, rwR: .82,
     nf: 5, nr: 12, fb: .1, rb: .1, bf: 'chrome', br: 'chrome', bt: .07, sh: .12, hoodW: .7, hf: .04, tb: .09, deckW: .86,
     hl: { t: 'round', x: .1, y: .74 }, gr: { t: 'none' }, tl7: { t: 'round', y: .8 },
     fa: .42, wb: 2.4, tp: .02, pillar: 'body', bp: .22, mirror: 'chrome', antenna: 0, sunroof: 0, eng: 'flat4', seatF: .55, seatR: 1.6, bench: 1, rr: .2,
@@ -92,25 +92,25 @@
     hoodX: (c, car, g) => { bulge(c, car, g.cowl - .05, g.cowl + .85, .22, P7.metal(car, 'hood')); for (const sy of [-1, 1]) { c.fillStyle = 'rgba(0,0,0,.55)'; for (let k = 0; k < 4; k++) c.fillRect(g.cowl + .12 + k * .07, sy * (g.e(g.cowl + .2) - .09) - .04, .035, .08); } } });
 
   // Ameri Goblin (AMC Gremlin): длинный капот и обрубленная корма-«камм» с вертикальной дверью
-  def('goblin', { cowl: .37, ws: .48, roof: .79, back: .9, sg: .74, dR: .66, belt: .86, rw: .7, rwR: .7,
+  def('goblin', { cf: 0.14, cr: 0.06, cowl: .37, ws: .48, roof: .79, back: .9, sg: .74, dR: .66, belt: .86, rw: .7, rwR: .7,
     nf: 10, nr: 18, fb: .15, rb: .15, bf: 'chrome', br: 'chrome', sh: .2, hoodW: .74, hf: .13, tb: .1, deckW: .82,
     hl: { t: 'round', x: .16, y: .8 }, gr: { t: 'egg', x: .1, w: .5 }, tl7: { t: 'vert' }, fa: .95, wb: 2.44, chromeTrim: 1, mirror: 'chrome', mirror1: 1, sunroof: 0, eng: 'i6',
-    hoodX: (c, car, g) => { bulge(c, car, g.cowl - .05, g.hf - .3, .2, P7.metal(car, 'hood')); } });
+    hoodX: (c, car, g) => crease(c, g, [.3, .26]) });
 
   // Halford Pony (Ford Pinto): маленький фастбэк, круглые фары по краям узкой решётки, хромированные бамперы
-  def('pony', { cowl: .37, ws: .48, roof: .7, back: .9, sg: .7, dR: .64, belt: .85, rw: .66, rwR: .62,
+  def('pony', { cf: 0.2, cr: 0.12, cowl: .37, ws: .48, roof: .7, back: .9, sg: .7, dR: .64, belt: .85, rw: .66, rwR: .62,
     nf: 7, nr: 10, fb: .15, rb: .15, bf: 'chrome', br: 'chrome', sh: .18, hoodW: .78, hf: .13, tb: .12,
     byYear: y => ({ hl: y < 1977 ? { t: 'round', x: .15, y: .74 } : { t: 'rect', x: .15, y: .74, w: .1, h: .22 }, bf: y < 1974 ? 'chrome' : 'chrome5', br: y < 1974 ? 'chrome' : 'chrome5' }),
     gr: { t: 'cross', x: .1, w: .38, chrome: 1 }, tl7: { t: 'block', w: .06, h: .34 }, fa: .92, wb: 2.39, chromeTrim: 1, mirror: 'chrome', mirror1: 1, sunroof: 0, eng: 'i4' });
 
   // Monarch Valiance (Plymouth Valiant '70–76): простой длинный седан, одиночные круглые фары, хром
-  def('valiance', D4({ cowl: .32, ws: .42, roof: .65, back: .74, sg: .65, dM: .52, dR: .65, belt: .87, rw: .7, rwR: .68,
+  def('valiance', D4({ cf: 0.14, cr: 0.12, cowl: .32, ws: .42, roof: .65, back: .74, sg: .65, dM: .52, dR: .65, belt: .87, rw: .7, rwR: .68,
     nf: 12, nr: 13, fb: .17, rb: .17, bf: 'chrome', br: 'chrome', sh: .2, hoodW: .78,
     hl: { t: 'round', x: .15, y: .8 }, gr: { t: 'cross', x: .11, w: .5, chrome: 1 }, tl7: { t: 'block', w: .06, h: .4 },
     fa: 1.08, wb: 2.82, chromeTrim: 1, bench: 1, mirror: 'chrome', mirror1: 1, sunroof: 0, vinyl: 1, eng: 'i6' }));
 
   // Halford Bronc (Ford Bronco '78–86): двухдверная коробка, съёмный белый верх, круглые или прямоугольные фары, хром
-  def('bronc', { cowl: .29, ws: .37, roof: .93, back: .97, sg: .93, dR: .55, belt: .9, rw: .8, rwR: .8,
+  def('bronc', { cf: 0.08, cr: 0.06, cowl: .29, ws: .37, roof: .93, back: .97, sg: .93, dR: .55, belt: .9, rw: .8, rwR: .8,
     nf: 18, nr: 20, fb: .16, rb: .14, bf: 'chrome', br: 'chrome', bt: .12, sh: .22, hoodW: .76, hf: .13, tb: .09, deckW: .86,
     byYear: y => ({ hl: y < 1980 ? { t: 'round', x: .13, y: .8 } : { t: 'rect', x: .13, y: .8, w: .1, h: .24 } }),
     gr: { t: 'cross', x: .09, w: .5, chrome: 1, badge: 1 }, tl7: { t: 'vert' }, fa: .98, wb: 2.67, tp: .04, tw: .26, tl: .76,
@@ -119,14 +119,14 @@
   S.bronc.color2 = '#ebe9e2';
 
   // Sternberg 300D (Mercedes W123): вертикальная хромированная решётка со звездой, сдвоенные круглые фары (США), хром с резиной
-  def('s300d', D4({ cowl: .32, ws: .43, roof: .7, back: .79, sg: .71, dM: .54, dR: .7, belt: .87, rw: .68, rwR: .66,
+  def('s300d', D4({ cf: 0.16, cr: 0.14, cowl: .32, ws: .43, roof: .7, back: .79, sg: .71, dM: .54, dR: .7, belt: .87, rw: .68, rwR: .66,
     nf: 11, nr: 12, fb: .17, rb: .17, bf: 'chrome5', br: 'chrome5', sh: .18, hoodW: .76, hf: .16,
     hl: { t: 'round2', x: .14, y: .76, gap: .2 }, gr: { t: 'upright', x: .14, w: .24, star: 1 }, tl7: { t: 'block', w: .07, h: .46 },
     fa: .97, wb: 2.8, chromeTrim: 1, mirror: 'chrome', mirror1: 1, eng: 'i6',
     hoodX: (c, car, g) => crease(c, g, [.28, .2]), deckX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.35)'; for (const sy of [-1, 1]) for (let k = 0; k < 4; k++) c.fillRect(-g.hl + .05, sy * (g.hw - .12 - k * .07), .06, .02); } }));
 
   // Sternberg 450SL (Mercedes R107): родстер с жёстким съёмным верхом, широкая решётка с большой звездой, хромированные «пятимильные» бамперы
-  def('sl450', { cowl: .38, ws: .48, roof: .65, back: .69, sg: .66, dR: .62, belt: .84, rw: .64, rwR: .62,
+  def('sl450', { cf: 0.2, cr: 0.16, cowl: .38, ws: .48, roof: .65, back: .69, sg: .66, dR: .62, belt: .84, rw: .64, rwR: .62,
     nf: 9, nr: 10, fb: .2, rb: .2, bf: 'chrome5', br: 'chrome5', bt: .13, sh: .19, hoodW: .74, hf: .16,
     hl: { t: 'round2', x: .14, y: .76, gap: .19 }, gr: { t: 'upright', x: .14, w: .42, star: 1 }, tl7: { t: 'block', w: .07, h: .5 },
     fa: 1.1, wb: 2.46, chromeTrim: 1, two: 1, mirror: 'chrome', eng: 'v8', sunroof: 0, rr: .12,
@@ -140,7 +140,7 @@
     hoodX: (c, car, g) => { bulge(c, car, g.cowl - .05, g.hf - .4, .2, P7.metal(car, 'hood')); for (const sy of [-1, 1]) { c.fillStyle = 'rgba(0,0,0,.5)'; for (let k = 0; k < 5; k++) c.fillRect(g.cowl + .05 + k * .05, sy * .36 - .02, .025, .04); } } });
 
   // Tomiya Trekker (Toyota Land Cruiser FJ40): короткая коробка, белая жёсткая крыша, круглые фары в решётке, запаска на задней двери
-  def('trekker', { cowl: .33, ws: .38, roof: .94, back: .97, sg: .93, dR: .55, belt: .92, rw: .86, rwR: .86,
+  def('trekker', { cf: 0.05, cr: 0.05, cowl: .33, ws: .38, roof: .94, back: .97, sg: .93, dR: .55, belt: .92, rw: .86, rwR: .86,
     nf: 20, nr: 24, fb: .12, rb: .1, bf: 'steel', br: 'steel', bt: .1, sh: .26, hoodW: .7, hf: .1, tb: .06, deckW: .9,
     hl: { t: 'round', x: .1, y: .66 }, gr: { t: 'cross', x: .07, w: .48 }, tl7: { t: 'vert' }, fa: .82, wb: 2.29, tp: .06, tw: .26, tl: .76,
     pillar: 'body', bp: .56, mirror: 'black', bench: 0, sunroof: 0, eng: 'i6', rr: .04,
@@ -151,103 +151,103 @@
   // ======================================================================
   // 80-е
   // ======================================================================
-  def('caprio', D4({ cowl: .32, ws: .42, roof: .66, back: .75, sg: .66, dM: .52, dR: .66, belt: .88, rw: .7, rwR: .7,
+  def('caprio', D4({ cf: 0.1, cr: 0.1, cowl: .32, ws: .42, roof: .66, back: .75, sg: .66, dM: .52, dR: .66, belt: .88, rw: .7, rwR: .7,
     nf: 14, nr: 14, fb: .19, rb: .19, bf: 'chrome5', br: 'chrome5', sh: .2, hoodW: .78, guards: 'black',
     byYear: y => ({ hl: y < 1980 ? { t: 'rect2', x: .17, y: .78, gap: .22 } : { t: 'rect2', x: .17, y: .78, gap: .22 } }),
     gr: { t: 'cross', x: .12, w: .38, chrome: 1, badge: 1 }, tl7: { t: 'block', w: .07, h: .42 },
     fa: 1.12, wb: 2.94, chromeTrim: 1, vinyl: 1, landau: 1, bench: 1, mirror: 'chrome', mirror1: 1, eng: 'v8',
     hoodX: (c, car, g) => { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(g.cowl - .05, -.012, g.hf - g.cowl - .1, .024); } }));
 
-  def('square', { cowl: .27, ws: .33, roof: .47, back: .5, sg: .47, dR: .47, belt: .9, rw: .78, rwR: .78,
+  def('square', { cf: 0.08, cr: 0.05, cowl: .27, ws: .33, roof: .47, back: .5, sg: .47, dR: .47, belt: .9, rw: .78, rwR: .78,
     nf: 16, nr: 22, fb: .18, rb: .14, bf: 'chrome', br: 'chrome', bt: .12, sh: .22, hoodW: .78, hf: .14, tb: .1,
     hl: { t: 'rect2', x: .14, y: .8, gap: .22 }, gr: { t: 'cross', x: .1, w: .52, chrome: 1, badge: 1 }, tl7: { t: 'vert' },
     fa: .95, wb: 3.33, tp: .03, tw: .24, chromeTrim: 1, bench: 1, two: 1, mirror: 'chrome', bed: 1, bedF: .52, sunroof: 0, eng: 'v8', rr: .05,
     hoodX: (c, car, g) => crease(c, g, [.42, .42]) });
 
-  def('workhorse', { cowl: .27, ws: .33, roof: .47, back: .5, sg: .46, dR: .47, belt: .9, rw: .78, rwR: .78,
+  def('workhorse', { cf: 0.1, cr: 0.05, cowl: .27, ws: .33, roof: .47, back: .5, sg: .46, dR: .47, belt: .9, rw: .78, rwR: .78,
     nf: 14, nr: 22, fb: .18, rb: .14, bf: 'chrome', br: 'chrome', bt: .12, sh: .22, hoodW: .78, hf: .14, tb: .1,
     byYear: y => ({ hl: y < 1987 ? { t: 'rect', x: .14, y: .76, w: .1, h: .26 } : { t: 'aero', x: .16, y: .72, w: .16, h: .42 }, gr: y < 1987 ? { t: 'cross', x: .1, w: .46, chrome: 1, badge: 1 } : { t: 'egg', x: .1, w: .42, badge: 1 } }),
     tl7: { t: 'vert' }, fa: .95, wb: 3.32, tp: .03, tw: .24, chromeTrim: 1, bench: 1, two: 1, mirror: 'chrome', bed: 1, bedF: .52, sunroof: 0, eng: 'i6', rr: .08,
     hoodX: (c, car, g) => crease(c, g, [.36, .3]) });
 
-  def('haul', { cowl: .26, ws: .33, roof: .45, back: .47, sg: .45, dR: .45, belt: .9, rw: .78, rwR: .78,
+  def('haul', { cf: 0.08, cr: 0.05, cowl: .26, ws: .33, roof: .45, back: .47, sg: .45, dR: .45, belt: .9, rw: .78, rwR: .78,
     nf: 14, nr: 22, fb: .15, rb: .12, bf: 'chrome', br: 'steel', bt: .1, sh: .2, hoodW: .8, hf: .12, tb: .08,
     hl: { t: 'rect', x: .12, y: .76, w: .1, h: .26 }, gr: { t: 'cross', x: .09, w: .46, badge: 1 }, tl7: { t: 'vert' },
     fa: .88, wb: 2.62, tp: .02, chromeTrim: 0, bench: 1, two: 1, mirror: 'chrome', bed: 1, bedF: .5, sunroof: 0, eng: 'i4', rr: .06 });
 
   // Corvan El Paso (El Camino '78–87): нос седана, кабина и короткий кузов-пикап
-  def('elpaso', { cowl: .34, ws: .44, roof: .58, back: .6, sg: .57, dR: .56, belt: .87, rw: .7, rwR: .7,
+  def('elpaso', { cf: 0.12, cr: 0.08, cowl: .34, ws: .44, roof: .58, back: .6, sg: .57, dR: .56, belt: .87, rw: .7, rwR: .7,
     nf: 12, nr: 18, fb: .17, rb: .15, bf: 'chrome5', br: 'chrome', sh: .2, hoodW: .78, hf: .14, tb: .1,
     hl: { t: 'rect2', x: .15, y: .78, gap: .21 }, gr: { t: 'egg', x: .1, w: .38, badge: 1 }, tl7: { t: 'block', w: .06, h: .3 },
     fa: 1.1, wb: 2.97, chromeTrim: 1, bench: 1, two: 1, mirror: 'chrome', bed: 1, bedF: .62, bedWall: .12, sunroof: 0, eng: 'v8', bedRails: 1,
     hoodX: (c, car, g) => crease(c, g, [.36, .32]) });
 
-  def('volund240', D4({ cowl: .3, ws: .4, roof: .94, back: .975, sg: .9, dM: .53, dR: .7, belt: .9, rw: .78, rwR: .78,
+  def('volund240', D4({ cf: 0.07, cr: 0.05, cowl: .3, ws: .4, roof: .94, back: .975, sg: .9, dM: .53, dR: .7, belt: .9, rw: .78, rwR: .78,
     nf: 16, nr: 24, fb: .2, rb: .2, bf: 'alu', br: 'alu', bt: .13, sh: .18, hoodW: .8, hf: .14, tb: .08, deckW: .86,
     hl: { t: 'rect', x: .13, y: .72, w: .1, h: .36, sig: 1 }, gr: { t: 'egg', x: .1, w: .32, badge: 1 }, tl7: { t: 'vert' },
     fa: 1.0, wb: 2.64, pillar: 'body', bp: .54, mirror: 'black', rack: 1, eng: 'i4', rr: .06,
     hoodX: (c, car, g) => { crease(c, g, [.3, .3]); c.fillStyle = A.chrome(c, 0, -.4, 0, .4); c.save(); c.translate(g.hf - .03, 0); c.rotate(-.55); c.fillRect(-.012, -.2, .024, .4); c.restore(); } }));
 
   // Monarch Wagonette (Dodge Caravan '84–95): короткий наклонный нос, длинная крыша, сдвижная дверь
-  def('wagonette', D4({ cowl: .21, ws: .35, roof: .95, back: .98, sg: .92, dM: .4, dR: .66, belt: .9, rw: .8, rwR: .78,
+  def('wagonette', D4({ cf: 0.22, cr: 0.08, cowl: .21, ws: .35, roof: .95, back: .98, sg: .92, dM: .4, dR: .66, belt: .9, rw: .8, rwR: .78,
     nf: 7, nr: 16, tf: .05, fb: .13, rb: .13, bf: 'gray', br: 'gray', sh: .17, hoodW: .8, hf: .13, tb: .06, deckW: .88,
     hl: { t: 'rect', x: .12, y: .72, w: .1, h: .36 }, gr: { t: 'cross', x: .09, w: .34, chrome: 1, badge: 1 }, tl7: { t: 'vert' },
     fa: .82, wb: 2.85, pillar: 'black', bp: .4, mirror: 'black', eng: 'i4', rr: .14, seatF: .75, seatR: 1.65,
     wood: (c, car, g, s, P) => { if ((car.seed >>> 3) % 4 === 0) P7.fx.woodSides(c, car, g, s, P); } }));
 
-  def('chief', D4({ cowl: .27, ws: .37, roof: .95, back: .975, sg: .92, dM: .53, dR: .72, belt: .9, rw: .8, rwR: .8,
+  def('chief', D4({ cf: 0.07, cr: 0.06, cowl: .27, ws: .37, roof: .95, back: .975, sg: .92, dM: .53, dR: .72, belt: .9, rw: .8, rwR: .8,
     nf: 18, nr: 22, fb: .14, rb: .14, bf: 'black', br: 'black', sh: .17, hoodW: .82, hf: .11, tb: .07, deckW: .88,
     hl: { t: 'rect', x: .1, y: .76, w: .09, h: .28 }, gr: { t: 'slot', x: .08, w: .44, d: .06 }, tl7: { t: 'vert' },
     fa: .82, wb: 2.58, tp: .02, tw: .24, pillar: 'black', bp: .55, mirror: 'black', rack: 1, eng: 'i6', rr: .04,
     extra: (c, car, g) => { flaresBlack(c, g, car, .045, .95); c.fillStyle = '#d6d8d9'; for (let k = -3; k <= 3; k++) c.fillRect(g.hl - .12, k * .095 - .03, .05, .06); } }));
 
-  def('wapiti', D4({ cowl: .3, ws: .4, roof: .92, back: .96, sg: .88, dM: .53, dR: .7, belt: .88, rw: .74, rwR: .74,
+  def('wapiti', D4({ cf: 0.12, cr: 0.08, cowl: .3, ws: .4, roof: .92, back: .96, sg: .88, dM: .53, dR: .7, belt: .88, rw: .74, rwR: .74,
     nf: 12, nr: 18, fb: .18, rb: .18, bf: 'chrome5', br: 'chrome5', sh: .18, hoodW: .78, hf: .14, tb: .08, deckW: .84,
     hl: { t: 'rect2', x: .15, y: .78, gap: .21 }, gr: { t: 'cross', x: .1, w: .42, chrome: 1 }, tl7: { t: 'vert' },
     fa: 1.0, wb: 2.78, tp: .04, tw: .24, chromeTrim: 1, mirror: 'chrome', rack: 2, eng: 'i6', rr: .08,
     extra: (c, car, g) => flaresBlack(c, g, car, .05, 1.0),
     wood: (c, car, g, s, P) => { if ((car.seed >>> 3) % 3 === 0) P7.fx.woodSides(c, car, g, s, P); } }));
 
-  def('stallion', { cowl: .37, ws: .48, roof: .68, back: .87, sg: .66, dR: .64, belt: .84, rw: .64, rwR: .58,
+  def('stallion', { cf: 0.18, cr: 0.12, cowl: .37, ws: .48, roof: .68, back: .87, sg: .66, dR: .64, belt: .84, rw: .64, rwR: .58,
     nf: 8, nr: 12, tf: .06, fb: .13, rb: .13, bf: 'body', br: 'body', sh: .17, hoodW: .8, hf: .14, tb: .12, deckW: .8,
     byYear: y => (y < 1987 ? { hl: { t: 'rect2', x: .15, y: .76, gap: .2 }, gr: { t: 'egg', x: .1, w: .34 } } : { hl: { t: 'aero', x: .17, y: .7, w: .18, h: .38 }, gr: { t: 'slot', x: .07, w: .3, d: .04 } }),
     tl7: { t: 'block', w: .07, h: .5 }, fa: .95, wb: 2.55, pillar: 'black', mirror: 'black', ttop: 0, eng: 'v8',
     hoodX: (c, car, g) => { if (car.year >= 1987) bulge(c, car, g.cowl - .05, g.cowl + .7, .16, P7.metal(car, 'hood')); if (car.year >= 1982 && car.year < 1987) { c.fillStyle = '#121314'; rr(c, g.hf - .62, -.14, .06, .28, .02); c.fill(); } },
     extra: (c, car, g) => { if (!off(car, 'trunk')) wing(c, g, -g.hl + .23, g.hw * .72, P7.metal(car, 'trunk'), 0); } });
 
-  def('stinger', { cowl: .42, ws: .52, roof: .66, back: .87, sg: .65, dR: .63, belt: .82, rw: .6, rwR: .55,
+  def('stinger', { cf: 0.22, cr: 0.14, cowl: .42, ws: .52, roof: .66, back: .87, sg: .65, dR: .63, belt: .82, rw: .6, rwR: .55,
     nf: 5, nr: 12, tf: .14, waist: .03, fb: .12, rb: .12, bf: 'body', br: 'body', sh: .2, hoodW: .7, hf: .16, tb: .1, deckW: .76,
     hl: { t: 'rect2', x: .17, y: .66, gap: .14 }, gr: { t: 'slot', x: .06, w: .44, d: .05 }, tl7: { t: 'bar', w: .06, h: .9 },
     fa: 1.25, wb: 2.56, pillar: 'body', mirror: 'body', ttop: 1, sunroof: 0, eng: 'v8', bkW: .05,
     hoodX: (c, car, g) => { bulge(c, car, g.cowl - .05, g.cowl + .7, .2, P7.metal(car, 'hood')); for (const sy of [-1, 1]) { c.fillStyle = '#111'; c.fillRect(g.cowl + .45, sy * .1 - .04, .2, .08); } },
     extra: (c, car, g) => { if (!off(car, 'trunk')) { c.fillStyle = shade(P7.metal(car, 'trunk'), -.25); rr(c, -g.hl + .14, -g.hw + .12, .1, g.W - .24, .03); c.fill(); } } });
 
-  def('arrow', { cowl: .36, ws: .46, roof: .62, back: .7, sg: .6, dR: .61, belt: .8, rw: .6, rwR: .58,
+  def('arrow', { cf: 0.14, cr: 0.1, cowl: .36, ws: .46, roof: .62, back: .7, sg: .6, dR: .61, belt: .8, rw: .6, rwR: .58,
     nf: 4, nr: 12, tf: .18, fb: .1, rb: .12, bf: 'body', br: 'body', sh: .16, hoodW: .74, hf: .1, tb: .1, deckW: .78,
     hl: { t: 'popup', x: .38, y: .58, w: .3, h: .26 }, gr: { t: 'slot', x: .05, w: .5, d: .04 }, tl7: { t: 'bar', w: .06, h: .86 },
     fa: .84, wb: 2.37, two: 1, seatF: .55, pillar: 'black', mirror: 'black', sunroof: 0, eng: 'v8',
     deckX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.45)'; for (let k = 0; k < 6; k++) c.fillRect(g.back - .12 - k * .07, -.3, .035, .6); },
     extra: (c, car, g) => { for (const sy of [-1, 1]) { c.fillStyle = '#121314'; c.beginPath(); c.moveTo(g.dR - .02, sy * (g.e(g.dR) - .02)); c.lineTo(g.dR - .35, sy * (g.e(g.dR - .35) - .02)); c.lineTo(g.dR - .3, sy * (g.e(g.dR) - .08)); c.closePath(); c.fill(); } } });
 
-  def('montaro', { cowl: .36, ws: .46, roof: .66, back: .75, sg: .66, dR: .64, belt: .86, rw: .66, rwR: .62,
+  def('montaro', { cf: 0.22, cr: 0.12, cowl: .36, ws: .46, roof: .66, back: .75, sg: .66, dR: .64, belt: .86, rw: .66, rwR: .62,
     nf: 6, nr: 13, tf: .08, fb: .13, rb: .16, bf: 'body', br: 'chrome5', sh: .2, hoodW: .78, hf: .14,
     hl: { t: 'rect2', x: .18, y: .74, gap: .2 }, gr: { t: 'egg', x: .11, w: .3, badge: 1 }, tl7: { t: 'block', w: .07, h: .5 },
     fa: 1.15, wb: 2.74, chromeTrim: 1, two: 0, pillar: 'body', mirror: 'body', eng: 'v8',
     extra: (c, car, g) => { if (!off(car, 'trunk')) wing(c, g, -g.hl + .32, g.hw * .7, P7.metal(car, 'trunk'), 0); } });
 
-  def('nocturne', { cowl: .35, ws: .45, roof: .66, back: .75, sg: .63, dR: .63, belt: .86, rw: .64, rwR: .6,
+  def('nocturne', { cf: 0.12, cr: 0.12, cowl: .35, ws: .45, roof: .66, back: .75, sg: .63, dR: .63, belt: .86, rw: .64, rwR: .6,
     nf: 12, nr: 14, fb: .16, rb: .18, bf: 'chrome5', br: 'chrome5', sh: .2, hoodW: .78, hf: .16,
     hl: { t: 'rect2', x: .18, y: .76, gap: .2 }, gr: { t: 'upright', x: .14, w: .3 }, tl7: { t: 'block', w: .07, h: .52 },
     fa: 1.15, wb: 2.74, pillar: 'body', mirror: 'body', eng: 'v8', vinyl: 0,
     hoodX: (c, car, g) => bulge(c, car, g.cowl - .05, g.cowl + .8, .2, P7.metal(car, 'hood')) });
 
-  def('devore', D4({ cowl: .3, ws: .41, roof: .67, back: .76, sg: .66, dM: .52, dR: .67, belt: .88, rw: .7, rwR: .7,
+  def('devore', D4({ cf: 0.1, cr: 0.1, cowl: .3, ws: .41, roof: .67, back: .76, sg: .66, dM: .52, dR: .67, belt: .88, rw: .7, rwR: .7,
     nf: 14, nr: 16, fb: .18, rb: .18, bf: 'chrome5', br: 'chrome5', sh: .2, hoodW: .76, hf: .16, guards: 'chrome',
     hl: { t: 'rect', x: .14, y: .74, w: .1, h: .34 }, gr: { t: 'egg', x: .11, w: .32 }, tl7: { t: 'vert' },
     fa: .97, wb: 2.81, chromeTrim: 1, bench: 1, vinyl: 2, landau: 1, mirror: 'chrome', eng: 'v8',
     hoodX: (c, car, g) => { crease(c, g, [.2, .18]); c.fillStyle = A.chrome(c, g.hf - .06, -.03, g.hf, .03); c.beginPath(); c.arc(g.hf - .04, 0, .03, 0, 7); c.fill(); } }));
 
-  def('kay', D4({ cowl: .33, ws: .44, roof: .7, back: .78, sg: .7, dM: .54, dR: .69, belt: .87, rw: .72, rwR: .7,
+  def('kay', D4({ cf: 0.1, cr: 0.1, cowl: .33, ws: .44, roof: .7, back: .78, sg: .7, dM: .54, dR: .69, belt: .87, rw: .72, rwR: .7,
     nf: 14, nr: 15, fb: .15, rb: .15, bf: 'chrome5', br: 'chrome5', sh: .18, hoodW: .8, hf: .13,
     hl: { t: 'rect', x: .13, y: .72, w: .1, h: .3 }, gr: { t: 'cross', x: .09, w: .36, chrome: 1, badge: 1 }, tl7: { t: 'block', w: .06, h: .42 },
     fa: .9, wb: 2.54, chromeTrim: 0, bench: 1, mirror: 'black', mirror1: 1, eng: 'i4' }));
@@ -257,17 +257,17 @@
     hl: { t: 'aero', x: .15, y: .64, w: .18, h: .42 }, gr: { t: 'bar', x: .07, w: .26, d: .04 }, tl7: { t: 'bar', w: .06, h: .9 },
     fa: .95, wb: 2.69, pillar: 'black', bp: .55, mirror: 'black', eng: 'v8' }));
 
-  def('camria', D4({ cowl: .33, ws: .45, roof: .7, back: .79, sg: .72, dM: .55, dR: .7, belt: .87, rw: .7, rwR: .67,
+  def('camria', D4({ cf: 0.14, cr: 0.12, cowl: .33, ws: .45, roof: .7, back: .79, sg: .72, dM: .55, dR: .7, belt: .87, rw: .7, rwR: .67,
     nf: 9, nr: 11, fb: .14, rb: .14, bf: 'body', br: 'body', sh: .16, hoodW: .82, hf: .12,
     hl: { t: 'aero', x: .14, y: .68, w: .14, h: .4, k: .03 }, gr: { t: 'slot', x: .07, w: .28, d: .05 }, tl7: { t: 'block', w: .06, h: .5 },
     fa: .92, wb: 2.6, pillar: 'black', bp: .55, mirror: 'black', eng: 'i4' }));
 
-  def('concord', D4({ cowl: .34, ws: .45, roof: .7, back: .79, sg: .71, dM: .55, dR: .7, belt: .86, rw: .68, rwR: .66,
+  def('concord', D4({ cf: 0.18, cr: 0.14, cowl: .34, ws: .45, roof: .7, back: .79, sg: .71, dM: .55, dR: .7, belt: .86, rw: .68, rwR: .66,
     nf: 7, nr: 11, tf: .06, fb: .13, rb: .13, bf: 'body', br: 'body', sh: .16, hoodW: .82, hf: .12,
     byYear: y => (y < 1990 ? { hl: { t: 'popup', x: .3, y: .66, w: .26, h: .36 }, gr: { t: 'slot', x: .06, w: .36, d: .04 } } : { hl: { t: 'aero', x: .15, y: .66, w: .16, h: .4 }, gr: { t: 'slot', x: .07, w: .26, d: .05, badge: 1 } }),
     tl7: { t: 'block', w: .06, h: .56 }, fa: .92, wb: 2.6, pillar: 'black', bp: .55, mirror: 'black', eng: 'i4' }));
 
-  def('stern124', D4({ cowl: .32, ws: .44, roof: .71, back: .79, sg: .72, dM: .55, dR: .71, belt: .87, rw: .68, rwR: .66,
+  def('stern124', D4({ cf: 0.2, cr: 0.16, cowl: .32, ws: .44, roof: .71, back: .79, sg: .72, dM: .55, dR: .71, belt: .87, rw: .68, rwR: .66,
     nf: 9, nr: 10, fb: .15, rb: .15, bf: 'body', br: 'body', sh: .17, hoodW: .78, hf: .15,
     hl: { t: 'aero', x: .13, y: .7, w: .14, h: .38, k: .015, k2: .015 }, gr: { t: 'upright', x: .13, w: .22, star: 1 }, tl7: { t: 'block', w: .07, h: .5 },
     fa: .95, wb: 2.8, pillar: 'black', mirror: 'body', mono: 1, eng: 'i6',
@@ -275,32 +275,32 @@
     extra: (c, car, g) => { for (const sy of [-1, 1]) { c.fillStyle = 'rgba(90,92,96,.55)'; c.fillRect(g.ra + .4, sy * (g.e(0) - .03) - .015, g.fa - g.ra - .8, .03); } },
     deckX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.35)'; for (const sy of [-1, 1]) for (let k = 0; k < 5; k++) c.fillRect(-g.hl + .05, sy * (g.hw - .1 - k * .06), .06, .02); } }));
 
-  def('skarv9', D4({ cowl: .33, ws: .45, roof: .8, back: .93, sg: .83, dM: .55, dR: .73, belt: .88, rw: .72, rwR: .68,
+  def('skarv9', D4({ cf: 0.1, cr: 0.1, cowl: .33, ws: .45, roof: .8, back: .93, sg: .83, dM: .55, dR: .73, belt: .88, rw: .72, rwR: .68,
     nf: 10, nr: 9, tf: .03, fb: .16, rb: .16, bf: 'body', br: 'body', sh: .16, hoodW: .82, hf: .2, tb: .14, deckW: .8,
     hl: { t: 'rect', x: .13, y: .64, w: .11, h: .46, sig: 1 }, gr: { t: 'egg', x: .1, w: .17, badge: 1 }, tl7: { t: 'bar', w: .07, h: .92 },
     fa: .98, wb: 2.67, pillar: 'black', bp: .58, mirror: 'black', hingeF: 1, eng: 'i4', wipers: 1,
     extra: (c, car, g) => { for (const x of [g.hl - .09, -g.hl + .08]) { c.fillStyle = '#6a6e73'; c.fillRect(x - .014, -g.hw * .86, .028, g.hw * 1.72); } } }));
 
-  def('covxj', D4({ cowl: .315, ws: .43, roof: .69, back: .775, sg: .7, dM: .53, dR: .68, belt: .86, rw: .66, rwR: .62,
+  def('covxj', D4({ cf: 0.2, cr: 0.16, cowl: .315, ws: .43, roof: .69, back: .775, sg: .7, dM: .53, dR: .68, belt: .86, rw: .66, rwR: .62,
     nf: 7, nr: 8, tf: .06, tr: .04, fb: .17, rb: .17, bf: 'chrome', br: 'chrome', bstrip: 1, bt: .11, sh: .19, hoodW: .74,
     hl: { t: 'round2', x: .2, y: .76, gap: .21 }, gr: { t: 'upright', x: .14, w: .26, badge: 1 }, tl7: { t: 'wrap', h: .42, w: .07 },
     fa: 1.0, wb: 2.87, chromeTrim: 1, mirror: 'body', antX: .2, eng: 'i6',
     hoodX: (c, car, g) => { crease(c, g, [.34, .2]); c.fillStyle = A.chrome(c, g.hf - .1, -.02, g.hf, .02); rr(c, g.hf - .12, -.02, .1, .04, .02); c.fill(); },
     deckX: (c, car, g) => { c.fillStyle = A.chrome(c, 0, -.4, 0, .4); c.fillRect(-g.hl + .22, -.45, .025, .9); } }));
 
-  def('e3', D4({ cowl: .33, ws: .45, roof: .7, back: .79, sg: .71, dM: .55, dR: .7, belt: .87, rw: .68, rwR: .66,
+  def('e3', D4({ cf: 0.12, cr: 0.1, cowl: .33, ws: .45, roof: .7, back: .79, sg: .71, dM: .55, dR: .7, belt: .87, rw: .68, rwR: .66,
     nf: 11, nr: 11, fb: .15, rb: .15, sh: .15, hoodW: .82, hf: .12,
     byYear: y => ({ bf: y < 1988 ? 'chrome5' : 'black', br: y < 1988 ? 'chrome5' : 'black' }),
     hl: { t: 'round2', x: .12, y: .76, gap: .18 }, gr: { t: 'kidney', x: .08 }, tl7: { t: 'block', w: .06, h: .38 },
     fa: .82, wb: 2.57, pillar: 'black', mirror: 'black', eng: 'i6', bchrome: 1 }));
 
-  def('rabbit', { cowl: .37, ws: .48, roof: .82, back: .93, sg: .76, dR: .68, belt: .87, rw: .72, rwR: .7,
+  def('rabbit', { cf: 0.1, cr: 0.08, cowl: .37, ws: .48, roof: .82, back: .93, sg: .76, dR: .68, belt: .87, rw: .72, rwR: .7,
     nf: 14, nr: 16, fb: .13, rb: .13, sh: .16, hoodW: .82, hf: .1, tb: .1, deckW: .82,
     byYear: y => ({ bf: y < 1978 ? 'chrome5' : 'black', br: y < 1978 ? 'chrome5' : 'black', hl: y < 1981 ? { t: 'round', x: .1, y: .72 } : { t: 'rect', x: .1, y: .72, w: .09, h: .26 } }),
     gr: { t: 'bar', x: .06, w: .42, d: .05, badge: 1 }, tl7: { t: 'block', w: .06, h: .42 },
     fa: .82, wb: 2.4, pillar: 'black', mirror: 'black', eng: 'i4', rr: .08 });
 
-  def('corsa', { cowl: .37, ws: .48, roof: .74, back: .91, sg: .72, dR: .66, belt: .86, rw: .68, rwR: .62,
+  def('corsa', { cf: 0.1, cr: 0.1, cowl: .37, ws: .48, roof: .74, back: .91, sg: .72, dR: .66, belt: .86, rw: .68, rwR: .62,
     nf: 12, nr: 14, fb: .13, rb: .13, bf: 'black', br: 'black', sh: .16, hoodW: .8, hf: .11, tb: .1, deckW: .8,
     hl: { t: 'popup', x: .27, y: .64, w: .24, h: .3 }, gr: { t: 'slot', x: .05, w: .42, d: .04 }, tl7: { t: 'block', w: .06, h: .5 },
     fa: .86, wb: 2.4, pillar: 'black', mirror: 'black', eng: 'i4' });
@@ -318,7 +318,7 @@
     extra: (c, car, g) => { if (!off(car, 'trunk')) { c.fillStyle = '#121314'; rr(c, -g.hl + .16, -g.hw * .7, .07, g.hw * 1.4, .03); c.fill(); } } });
 
   // Dalmore DMC-12 (DeLorean): нержавейка без краски, двери-«крылья чайки», жалюзи на заднем стекле, мотор сзади
-  def('dmc', { steel: 1, cowl: .42, ws: .52, roof: .66, back: .86, sg: .66, dR: .64, belt: .8, rw: .58, rwR: .56,
+  def('dmc', { cf: 0.12, cr: 0.1, steel: 1, cowl: .42, ws: .52, roof: .66, back: .86, sg: .66, dR: .64, belt: .8, rw: .58, rwR: .56,
     nf: 9, nr: 12, tf: .1, fb: .12, rb: .12, bf: 'black', br: 'black', sh: .2, hoodW: .74, hf: .12, tb: .12, deckW: .78,
     hl: { t: 'rect2', x: .15, y: .72, gap: .17 }, gr: { t: 'slot', x: .07, w: .3, d: .05 }, tl7: { t: 'bar', w: .07, h: .9 },
     fa: .94, wb: 2.41, two: 1, seatF: .5, pillar: 'black', bp: 0, mirror: 'body', eng: 'v8', sunroof: 0,
@@ -386,7 +386,7 @@
     fa: .9, wb: 2.63, tp: .01, pillar: 'black', bp: .54, mirror: 'black', rack: 1, eng: 'flat4', rr: .12,
     extra: (c, car, g) => cladding(c, g, 'rgba(88,90,94,.9)', .05) }));
 
-  def('gwag', D4({ cowl: .29, ws: .38, roof: .95, back: .975, sg: .93, dM: .53, dR: .72, belt: .9, rw: .8, rwR: .8,
+  def('gwag', D4({ cf: 0.07, cr: 0.06, cowl: .29, ws: .38, roof: .95, back: .975, sg: .93, dM: .53, dR: .72, belt: .9, rw: .8, rwR: .8,
     nf: 16, nr: 22, fb: .17, rb: .17, bf: 'chrome5', br: 'chrome5', sh: .19, hoodW: .8, hf: .14, tb: .07, deckW: .88,
     hl: { t: 'rect2', x: .14, y: .78, gap: .21 }, gr: { t: 'egg', x: .1, w: .44 }, tl7: { t: 'vert' },
     fa: .93, wb: 2.76, tp: .02, tw: .24, chromeTrim: 1, bp: .53, mirror: 'chrome', rack: 2, bench: 1, eng: 'v8', rr: .05,
