@@ -39,6 +39,7 @@
     for (let i = 0; i <= N; i++) { const t = Math.PI * i / N, x = xc + half * Math.cos(t); top.push([x, -e(x)]); }
     const outlinePts = top.concat(top.slice().reverse().map(p => [p[0], -p[1]]));
     const g = { L, W, hl, hw, X, e, xf0, xr0, sepF, sepR, fbD, rbD, outlinePts, box };
+    g.limF = sepF ? hl - Math.min(fbD - .02, s.bt || .12) - .004 : hl; g.limR = sepR ? -hl + Math.min(rbD - .02, s.bt || .12) + .004 : -hl;
     // где кончается кузов спереди/сзади на заданной полуширине — по этой кромке стоят фары, решётка и фонари
     const FX = {}, RX = {};
     g.frontX = ya => { const k = Math.round(ya * 200); if (FX[k] != null) return FX[k]; let x = xf0; while (x > xc && e(x) < ya) x -= .003; return FX[k] = x; };
@@ -161,66 +162,74 @@
     c.lineWidth = .025; c.beginPath(); c.moveTo(x0 - .48, -sy0 - .18); c.lineTo(x0 - .48, -sy0 + .18); c.stroke();
     if (open) { c.fillStyle = 'rgba(255,255,255,.06)'; rr(c, fx - .2, -sy0 - .18, .4, .14, .04); c.fill(); }
   }
-  // остекление и крыша
-  function greenhouse(c, car, g, s, rnd, under_) {
-    const col = car.color, sg = s.sg != null ? g.X(s.sg) : g.roofR - .05, wb0 = s.wrapWs ? g.belt : Math.min(g.belt, g.hoodSeam(g.cowl) + .03), wbB = Math.min(g.belt - .03, g.deckSeam(g.back) + (s.bkW || 0));
-    const outer = [[g.cowl, -wb0], [g.ws1 + .06, -g.belt], [sg, -g.belt], [g.back, -wbB], [g.back, wbB], [sg, g.belt], [g.ws1 + .06, g.belt], [g.cowl, wb0]];
-    const roofOff = A.off(car, 'roof'), open = s.open && !(car.body && car.body.roof && !car.body.roof.off) ? 1 : 0;
-    // салон
-    c.save(); poly(c, outer); c.clip(); cabin(c, car, g, s, roofOff || open); c.restore();
-    if (s.open && (roofOff || !car.body || !car.body.roof || open)) { /* открытый верх: стекло только лобовое */
-      c.fillStyle = 'rgba(30,45,55,.75)'; poly(c, [[g.cowl, -wb0], [g.ws1, -g.belt + .03], [g.ws1, g.belt - .03], [g.cowl, wb0]]); c.fill();
-      c.strokeStyle = s.chromeTrim ? A.chrome(c, g.cowl, 0, g.ws1, 0) : '#16171a'; c.lineWidth = .035; c.beginPath(); c.moveTo(g.ws1, -g.belt + .02); c.lineTo(g.ws1, g.belt - .02); c.stroke();
-      if (s.rollbar) { c.strokeStyle = '#1a1b1d'; c.lineWidth = .06; c.beginPath(); c.moveTo(g.roofR, -g.belt + .04); c.lineTo(g.roofR, g.belt - .04); c.stroke(); }
-      return outer;
+  // остекление и крыша: кабина — часть кузова в цвет машины, стёкла в неё врезаны, стойки — кузов между стёклами
+  function greenhouse(c, car, g, s, rnd) {
+    const B = g.belt, rw = g.rw, rwR = g.rwR, ws1 = g.ws1, rf = g.roofR, cw = g.cowl, bk = g.back;
+    const wb0 = s.wrapWs ? B - .02 : Math.min(B - .02, g.hoodSeam(cw) + .04), wbB = Math.min(B - .02, Math.max(rwR, g.deckSeam(bk) + (s.bkW || 0) + .04));
+    const sg = s.sg != null ? g.X(s.sg) : rf - .05, sgR = Math.max(bk + .12, Math.min(sg, ws1 - .3));
+    const aw = s.aw || .065, cpw = s.cpw || .09, gap = .028, sIn = .035, box = g.box;
+    const p = A.pan(car, 'roof'), roofOff = !!(p && p.off), pilCol = P7.metal(car, 'roof'), blackTrim = s.pillar === 'black';
+    const rcol = (p && p.color) || car.color2 || s.color2 || car.color;
+    // край крыши/заднего стекла по длине (для верхней кромки боковых окон)
+    const rE = x => x >= rf ? rwR + (rw - rwR) * (x - rf) / Math.max(.01, ws1 - rf) : rwR + (wbB - rwR) * (rf - x) / Math.max(.01, rf - bk);
+    // кабина
+    const cab = [[cw, -wb0], [cw - .16, -B], [bk + .1, -B], [bk, -wbB], [bk, wbB], [bk + .1, B], [cw - .16, B], [cw, wb0]];
+    poly(c, cab); c.fillStyle = A.paint(c, pilCol, -B, B); c.fill(); c.strokeStyle = 'rgba(0,0,0,.42)'; c.lineWidth = .02; c.stroke();
+    // стекло
+    const glassFill = (x0, x1) => { const gr = c.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#3a5060'); gr.addColorStop(.35, '#1b2731'); gr.addColorStop(1, '#141c23'); return gr; };
+    const trim = s.chromeTrim ? '#cfd3d6' : blackTrim ? '#141517' : 'rgba(0,0,0,.6)';
+    const glass = (pts, x0, x1) => { poly(c, pts); c.fillStyle = glassFill(x0, x1); c.fill(); c.strokeStyle = trim; c.lineWidth = s.chromeTrim ? .014 : blackTrim ? .022 : .01; c.stroke(); };
+    // лобовое: трапеция между A-стойками, сверху упирается в крышу
+    const wsP = [[cw - .01, -(wb0 - aw)], [ws1 + .005, -(rw - .012)], [ws1 + .005, rw - .012], [cw - .01, wb0 - aw]];
+    glass(wsP, cw, ws1);
+    c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.moveTo(cw - .02, -(wb0 - aw) * .6); c.lineTo(ws1 + .01, -(rw - .012) * .78); c.lineTo(ws1 + .01, -(rw - .012) * .42); c.lineTo(cw - .02, -(wb0 - aw) * .2); c.closePath(); c.fill();
+    // заднее: трапеция между C-стойками
+    const bw = Math.max(.22, wbB - cpw), bkP = [[rf - .005, -(rwR - .012)], [bk + .015, -bw], [bk + .015, bw], [rf - .005, rwR - .012]];
+    glass(bkP, rf, bk);
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(rf - .02, -(rwR - .02) * .7); c.lineTo(bk + .03, -bw * .7); c.lineTo(bk + .03, -bw * .3); c.lineTo(rf - .02, -(rwR - .02) * .35); c.closePath(); c.fill();
+    // боковые окна: полоса между краем крыши и поясом, передняя кромка параллельна A-стойке
+    for (const sy of [-1, 1]) {
+      const yT = x => rE(x) + gap, yB = B - sIn, xF = ws1 - .02, xFB = cw - .17, xR = sgR + .02;
+      if (yB - yT(xF) < .03) continue;
+      const pts = [[xF, sy * yT(xF)], [xFB, sy * yB], [xR, sy * yB], [xR, sy * Math.min(yB - .02, yT(xR))]];
+      if (xR < rf) pts.splice(3, 0, [rf, sy * yT(rf)]);
+      const P = pts.slice(); if (xR < rf) { P.length = 0; P.push([xF, sy * yT(xF)], [xFB, sy * yB], [xR, sy * yB], [xR, sy * Math.min(yB - .02, yT(xR))], [rf, sy * yT(rf)]); }
+      poly(c, P); c.fillStyle = glassFill(xF, xR); c.fill(); c.strokeStyle = trim; c.lineWidth = s.chromeTrim ? .012 : blackTrim ? .02 : .008; c.stroke();
+      // B-стойка (и стойка между дверью и форточкой у универсалов)
+      const bxs = []; if (s.bp !== 0) { const bx = s.bp != null ? g.X(s.bp) : (g.four && g.dM != null ? g.dM + .02 : null); if (bx != null && bx < xF - .15 && bx > xR + .15) bxs.push(bx); }
+      for (const bx of bxs) { c.fillStyle = s.bpBlack || s.pillar === 'black' ? '#141517' : pilCol; c.fillRect(bx - .04, sy > 0 ? yT(bx) - .01 : -yB - .01, .08, yB - yT(bx) + .02); }
     }
-    // стёкла: лобовое (трапеция), заднее, боковые полосы между краем крыши и поясом
-    const sgR = Math.min(sg, g.ws1 - .2), rE = x => x >= g.roofR ? g.rwR + (g.rw - g.rwR) * (x - g.roofR) / Math.max(.01, g.ws1 - g.roofR) : g.rwR + (wbB - g.rwR) * (g.roofR - x) / Math.max(.01, g.roofR - g.back);
-    const wsP = [[g.cowl, -wb0], [g.ws1, -g.rw], [g.ws1, g.rw], [g.cowl, wb0]], bkP = [[g.roofR, -g.rwR], [g.back, -wbB], [g.back, wbB], [g.roofR, g.rwR]];
-    const sideP = sy => [[g.ws1, sy * g.rw], [g.cowl, sy * wb0], [g.cowl - .02, sy * g.belt], [sgR, sy * g.belt], [sgR, sy * rE(sgR)]];
-    const gg = c.createLinearGradient(g.cowl, 0, g.back, 0); gg.addColorStop(0, 'rgba(52,70,84,.88)'); gg.addColorStop(.2, 'rgba(22,32,40,.84)'); gg.addColorStop(.8, 'rgba(22,32,40,.84)'); gg.addColorStop(1, 'rgba(52,70,84,.88)');
-    c.fillStyle = gg; if (!roofOff) { for (const P of [wsP, bkP, sideP(-1), sideP(1)]) { poly(c, P); c.fill(); } } else { poly(c, wsP); c.fill(); }
-    // блик на лобовом
-    c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(g.cowl + .01, -wb0 * .62); c.lineTo(g.ws1 - .02, -g.rw * .72); c.lineTo(g.ws1 - .02, -g.rw * .3); c.lineTo(g.cowl + .01, -wb0 * .12); c.closePath(); c.fill();
-    const pil = s.pillar === 'black' ? '#17181a' : P7.metal(car, 'roof'), trim = s.chromeTrim ? '#d4d7d9' : null;
-    c.lineCap = 'butt';
-    // C-стойка: от конца бокового окна до заднего стекла — прямые кромки
-    c.fillStyle = pil; for (const sy of [-1, 1]) { const pts = [[sgR, sy * g.belt], [sgR, sy * rE(sgR)]]; if (sgR > g.roofR) pts.push([g.roofR, sy * g.rwR]); pts.push([g.back, sy * wbB], [g.back, sy * g.belt]); poly(c, pts); c.fill(); }
-    // A-стойки: ровная полоса вдоль бокового края лобового
-    c.strokeStyle = pil; c.lineWidth = s.aw || .055; for (const sy of [-1, 1]) { c.beginPath(); c.moveTo(g.cowl + .01, sy * (wb0 + .005)); c.lineTo(g.ws1 + .02, sy * (g.rw + .005)); c.stroke(); }
-    // B-стойка поперёк бокового окна
-    if (s.bp !== 0) { const bx = s.bp != null ? g.X(s.bp) : (g.four && g.dM != null ? g.dM + .02 : null); if (bx != null && bx < g.ws1 - .1 && bx > sgR + .05) { c.fillStyle = s.bpBlack || s.pillar === 'black' ? '#141517' : pil; for (const sy of [-1, 1]) c.fillRect(bx - .04, sy > 0 ? rE(bx) - .01 : -g.belt, .08, g.belt - rE(bx) + .01); } }
-    // хромовая окантовка стёкол у старых машин
-    if (trim) { c.strokeStyle = trim; c.lineWidth = .012; for (const P of [wsP, bkP]) { poly(c, P); c.stroke(); } for (const sy of [-1, 1]) { c.beginPath(); c.moveTo(g.cowl, sy * g.belt); c.lineTo(sgR, sy * g.belt); c.stroke(); } }
-    if (roofOff) { c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, g.roofR, -g.rwR, g.ws1 - g.roofR, 2 * g.rwR, .1); c.fill(); return outer; }
-    // крыша
-    const roofP = () => { c.beginPath(); const r = s.rr != null ? s.rr : g.box ? .05 : .14, x0 = g.roofR, x1 = g.ws1, y0 = g.rwR, y1 = g.rw, k = s.roofBow || .03;
-      c.moveTo(x0 + r, -y0); c.quadraticCurveTo((x0 + x1) / 2, -(y0 + y1) / 2 - k, x1 - r, -y1); c.quadraticCurveTo(x1 + .01, -y1, x1 + .02, -y1 + r); c.quadraticCurveTo(x1 + .05, 0, x1 + .02, y1 - r); c.quadraticCurveTo(x1 + .01, y1, x1 - r, y1);
-      c.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + k, x0 + r, y0); c.quadraticCurveTo(x0 - .01, y0, x0 - .02, y0 - r); c.quadraticCurveTo(x0 - .04, 0, x0 - .02, -y0 + r); c.quadraticCurveTo(x0 - .01, -y0, x0 + r, -y0); c.closePath(); };
-    const p = A.pan(car, 'roof'), rcol = (p && p.color) || car.color2 || s.color2 || car.color, box = [g.roofR, -Math.max(g.rw, g.rwR), g.ws1, Math.max(g.rw, g.rwR)];
-    if (s.soft) {   // мягкий верх
-      const cv = (p && p.color) || ['#232426', '#7a6a50', '#2b2c2f'][(car.seed >>> 5) % 3]; roofP(); c.fillStyle = A.paint(c, cv, box[1], box[3], p); c.fill(); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = .02; c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = .02; for (let k = 1; k < 4; k++) { const x = g.roofR + (g.ws1 - g.roofR) * k / 4; c.beginPath(); c.moveTo(x, -g.rw + .03); c.quadraticCurveTo(x + .03, 0, x, g.rw - .03); c.stroke(); }
-      if (p) A.wear(c, p, roofP, box, rnd); c.fillStyle = 'rgba(40,55,65,.6)'; rr(c, g.roofR - .02, -g.rwR * .6, .1, g.rwR * 1.2, .03); c.fill(); return outer;
+    // крыша — панель между лобовым и задним стеклом, по краям водосток
+    const r = s.rr != null ? s.rr : box ? .04 : .1;
+    const roofP = () => { c.beginPath(); c.moveTo(rf + r, -rwR); c.lineTo(ws1 - r, -rw); c.quadraticCurveTo(ws1, -rw, ws1, -rw + r); c.lineTo(ws1, rw - r); c.quadraticCurveTo(ws1, rw, ws1 - r, rw); c.lineTo(rf + r, rwR); c.quadraticCurveTo(rf, rwR, rf, rwR - r); c.lineTo(rf, -rwR + r); c.quadraticCurveTo(rf, -rwR, rf + r, -rwR); c.closePath(); };
+    const rbox = [rf, -Math.max(rw, rwR), ws1, Math.max(rw, rwR)];
+    if (roofOff) {   // крышу сняли: виден салон
+      c.save(); roofP(); c.fillStyle = '#121315'; c.fill(); c.clip(); cabin(c, car, g, s, 1); c.restore(); c.strokeStyle = 'rgba(160,165,170,.45)'; c.lineWidth = .015; roofP(); c.stroke(); return;
     }
-    roofP(); c.fillStyle = A.paint(c, rcol, box[1], box[3], p); c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = .022; c.stroke();
-    if (p) A.wear(c, p, roofP, box, rnd);
-    c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse((g.roofR + g.ws1) / 2, -g.rw * .38, (g.ws1 - g.roofR) * .36, .05, 0, 0, 7); c.fill();
-    // винил, люк, T-top, багажник на крыше
-    const era70 = car.year < 1980;
-    const vinyl = s.vinyl === 0 ? false : car.vinyl != null ? car.vinyl : (car.vinyl = !!s.vinyl && (s.vinyl === 2 || (era70 && rnd() < .45)));
-    if (vinyl) { c.save(); roofP(); c.clip(); c.fillStyle = 'rgba(24,22,20,.86)'; const vx = s.landau ? g.roofR : g.roofR - .1; c.fillRect(vx, -g.rw - .1, (g.ws1 - g.roofR) * (s.landau ? .55 : 1.2), 2 * g.rw + .2); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = .015; for (let k = -.6; k <= .6; k += .3) { c.beginPath(); c.moveTo(vx, k * g.rw); c.lineTo(g.ws1, k * g.rw); c.stroke(); } c.restore(); }
-    if (s.ttop) { c.fillStyle = 'rgba(28,40,50,.92)'; for (const sy of [-1, 1]) { rr(c, g.roofR + .25, sy > 0 ? .06 : -g.rw + .07, g.ws1 - g.roofR - .4, g.rw - .13, .06); c.fill(); } c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .015; c.beginPath(); c.moveTo(g.ws1 - .2, -g.rw + .12); c.lineTo(g.roofR + .4, -.12); c.stroke(); }
-    else if (s.targa) { c.fillStyle = '#18191b'; rr(c, g.roofR + .05, -g.rw + .02, g.ws1 - g.roofR - .1, 2 * g.rw - .04, .08); c.fill(); }
-    else if (s.sunroof === 1 || (s.sunroof !== 0 && (car.sunroof != null ? car.sunroof : (car.sunroof = car.year >= 1980 && rnd() < (s.sunroof || .15))))) { c.fillStyle = 'rgba(28,40,50,.92)'; rr(c, g.ws1 - .72, -.3, .55, .6, .05); c.fill(); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = .015; c.stroke(); }
-    if (s.rack) { c.strokeStyle = s.rack === 2 ? '#c9ccce' : '#202123'; c.lineWidth = .045; for (const sy of [-1, 1]) { c.beginPath(); c.moveTo(g.roofR + .12, sy * (g.rwR - .08)); c.lineTo(g.ws1 - .3, sy * (g.rw - .08)); c.stroke(); } c.lineWidth = .03; for (const x of [g.roofR + .4, g.ws1 - .55]) { c.beginPath(); c.moveTo(x, -g.rw + .1); c.lineTo(x, g.rw - .1); c.stroke(); } }
+    if (s.soft) {
+      const cv = (p && p.color) || ['#232426', '#7a6a50', '#2b2c2f'][(car.seed >>> 5) % 3]; roofP(); c.fillStyle = A.paint(c, cv, rbox[1], rbox[3], p); c.fill(); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = .018; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = .018; for (let k = 1; k < 4; k++) { const x = rf + (ws1 - rf) * k / 4; c.beginPath(); c.moveTo(x, -rw + .03); c.lineTo(x, rw - .03); c.stroke(); }
+      if (p) A.wear(c, p, roofP, rbox, rnd); return;
+    }
+    roofP(); c.fillStyle = A.paint(c, rcol, rbox[1], rbox[3], p); c.fill(); c.strokeStyle = s.chromeTrim ? 'rgba(220,224,226,.7)' : 'rgba(0,0,0,.45)'; c.lineWidth = .016; c.stroke();
+    if (p) A.wear(c, p, roofP, rbox, rnd);
+    c.fillStyle = 'rgba(255,255,255,.11)'; c.beginPath(); c.ellipse((rf + ws1) / 2, -rw * .4, (ws1 - rf) * .38, .045, 0, 0, 7); c.fill();
+    // винил, люк, T-top, тарга, багажник на крыше
+    const vinyl = s.vinyl === 0 ? false : car.vinyl != null ? car.vinyl : (car.vinyl = !!s.vinyl && (s.vinyl === 2 || (car.year < 1980 && rnd() < .45)));
+    if (vinyl) { c.save(); roofP(); c.clip(); c.fillStyle = 'rgba(24,22,20,.86)'; c.fillRect(rf - .05, -rw - .1, (ws1 - rf) * (s.landau ? .55 : 1.2), 2 * rw + .2); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = .012; for (let k = -.6; k <= .6; k += .3) { c.beginPath(); c.moveTo(rf, k * rw); c.lineTo(ws1, k * rw); c.stroke(); } c.restore(); }
+    if (s.ttop) { for (const sy of [-1, 1]) { const P = [[rf + .2, sy * .07], [ws1 - .08, sy * .07], [ws1 - .08, sy * (rw - .06)], [rf + .2, sy * (rwR - .06)]]; glass(P, ws1, rf); } c.fillStyle = pilCol; c.fillRect(rf + .2, -.07, ws1 - rf - .28, .14); }
+    else if (s.targa) { c.fillStyle = '#1a1b1d'; rr(c, rf + .06, -rw + .04, ws1 - rf - .12, 2 * rw - .08, .04); c.fill(); }
+    else if (s.sunroof === 1 || (s.sunroof !== 0 && (car.sunroof != null ? car.sunroof : (car.sunroof = car.year >= 1980 && rnd() < (s.sunroof || .15))))) { const L_ = Math.min(.55, (ws1 - rf) * .45); glass([[ws1 - .16, -.28], [ws1 - .16, .28], [ws1 - .16 - L_, .28], [ws1 - .16 - L_, -.28]], ws1, rf); }
+    if (s.rack) { c.strokeStyle = s.rack === 2 ? '#c9ccce' : '#202123'; c.lineWidth = .04; for (const sy of [-1, 1]) { c.beginPath(); c.moveTo(rf + .1, sy * (rwR - .07)); c.lineTo(ws1 - .25, sy * (rw - .07)); c.stroke(); } c.lineWidth = .028; for (const x of [rf + .35, ws1 - .5]) { c.beginPath(); c.moveTo(x, -rw + .08); c.lineTo(x, rw - .08); c.stroke(); } }
     if (s.roofExtra) s.roofExtra(c, car, g, s, rnd);
-    return outer;
   }
   // ---------- фары, решётка, фонари: сверху видна только полоса стекла на кромке носа и кормы ----------
   // полоса вдоль кромки кузова: front — нос или корма, y0..y1 — поперёк машины, dp — на сколько уходит внутрь
-  function strip(g, front, y0, y1, dp, n) { n = n || 14; const out = [], inn = [], dir = front ? 1 : -1;
-    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n, X = front ? g.frontX(Math.abs(y)) : g.rearX(Math.abs(y)); out.push([X + dir * .006, y]); inn.push([X - dir * dp, y]); }
+  function strip(g, front, y0, y1, dp, n) { n = n || 16; const out = [], inn = [], dir = front ? 1 : -1;
+    const F = y => { const ya = Math.abs(y); return front ? Math.min(g.frontX(ya), g.limF) : Math.max(g.rearX(ya), g.limR); };
+    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n, X = F(y), d = (F(y + .01) - F(y - .01)) / .02;   // наклон кромки
+      let nx = dir, ny = -d * dir; const l = Math.hypot(nx, ny); nx /= l; ny /= l;   // наружу по нормали
+      out.push([X + nx * .006, y + ny * .006]); inn.push([X - nx * dp, y - ny * dp]); }
     return out.concat(inn.reverse()); }
   P7.strip = strip;
   const HEAD = ['#fbf7e2', '#d6cfab'], TAIL = ['#d8392f', '#7a1713'];
@@ -228,22 +237,20 @@
     poly(c, pts); c.fillStyle = bez || '#1d1e20'; c.fill();
     const lp = strip(g, front, y0 + Math.sign(y1 - y0) * .012, y1 - Math.sign(y1 - y0) * .012, dp - .016); const gr = c.createLinearGradient(cx, 0, cx - (front ? 1 : -1) * dp, 0); gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]);
     poly(c, lp); c.fillStyle = gr; c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .008; c.beginPath(); for (let i = 0; i < lp.length / 2; i++) { const q = lp[i]; i ? c.lineTo(q[0] - (front ? .012 : -.012), q[1]) : c.moveTo(q[0] - (front ? .012 : -.012), q[1]); } c.stroke(); }
-  // круглая фара сверху — половинка круга на кромке
-  function lampRound(c, g, front, yc, w, dp, cols) { const X = front ? g.frontX(Math.abs(yc)) : g.rearX(Math.abs(yc)), dir = front ? 1 : -1;
-    c.fillStyle = '#1d1e20'; c.beginPath(); c.ellipse(X, yc, dp, w / 2, 0, 0, 7); c.fill();
-    const gr = c.createLinearGradient(X, 0, X - dir * dp, 0); gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]); c.fillStyle = gr; c.beginPath(); c.ellipse(X, yc, dp - .014, w / 2 - .014, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(X - dir * dp * .35, yc - w * .15, dp * .2, w * .12, 0, 0, 7); c.fill(); }
+  // круглая фара сверху: стекло на кромке шириной с фару, блик кругом
+  function lampRound(c, g, front, yc, w, dp, cols) { lampStrip(c, g, front, yc - w / 2, yc + w / 2, dp, cols); const X = front ? Math.min(g.frontX(Math.abs(yc)), g.limF) : Math.max(g.rearX(Math.abs(yc)), g.limR), dir = front ? 1 : -1;
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .01; c.beginPath(); c.ellipse(X - dir * dp * .45, yc, dp * .32, w * .34, 0, 0, 7); c.stroke(); }
   function headlamps(c, car, g, s) {
     const H = s.hl || { t: 'rect' }, hw = g.hw;
     for (const sy of [-1, 1]) {
       const id = sy < 0 ? 'hl_fl' : 'hl_fr', yc = sy * (H.y != null ? H.y * hw : hw - .3), X = g.frontX(Math.abs(yc));
       if (A.gone(car, id)) { A.lamp(c, car, id, X - .07, yc, .09); continue; }
-      const w = H.h || (H.t === 'round' ? .2 : H.t === 'round2' || H.t === 'rect2' ? .17 : H.t === 'aero' ? .4 : .3), dp = H.d || (H.t === 'aero' ? .09 : .1);
+      const w = H.h || (H.t === 'round' ? .2 : H.t === 'round2' || H.t === 'rect2' ? .17 : H.t === 'aero' ? .4 : .3), dp = H.d || (H.t === 'aero' ? .1 : .1);
       if (H.t === 'round') lampRound(c, g, true, yc, w, dp, HEAD);
       else if (H.t === 'round2') { lampRound(c, g, true, yc, w, dp, HEAD); lampRound(c, g, true, yc - sy * (H.gap || .2), w, dp, HEAD); }
       else if (H.t === 'rect') lampStrip(c, g, true, yc - w / 2, yc + w / 2, dp, HEAD);
       else if (H.t === 'rect2') { lampStrip(c, g, true, yc - w / 2, yc + w / 2, dp, HEAD); const y2 = yc - sy * (H.gap || .2); lampStrip(c, g, true, y2 - w / 2, y2 + w / 2, dp, HEAD); }
-      else if (H.t === 'aero') { const yi = yc - sy * w / 2, yo = sy * hw * .93; lampStrip(c, g, true, Math.min(yi, yo), Math.max(yi, yo), dp, ['#eef1ec', '#b9c2c4'], '#2a2d30'); }
+      else if (H.t === 'aero') { const yi = yc - sy * w / 2, yo = sy * hw * .93; lampStrip(c, g, true, Math.min(yi, yo), Math.max(yi, yo), dp, ['#dfe7ea', '#8d9ba1'], '#26292c'); }
       else if (H.t === 'popup') { const pw_ = H.h || .32, pd = H.w || .3, x1 = X - .05; c.strokeStyle = 'rgba(0,0,0,.42)'; c.lineWidth = .016; rr(c, x1 - pd, yc - pw_ / 2, pd, pw_, .03); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .01; rr(c, x1 - pd + .02, yc - pw_ / 2 + .02, pd - .04, pw_ - .04, .02); c.stroke(); }
       else if (H.t === 'cover') { const cw = H.h || .26, cd = H.w || .2, x0 = X - cd / 2 - .03; c.fillStyle = 'rgba(40,55,65,.7)'; c.beginPath(); c.ellipse(x0, yc, cd / 2, cw / 2, 0, 0, 7); c.fill(); c.fillStyle = '#efe8c4'; c.beginPath(); c.ellipse(x0 + .02, yc, cd / 3, cw / 3, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = .014; c.beginPath(); c.ellipse(x0, yc, cd / 2, cw / 2, 0, 0, 7); c.stroke(); }
       if (H.sig) lampStrip(c, g, true, sy * (hw - .13), sy * hw * .985, .05, ['#f3b440', '#b97a18']);
@@ -269,13 +276,13 @@
   function taillamps(c, car, g, s) {
     const T = s.tl7 || { t: 'block' }, hw = g.hw;
     for (const sy of [-1, 1]) {
-      const id = sy < 0 ? 'tl_rl' : 'tl_rr', h = T.h || .36, yc = sy * (T.y != null ? T.y * hw : hw - h / 2 - .05), dp = T.w || .07;
+      const id = sy < 0 ? 'tl_rl' : 'tl_rr', h = T.h || .36, yc = sy * (T.y != null ? T.y * hw : hw - h / 2 - .05), dp = Math.max(.09, T.w || .09);
       if (A.gone(car, id)) { A.lamp(c, car, id, g.rearX(Math.abs(yc)) + .06, yc, .07, 1); continue; }
       if (T.t === 'block') lampStrip(c, g, false, yc - h / 2, yc + h / 2, dp, TAIL);
-      else if (T.t === 'wrap') { const yi = yc - sy * h / 2, yo = sy * hw * .985; lampStrip(c, g, false, Math.min(yi, yo), Math.max(yi, yo), dp, TAIL); }
+      else if (T.t === 'wrap') { const yi = yc - sy * h / 2, yo = sy * hw * .95; lampStrip(c, g, false, Math.min(yi, yo), Math.max(yi, yo), dp, TAIL); }
       else if (T.t === 'round') lampRound(c, g, false, yc, .16, .07, TAIL);
       else if (T.t === 'round2') { lampRound(c, g, false, yc, .15, .065, TAIL); lampRound(c, g, false, yc - sy * (T.gap || .2), .15, .065, TAIL); }
-      else if (T.t === 'vert') lampStrip(c, g, false, sy > 0 ? hw - .15 : -hw * .985, sy > 0 ? hw * .985 : -hw + .15, .1, TAIL);
+      else if (T.t === 'vert') lampStrip(c, g, false, sy > 0 ? hw - .24 : -hw * .985, sy > 0 ? hw * .985 : -hw + .24, .13, TAIL);
     }
     if (T.t === 'bar') { const h = (T.h || .9) * hw; lampStrip(c, g, false, -h, h, T.w || .07, TAIL); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .01; const X = g.rearX(0); c.beginPath(); c.moveTo(X + .01, -.18); c.lineTo(X + .07, -.18); c.moveTo(X + .01, .18); c.lineTo(X + .07, .18); c.stroke(); }
     if (T.bar) lampStrip(c, g, false, -hw * T.bar, hw * T.bar, .04, ['#9a2520', '#5a1210']);
@@ -353,8 +360,9 @@
     // капот: рельеф, воздухозаборники, наклейки
     if (!A.off(car, 'hood') && !hoodOpen) { if (s.hoodX) s.hoodX(c, car, g, s, rnd); else { c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = .025; c.beginPath(); c.moveTo(g.cowl - .1, -.12); c.lineTo(g.hf - .2, -.08); c.moveTo(g.cowl - .1, .12); c.lineTo(g.hf - .2, .08); c.stroke(); } }
     if (s.deckX && !A.off(car, 'trunk')) s.deckX(c, car, g, s, rnd);
-    c.save(); outline(); c.clip(); headlamps(c, car, g, s); grille(c, car, g, s); if (!s.bed) taillamps(c, car, g, s); c.restore();
+    c.save(); outline(); c.clip(); headlamps(c, car, g, s); grille(c, car, g, s); c.restore();
     if (!s.noGH) greenhouse(c, car, g, s, rnd);
+    if (!s.bed) { c.save(); outline(); c.clip(); taillamps(c, car, g, s); c.restore(); }   // фонари после кабины: у универсалов они на задних стойках
     if (s.extra) s.extra(c, car, g, s, rnd);
     details(c, car, g, s);
     bumpers(c, car, g, s, rnd);

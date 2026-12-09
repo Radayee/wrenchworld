@@ -226,8 +226,7 @@
     nf: 4, nr: 12, tf: .18, fb: .1, rb: .12, bf: 'body', br: 'body', sh: .16, hoodW: .74, hf: .1, tb: .1, deckW: .78,
     hl: { t: 'popup', x: .38, y: .58, w: .3, h: .26 }, gr: { t: 'slot', x: .05, w: .5, d: .04 }, tl7: { t: 'bar', w: .06, h: .86 },
     fa: .84, wb: 2.37, two: 1, seatF: .55, pillar: 'black', mirror: 'black', sunroof: 0, eng: 'v8',
-    deckX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.45)'; for (let k = 0; k < 6; k++) c.fillRect(g.back - .12 - k * .07, -.3, .035, .6); },
-    extra: (c, car, g) => { for (const sy of [-1, 1]) { c.fillStyle = '#121314'; c.beginPath(); c.moveTo(g.dR - .02, sy * (g.e(g.dR) - .02)); c.lineTo(g.dR - .35, sy * (g.e(g.dR - .35) - .02)); c.lineTo(g.dR - .3, sy * (g.e(g.dR) - .08)); c.closePath(); c.fill(); } } });
+    deckX: (c, car, g) => { c.fillStyle = 'rgba(0,0,0,.45)'; for (let k = 0; k < 6; k++) c.fillRect(g.back - .12 - k * .07, -.3, .035, .6); } });
 
   def('montaro', { cf: 0.22, cr: 0.12, cowl: .36, ws: .46, roof: .66, back: .75, sg: .66, dR: .64, belt: .86, rw: .66, rwR: .62,
     nf: 6, nr: 13, tf: .08, fb: .13, rb: .16, bf: 'body', br: 'chrome5', sh: .2, hoodW: .78, hf: .14,
@@ -283,7 +282,7 @@
 
   def('covxj', D4({ cf: 0.2, cr: 0.16, cowl: .315, ws: .43, roof: .69, back: .775, sg: .7, dM: .53, dR: .68, belt: .86, rw: .66, rwR: .62,
     nf: 7, nr: 8, tf: .06, tr: .04, fb: .17, rb: .17, bf: 'chrome', br: 'chrome', bstrip: 1, bt: .11, sh: .19, hoodW: .74,
-    hl: { t: 'round2', x: .2, y: .76, gap: .21 }, gr: { t: 'upright', x: .14, w: .26, badge: 1 }, tl7: { t: 'wrap', h: .42, w: .07 },
+    hl: { t: 'round2', x: .2, y: .76, gap: .21 }, gr: { t: 'upright', x: .14, w: .26, badge: 1 }, tl7: { t: 'block', h: .46, w: .1 },
     fa: 1.0, wb: 2.87, chromeTrim: 1, mirror: 'body', antX: .2, eng: 'i6',
     hoodX: (c, car, g) => { crease(c, g, [.34, .2]); c.fillStyle = A.chrome(c, g.hf - .1, -.02, g.hf, .02); rr(c, g.hf - .12, -.02, .1, .04, .02); c.fill(); },
     deckX: (c, car, g) => { c.fillStyle = A.chrome(c, 0, -.4, 0, .4); c.fillRect(-g.hl + .22, -.45, .025, .9); } }));
