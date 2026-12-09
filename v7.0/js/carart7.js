@@ -240,6 +240,19 @@
   // круглая фара сверху: стекло на кромке шириной с фару, блик кругом
   function lampRound(c, g, front, yc, w, dp, cols) { lampStrip(c, g, front, yc - w / 2, yc + w / 2, dp, cols); const X = front ? Math.min(g.frontX(Math.abs(yc)), g.limF) : Math.max(g.rearX(Math.abs(yc)), g.limR), dir = front ? 1 : -1;
     c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .01; c.beginPath(); c.ellipse(X - dir * dp * .45, yc, dp * .32, w * .34, 0, 0, 7); c.stroke(); }
+  // аэро-фара: стекло на скруглённом углу, толщина по оси X (не тонкий серп), внутри проектор
+  function aeroLamp(c, g, yi, yo, dp, sy) { const F = y => Math.min(g.frontX(Math.abs(y)), g.limF), n = 14;
+    { const x0 = F(yi); while (Math.abs(yo - yi) > .12 && F(yo) < x0 - .2) yo -= sy * .01; }   // не заворачивать фару на бок
+    const P = (ins, ix) => { const o = [], u = [];
+      for (let i = 0; i <= n; i++) { const t = i / n, y = yi + (yo - yi) * t + (i === 0 ? sy * ins : i === n ? -sy * ins : 0), X = F(y);
+        o.push([X - ix, y]); u.push([X - dp * (1 - .3 * t) + ins, y]); }
+      return o.concat(u.reverse()); };
+    poly(c, P(0, -.004)); c.fillStyle = '#202326'; c.fill();
+    const cx = F((yi + yo) / 2); const gr = c.createLinearGradient(cx, 0, cx - dp, 0); gr.addColorStop(0, '#f6f3e4'); gr.addColorStop(1, '#a9b2b0');
+    poly(c, P(.014, .012)); c.fillStyle = gr; c.fill();
+    const ym = yi + (yo - yi) * .35, xm = F(ym) - dp * .5; c.fillStyle = '#fffbea'; c.strokeStyle = 'rgba(30,32,34,.55)'; c.lineWidth = .01;
+    c.beginPath(); c.ellipse(xm, ym, dp * .26, dp * .26, 0, 0, 7); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .008; c.beginPath(); const q = P(.014, .012); for (let i = 0; i <= n; i++) { const p = q[i]; i ? c.lineTo(p[0] - .01, p[1]) : c.moveTo(p[0] - .01, p[1]); } c.stroke(); }
   function headlamps(c, car, g, s) {
     const H = s.hl || { t: 'rect' }, hw = g.hw;
     for (const sy of [-1, 1]) {
@@ -250,7 +263,7 @@
       else if (H.t === 'round2') { lampRound(c, g, true, yc, w, dp, HEAD); lampRound(c, g, true, yc - sy * (H.gap || .2), w, dp, HEAD); }
       else if (H.t === 'rect') lampStrip(c, g, true, yc - w / 2, yc + w / 2, dp, HEAD);
       else if (H.t === 'rect2') { lampStrip(c, g, true, yc - w / 2, yc + w / 2, dp, HEAD); const y2 = yc - sy * (H.gap || .2); lampStrip(c, g, true, y2 - w / 2, y2 + w / 2, dp, HEAD); }
-      else if (H.t === 'aero') { const yi = yc - sy * w / 2, yo = sy * hw * .93; lampStrip(c, g, true, Math.min(yi, yo), Math.max(yi, yo), dp, ['#dfe7ea', '#8d9ba1'], '#26292c'); }
+      else if (H.t === 'aero') aeroLamp(c, g, yc - sy * w / 2, sy * hw * .9, H.d || .15, sy);
       else if (H.t === 'popup') { const pw_ = H.h || .32, pd = H.w || .3, x1 = X - .05; c.strokeStyle = 'rgba(0,0,0,.42)'; c.lineWidth = .016; rr(c, x1 - pd, yc - pw_ / 2, pd, pw_, .03); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = .01; rr(c, x1 - pd + .02, yc - pw_ / 2 + .02, pd - .04, pw_ - .04, .02); c.stroke(); }
       else if (H.t === 'cover') { const cw = H.h || .26, cd = H.w || .2, x0 = X - cd / 2 - .03; c.fillStyle = 'rgba(40,55,65,.7)'; c.beginPath(); c.ellipse(x0, yc, cd / 2, cw / 2, 0, 0, 7); c.fill(); c.fillStyle = '#efe8c4'; c.beginPath(); c.ellipse(x0 + .02, yc, cd / 3, cw / 3, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = .014; c.beginPath(); c.ellipse(x0, yc, cd / 2, cw / 2, 0, 0, 7); c.stroke(); }
       if (H.sig) lampStrip(c, g, true, sy * (hw - .13), sy * hw * .985, .05, ['#f3b440', '#b97a18']);
