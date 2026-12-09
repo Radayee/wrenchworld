@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRENCHWORLD — v6.8.2</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css?v=v681b">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/v5.css?v=v681b">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="logo" data-a="menu" title="Меню (Esc)">WRENCH<b>WORLD</b></div>
+    <div class="tb" id="tDate"></div>
+    <div class="tb clock" id="tClock"></div>
+    <div class="tb" id="tWeather"></div>
+    <div class="tb stage" id="tStage" data-a="panel" data-p="goals"></div>
+    <div class="sp"></div>
+    <div class="tb rep" id="tRep" data-a="panel" data-p="log"></div>
+    <div class="tb money" id="tMoney" data-a="panel" data-p="fin"></div>
+    <div class="speed" id="tSpeed">
+      <button data-a="speed" data-v="0" title="Пауза (Пробел)">❚❚</button>
+      <button data-a="speed" data-v="1" title="×1 (Q)">▶</button>
+      <button data-a="speed" data-v="8" title="×8 (W)">×8</button>
+      <button data-a="speed" data-v="16" title="×16 (E)">×16</button>
+      <button data-a="speed" data-v="32" title="×32 (R)">×32</button>
+    </div>
+    <button class="ico" data-a="mute" id="bMute" title="Звук">🔊</button>
+    <button class="ico" data-a="menu" title="Меню">☰</button>
+  </header>
+  <div id="radio"><span class="rl">📻 WRNC 98.7</span><div class="rt"><span id="radioText"></span></div></div>
+  <main id="stage">
+    <canvas id="world"></canvas>
+    <aside id="panel" class="hidden"></aside>
+    <aside id="alerts"></aside>
+    <div id="toasts"></div>
+    <div id="quest" class="hidden"></div>
+    <div id="ovl"></div>
+    <div id="pops" class="hidden"></div>
+    <div id="hint"></div>
+  </main>
+  <nav id="nav"></nav>
+</div>
+<div id="tip" class="hidden"></div>
+<div id="modal" class="hidden"><div id="modalBox"></div></div>
+<script src="js/util.js?v=v681b"></script>
+<script src="js/locale-en.js?v=v681b"></script>
+<script src="js/locale-v5.js?v=v681b"></script>
+<script src="js/locale-v6.js?v=v681b"></script>
+<script src="js/locale-v61.js?v=v681b"></script>
+<script src="js/locale-v62.js?v=v681b"></script>
+<script src="js/locale-v63.js?v=v681b"></script>
+<script src="js/locale-v64.js?v=v681b"></script>
+<script src="js/bidders61.js?v=v681b"></script>
+<script src="js/sellers61.js?v=v681b"></script>
+<script src="js/i18n.js?v=v681b"></script>
+<script src="js/data.js?v=v681b"></script>
+<script src="js/data2.js?v=v681b"></script>
+<script src="js/data6.js?v=v681b"></script>
+<script src="js/data63.js?v=v681b"></script>
+<script src="js/map.js?v=v681b"></script>
+<script src="js/car.js?v=v681b"></script>
+<script src="js/sim.js?v=v681b"></script>
+<script src="js/pawns.js?v=v681b"></script>
+<script src="js/orders.js?v=v681b"></script>
+<script src="js/market.js?v=v681b"></script>
+<script src="js/events.js?v=v681b"></script>
+<script src="js/race.js?v=v681b"></script>
+<script src="js/waste.js?v=v681b"></script>
+<script src="js/body.js?v=v681b"></script>
+<script src="js/demand.js?v=v681b"></script>
+<script src="js/sale.js?v=v681b"></script>
+<script src="js/travel.js?v=v681b"></script>
+<script src="js/sim6.js?v=v681b"></script>
+<script src="js/store61.js?v=v681b"></script>
+<script src="js/time61.js?v=v681b"></script>
+<script src="js/world61.js?v=v681b"></script>
+<script src="js/market61.js?v=v681b"></script>
+<script src="js/city.js?v=v681b"></script>
+<script src="js/render.js?v=v681b"></script>
+<script src="js/carart.js?v=v681b"></script>
+<script src="js/audio.js?v=v681b"></script>
+<script src="js/ui.js?v=v681b"></script>
+<script src="js/modals.js?v=v681b"></script>
+<script src="js/saleui.js?v=v681b"></script>
+<script src="js/ui2.js?v=v681b"></script>
+<script src="js/ui3.js?v=v681b"></script>
+<script src="js/tutorial.js?v=v681b"></script>
+<script src="js/cityui.js?v=v681b"></script>
+<script src="js/v5market.js?v=v681b"></script>
+<script src="js/radio.js?v=v681b"></script>
+<script src="js/v5money.js?v=v681b"></script>
+<script src="js/v6ui.js?v=v681b"></script>
+<script src="js/mg61.js?v=v681b"></script>
+<script src="js/decor61.js?v=v681b"></script>
+<script src="js/ui61.js?v=v681b"></script>
+<script src="js/night63.js?v=v681b"></script>
+<script src="js/traffic61.js?v=v681b"></script>
+<script src="js/rail62.js?v=v681b"></script>
+<script src="js/house62.js?v=v681b"></script>
+<script src="js/plots63.js?v=v681b"></script>
+<script src="js/clients63.js?v=v681b"></script>
+<script src="js/railui62.js?v=v681b"></script>
+<script src="js/houseui62.js?v=v681b"></script>
+<script src="js/street63.js?v=v681b"></script>
+<script src="js/scene63.js?v=v681b"></script>
+<script src="js/clientsui63.js?v=v681b"></script>
+<script src="audio/kaleidoscope/songs.js?v=v64b"></script>
+<script src="js/radio64.js?v=v681b"></script>
+<script src="js/main.js?v=v681b"></script>
+<script src="js/mobile.js?v=v681b"></script>
+</body>
+</html>
