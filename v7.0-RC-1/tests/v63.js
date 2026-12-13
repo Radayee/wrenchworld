@@ -6,7 +6,7 @@ assert.equal(N.STREET, 55); assert.equal(N.SW, 6, 'две полосы по 3 к
 const all = Object.values(S.plotCars).flat(); assert.ok(all.length >= 7, 'машины на чужих участках: ' + all.length);
 assert.ok(all.every(c => c.year <= 1984), 'все не моложе 1984 года'); assert.ok(all.every(c => !S.cars[c.id]), 'до покупки их нет среди машин');
 assert.ok(N.slots().every(s => s.mine), 'места на чужих участках не наши');
-S.money = 1e6; assert.equal(N.buyPlot(8), ''); const got = Object.values(S.cars).filter(c => c.owner === 'player' && (c.model === 'rabbit' || c.model === 'kay') && c.slot);
+S.money = 1e6; assert.equal(N.buyPlot(8), ''); const got = Object.values(S.cars).filter(c => c.owner === 'player' && (c.model === 'haul' || c.model === 'wapiti') && !c.courier && c.slot);
 assert.equal(got.length, 2, 'купил цех — получил две дешёвые старые машины'); assert.ok(!S.plotCars[8]);
 // 2) очередь стоит у правого края самого правого купленного участка
 assert.equal(N.queueHead()[0], N.lotBox(S.map)[2] - 3);

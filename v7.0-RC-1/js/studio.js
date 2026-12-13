@@ -12,7 +12,7 @@
   const patterns = new Map();
   const cache = new Map();
   const fallback = R.drawCarTop;
-  const models = ['covxj','belrey','bug','chief','firebolt','wapiti','skarv9','roadster','haul','modela'];
+  const models = D.fleet;
   const swatches = ['#154537','#239694','#edb539','#b82122','#15151b','#cdb69c','#702030','#d82626','#699fc9','#212e48'];
   // Crop bounds followed by windshield, roof edges and deck in percent.
   const geometry = [
@@ -142,6 +142,8 @@
     return {tile, open: cuts.length>0 || missing('wheels')};
   }
   R.drawCarTop = function (ctx, car, options = {}) {
+    // Display retired cars in existing saves without changing their VIN, parts or value.
+    if (!models.includes(car.model)) car = {...car, model: D.fleetModel(car.model)};
     const index = models.indexOf(car.model);
     if (index < 0 || !sheet.naturalWidth) return fallback(ctx,car,options);
     const model = D.models[car.model];

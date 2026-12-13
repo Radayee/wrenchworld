@@ -58,11 +58,11 @@
 
   // ---------- контракты ----------
   D.contracts = {
-    taxi: { n: 'Таксопарк «Жёлтый кэб»', need: { bays: 3, rep: 45 }, per: [1, 2], rateK: .9, days: 28, models: ['caprio', 'meridian', 'sovereign', 'camria'], arch: 'worker', svc: .55,
+    taxi: { n: 'Таксопарк «Жёлтый кэб»', need: { bays: 3, rep: 45 }, per: [1, 2], rateK: .9, days: 28, models: ['wapiti', 'skarv9', 'covxj', 'belrey'], arch: 'worker', svc: .55,
       d: 'Машины такси на обслуживание и ремонт: 1–2 в день по ставке рынка −10%. Срок нормальный, торговаться клиент не будет. Три опоздания — разрыв.' },
     dealer: { n: 'Дилер «Корван-Сити»: гарантия', need: { bays: 4, rep: 60 }, per: [1, 3], rateK: 1.05, days: 28, make: 'Corvan', newest: 7, arch: 'mom', svc: .3, grade: 'oem',
       d: 'Дилер не справляется с гарантийным ремонтом: 1–3 свежих машины Corvan в день, детали только OEM, ставка рынка +5%. Три опоздания — разрыв.' },
-    county: { n: 'Округ: полиция и коммунальщики', need: { bays: 5, rep: 70, h: 60 }, per: [2, 3], rateK: 1, days: 56, models: ['caprio', 'sovereign', 'square', 'workhorse', 'chief', 'c7'], arch: 'worker', svc: .5,
+    county: { n: 'Округ: полиция и коммунальщики', need: { bays: 5, rep: 70, h: 60 }, per: [2, 3], rateK: 1, days: 56, models: ['covxj', 'haul', 'chief', 'wapiti'], arch: 'worker', svc: .5,
       d: 'Патрульные седаны и рабочие пикапы округа: 2–3 машины в день по ставке рынка на 56 дней. Нужна честная репутация. Три опоздания — разрыв.' }
   };
   DM.bays = () => G().slotList().filter(s => s.kind === 'bay').length;

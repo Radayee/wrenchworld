@@ -93,7 +93,7 @@
   // донор, которого разбираем до болта: тот, у кого нет наряда; из двух доноров — что подешевле
   const strip = () => {
     const t = S().tutor; if (t && t.strip && S().cars[t.strip]) return S().cars[t.strip];
-    const cand = mine().filter(c => !c.courier && !c.order && !c.sale && c.model === 'n240');
+    const cand = mine().filter(c => !c.courier && !c.order && !c.sale && c.model === 'roadster');
     const pool = cand.filter(c => c.title === 'salvage'); const c = (pool.length ? pool : cand).sort((a, b) => WW.C.value(a, 't') - WW.C.value(b, 't'))[0] || null;
     if (c && t) t.strip = c.id; return c;
   };
@@ -154,7 +154,7 @@
     K(32, { t: 'На 107.9 — «Калейдоскоп»: угадай группу и позвони в эфир. Звонок стоит $5, угадал — $200. Нажми «Калейдоскоп».', el: '#qzBtn', close: 1, done: () => MOD.open && !!q('#modalBox #qzNow'), prep: () => { if (WW.RADIO && WW.RADIO.close) WW.RADIO.close(); } }),
     K(33, OLD_[33]), K(34, OLD_[34]), K(35, OLD_[35]), K(36, OLD_[36]), K(37, OLD_[37]),
     // ---------- 7. свои машины ----------
-    K(38, { t: 'А теперь — мои старые машины, теперь они твои: три одинаковые Nisora 240 и рабочий пикап. Из трёх «Нисор» можно собрать одну отличную машину или две попроще — как решишь, так и будет. Открой «Машины».', el: '#nav_cars', close: 1, done: () => UI.view && UI.view.p === 'cars' }),
+    K(38, { t: 'А теперь — мои старые машины, теперь они твои: три одинаковые Mazura Roadster и рабочий пикап. Из трёх родстеров можно собрать одну отличную машину или две попроще — как решишь, так и будет. Открой «Машины».', el: '#nav_cars', close: 1, done: () => UI.view && UI.view.p === 'cars' }),
     ...OLD_.slice(39, 64).map((st, i) => K(39 + i, st)),
     // ---------- 8. разборка и продажа ----------
     K(64, { t: 'Теперь разборка. Одного донора разберём до болта: всё живое — на склад, на этих деталях потом соберёшь машину или продашь их. Открой «Машины».', el: '#nav_cars', close: 1, done: () => UI.view && UI.view.p === 'cars', prep: () => { strip(); } }),

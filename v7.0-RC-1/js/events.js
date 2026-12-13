@@ -32,7 +32,7 @@
     legend: { kind: 'good', cd: 30, w: 1, cond: S => S.day > 8 && P().staff().length < 6 && G().rep() > 38, run() { const S = WW.S, c = P().mk('mech', true); c.legend = 1; S.cands.unshift(c); return 'На пороге — ' + c.name + ', легендарный моторист. Тридцать лет на заводе, руки золотые. Пахнет от него… ну, пахнет. Просится на работу (вкладка «Люди»).'; }, act: ['panel', 'people'] },
     tooltruck: { kind: 'good', cd: 10, w: 1.5, cond: S => staff().length > 0, title: 'Грузовик с инструментом', text: 'Во двор въехал красный фургон: «Свежие трещотки, парни! Рассрочка на полгода!» Команда облепила прилавок.',
       choices: [{ t: 'Купить команде набор', d: () => U.money(120 * px()) + ' · настроение +6 на 5 дней, работа ×0.95 на неделю', run() { G().money(-Math.round(120 * px()), 'upgrade'); for (const p of staff()) P().think(p, 'tools', 'Шеф купил новый инструмент', 6, 5); G().addMod('tools', .95, 7, 'Новый инструмент'); return 'Новые трещотки блестят. Команда довольна.'; } }, { t: 'Не сегодня', d: () => '', run() { return 'Фургон уехал. Парни вздохнули.'; } }] },
-    movie: { kind: 'good', cd: 40, w: .8, run() { const S = WW.S; const ids = ['stallion', 'firebolt', 'n240', 'civa', 'sora'].filter(id => D.models[id].y[0] <= S.year); for (const id of ids) S.trend[id] *= 1.12; return 'В кино вышел боевик про ночные гонки. Спрос на спортивные купе подскочил на 12%.'; }, radio: 'Кассовый хит недели — кино про уличных гонщиков. Подростки штурмуют авторынок.' },
+    movie: { kind: 'good', cd: 40, w: .8, run() { const S = WW.S; const ids = ['firebolt', 'roadster'].filter(id => D.models[id].y[0] <= S.year); for (const id of ids) S.trend[id] *= 1.12; return 'В кино вышел боевик про ночные гонки. Спрос на спортивные купе подскочил на 12%.'; }, radio: 'Кассовый хит недели — кино про уличных гонщиков. Подростки штурмуют авторынок.' },
     insight: { kind: 'good', cd: 7, w: 1.5, cond: S => S.pawns.length > 0, run() { const S = WW.S, p = U.pick(S.pawns.filter(p => p.state === 'work')); if (!p) return null; p.insight = S.day; return 'Озарение: ' + p.name + ' сегодня слышит моторы как музыкант — диагностика почти без погрешности.'; } },
     fleet: { kind: 'good', cd: 18, w: 1.3, cond: S => G().rep() > 40 && !WW.DM,  /* v5.16: вместо разового события — настоящие контракты (demand.js) */ title: 'Таксопарк ищет сервис', text: 'Менеджер «Жёлтого кэба» предлагает неделю пробного контракта: объём гарантирован, но ставка — со скидкой 12%.',
       choices: [{ t: 'Подписать', d: () => 'клиентов +35%, ставка ×0.88 на 7 дней', run() { G().addMod('clients', 1.35, 7, 'Контракт с таксопарком'); G().addMod('rate', .88, 7, 'Контракт с таксопарком'); return 'Контракт подписан. Неделю будет тесно.'; } }, { t: 'Отказаться', d: () => '', run() { return 'Ты отказался: боксы нужнее для своих клиентов.'; } }] },
@@ -44,7 +44,7 @@
     1984: ['Инжектор приходит на конвейер: первые ЭБУ с мигающими кодами. «Старая школа» ворчит.', S => { }],
     1989: ['Родстер возвращается: лёгкие двухместные машины снова в моде.', S => { S.trend.roadster = 1.15; }],
     1996: ['OBD-II обязателен для всех новых машин. Без сканера диагностика становится лотереей.', S => { }],
-    2001: ['«Культовый фильм про стритрейсеров» вышел в прокат. Спрос на японские купе ×1.5.', S => { for (const id of ['n240', 'civa', 'sora', 'roadster']) S.trend[id] *= 1.5; }],
+    2001: ['«Культовый фильм про стритрейсеров» вышел в прокат. Спрос на японские купе ×1.5.', S => { for (const id of ['roadster']) S.trend[id] *= 1.5; }],
     2008: ['Финансовый кризис. Люди чинят старое вместо покупки нового — сервису хорошо, флипу плохо.', S => { for (const id in S.trend) S.trend[id] *= .85; G().addMod('clients', 1.15, 56, 'Кризис: чинят старое'); }],
     2009: ['Программа «деньги за развалюхи»: тысячи старых машин уходят под пресс. Дешёвых доноров всё меньше.', S => { for (const id in D.models) if (D.models[id].curve === 'mass') S.trend[id] *= 1.15; }]
   };
@@ -174,10 +174,10 @@
   E.radioIdle = force => radioIdle(force);
   function radioIdle(force) {
     const S = WW.S; if (!force && U.chance(.45)) return;
-    const up = Object.keys(S.trend).filter(id => D.models[id].y[0] <= S.year).sort((a, b) => S.trend[b] - S.trend[a]), nm = id => D.models[id].make + ' ' + D.models[id].name;
+    const up = Object.keys(D.models).filter(id => D.models[id].y[0] <= S.year).sort((a, b) => S.trend[b] - S.trend[a]), nm = id => D.models[id].make + ' ' + D.models[id].name;
     const tb = WW.RC ? WW.RC.table() : [{ n: '—' }], era = Object.keys(ERA).filter(y => +y <= S.year).pop();
     const pool = NEWS.concat(era ? ERA[era] : []);
-    const line = U.pick(pool).replace('{w}', D.weather[S.weather].n).replace('{w2}', U.pick(['ясно', 'дождь', 'облачно', 'ветрено'])).replace('{fuel}', '$' + (.95 * G().px() * (S.trend.caprio < 1 ? 1.15 : 1)).toFixed(2)).replace('{up}', nm(up[0])).replace('{down}', nm(up[up.length - 1])).replace('{leader}', tb[0].n);
+    const line = U.pick(pool).replace('{w}', D.weather[S.weather].n).replace('{w2}', U.pick(['ясно', 'дождь', 'облачно', 'ветрено'])).replace('{fuel}', '$' + (.95 * G().px() * (S.trend.firebolt < 1 ? 1.15 : 1)).toFixed(2)).replace('{up}', nm(up[0])).replace('{down}', nm(up[up.length - 1])).replace('{leader}', tb[0].n);
     // v6.8: красная новость — одна на 15–30 обычных, без повторов внутри круга; круг пройден целиком — трофей
     const rm = S.redNews || (S.redNews = { left: 0, seen: [], got: [] });
     if (!rm.left) rm.left = U.ri(15, 30);

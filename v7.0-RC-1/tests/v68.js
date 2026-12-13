@@ -28,7 +28,7 @@ assert.ok(D.MAP.spots.gate[1] < N.STREET, 'ворота на участке, н�
 {
   const o = { id: 999, client: { arch: Object.keys(D.arch)[0], f: 0, name: 'Тест' }, stage: 'ready', clientHere: false, jobs: [] }; S.orders[999] = o;
   const n0 = S.veh.length; const ok = TR.taxiClient(o); assert.ok(ok, 'такси вызвано'); const v = S.veh[S.veh.length - 1];
-  assert.equal(v.kind, 'taxi'); assert.equal(v.fare, 999); assert.ok(['caprio', 'meridian', 'sovereign', 'kay', 'valiance', 'devore'].includes(v.spec.model), 'американский седан');
+  assert.equal(v.kind, 'taxi'); assert.equal(v.fare, 999); assert.ok(['wapiti', 'skarv9', 'covxj', 'belrey'].includes(v.spec.model), 'такси из активного парка');
   TR.taxiArrive(v); const w = G.visitorOf(999); assert.ok(w && w.pts && w.pts.length, 'клиент вышел и идёт к стойке');
   delete S.orders[999];
 }

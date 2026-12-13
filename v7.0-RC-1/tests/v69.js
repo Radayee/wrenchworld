@@ -14,5 +14,5 @@ assert.equal(S.street.length, 0, 'улица пустая');
 const mine = Object.values(S.cars).filter(c => c.owner === 'player'); assert.ok(mine.length >= 3 && mine.some(c => c.courier), 'доноры и разъездной пикап');
 assert.ok(G.freeSlot(['park', 'yard']), 'во дворе есть место для первого клиента');
 assert.ok(/мастерская|Pops/i.test(D.city.home.n) || D.city.home.n === S.co || D.city.home.n === 'Твоя мастерская', 'в городе не «Заправка Попса»');
-for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) for (const scn of ['build94', 'tutor94']) { G.newGame(scn, seed, 'ind3'); const pk = Object.values(WW.S.cars).find(c => c.owner === 'player' && c.model === 'workhorse'); assert.ok(pk && WW.C.runs(pk), scn + ' ' + seed + ': пикап на ходу'); assert.ok(Math.max(WW.C.value(pk, 't'), WW.C.value(pk)) <= 3000, scn + ' ' + seed + ': пикап не дороже $3,000'); }
+for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) for (const scn of ['build94', 'tutor94']) { G.newGame(scn, seed, 'ind3'); const pk = Object.values(WW.S.cars).find(c => c.owner === 'player' && c.model === 'haul'); assert.ok(pk && WW.C.runs(pk), scn + ' ' + seed + ': пикап на ходу'); assert.ok(Math.max(WW.C.value(pk, 't'), WW.C.value(pk)) <= 3000, scn + ' ' + seed + ': пикап не дороже $3,000'); }
 console.log('v69 ok');

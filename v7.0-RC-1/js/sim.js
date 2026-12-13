@@ -31,7 +31,7 @@
     // машины деда
     const start = [
       { model: 'bug', year: 1971, quality: 'private', hid: 0, set: { start: 4, fuel: 52, ign: 58, block: 66, head: 70, gearbox: 71, brakes: 48, wheels: 55 }, rustSet: { floor: 34, sills: 28, frame: 12 }, note: 'Дед ездил на нём за запчастями. Последний год стоит — «что-то с аккумулятором».' },
-      { model: 'caprio', year: 1979, quality: 'private', hid: 0, set: { block: 21, gearbox: 43, start: 74, fuel: 70, ign: 72 }, note: 'Caprio с «лёгким стуком». Дед взял его за $900 и не успел заняться.' },
+      { model: S.year < 1979 ? 'belrey' : 'haul', year: S.year < 1979 ? 1957 : 1979, quality: 'private', hid: 0, set: { block: 21, gearbox: 43, start: 74, fuel: 70, ign: 72 }, note: (S.year < 1979 ? 'Bel Rey' : 'Haul') + ' с «лёгким стуком». Дед взял его за $900 и не успел заняться.' },
       { model: 'firebolt', year: 1978, quality: 'barn', set: { block: 74, head: 71, gearbox: 68, interior: 31 }, rustSet: { rarch: 46, sills: 30, floor: 26, frame: 14 }, note: 'Firebolt T/A под брезентом. Попс всю жизнь мечтал выкатить его на дрэг-стрип.' }
     ];
     const slots = N.slots().filter(s => s.kind === 'proj').concat(N.slots().filter(s => s.kind === 'yard'));
@@ -393,6 +393,14 @@
   G.save = () => JSON.stringify(WW.S);
   G.load = function (json) {
     const s = typeof json === 'string' ? JSON.parse(json) : json; if (!s || s.v < 2 || s.v > 5) return false;
+    // Retain owned cars and their compatible parts. Refresh pending spawns separately.
+    for (const spec of [...Object.values(s.houses || {}), ...(s.arrivals || []),
+                        ...(s.street || []).map(entry => entry.a)]) {
+      if (!spec?.model || D.fleet.includes(spec.model)) continue;
+      spec.model = D.fleetModel(spec.model, s.year);
+      const [first, last] = D.models[spec.model].y;
+      if (spec.year) spec.year = U.clamp(spec.year, first, Math.min(last, s.year));
+    }
     WW.S = s; N.dirty();
     if (s.v < 4) { // миграция: карта не по сетке → сетка с дорогами; новые системы получают значения по умолчанию
       s.parts = s.parts || []; s.bench = s.bench || []; s.junk = s.junk || []; s.veh = []; s.runs = []; if (!s.set.due) { s.set.due = 'ask'; s.set.duePct = 100; }

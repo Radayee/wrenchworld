@@ -38,11 +38,11 @@
     { n: 'Ковач Бразерс', d: 'Близнецы Ковач', car: 'Ameri Javelina', col: '#9aa0a6', r: 52, rel: .91 },
     { n: 'Гидрант Ойл', d: 'Чак «Гидрант»', car: 'Halford Fairline', col: '#4f9a6a', r: 40, rel: .95 },
     { n: 'Донна Рейсинг', d: 'Мисс Донна', car: 'Bellmore Firebolt', col: '#c77f9a', r: 58, rel: .89 },
-    { n: 'Big Al’s Racing', d: 'Эл-младший', car: 'Corvan Square SS', col: '#d9662b', r: 64, rel: .86 },
+    { n: 'Big Al’s Racing', d: 'Эл-младший', car: 'Tomiya Haul SS', col: '#d9662b', r: 64, rel: .86 },
     { n: 'Норвок Тех', d: 'студенты колледжа', car: 'Volkswerk Rabbit GTI', col: '#5d7a99', r: 36, rel: .8 },
     { n: 'Рейнольдс', d: 'Хэнк Рейнольдс', car: 'Tomiya Haul 4x4', col: '#b0763c', r: 33, rel: .97 }
   ];
-  const JUNK = [['Ведро с болтами', 'Monarch Kay'], ['Ржавые братья', 'Volund 240'], ['Пончик Рейсинг', 'Corvan Caprio'], ['Команда «Изолента»', 'Halford Meridian'], ['Бабушкин гараж', 'Bellmore Century'], ['Церковный приход', 'Monarch Wagonette'], ['Фермеры Огайо', 'Corvan Square'], ['Клуб «Без тормозов»', 'Hikari Concord']];
+  const JUNK = [['Ведро с болтами', 'Volkswerk Bug'], ['Ржавые братья', 'Ameri Wapiti'], ['Пончик Рейсинг', 'Corvan Bel Rey'], ['Команда «Изолента»', 'Halford Model A'], ['Бабушкин гараж', 'Bellmore Firebolt T/A'], ['Церковный приход', 'Trailmark Chief'], ['Фермеры Огайо', 'Corvan Square'], ['Клуб «Без тормозов»', 'Skarv 9000 CSE']];
   D.sponsors = [
     { id: 'pizza', n: 'Пиццерия «Тони»', base: 40, pod: 60, need: { starts: 1 }, d: 'Местная пиццерия. Платит за каждый старт, бонус за подиум.' },
     { id: 'tires', n: 'Шиномонтаж «Гудрич-Сити»', base: 70, pod: 120, need: { pts: 20 }, d: 'Хочет видеть свою наклейку в первой половине пелотона.' },

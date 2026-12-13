@@ -165,8 +165,10 @@
   // ---------- псевдо-марки и 20 машин v1 (GDD раздел 22) ----------
   // new88 — «цена новой» в долларах 1988 года; pm — множитель цены деталей; share — доля в парке
   const M = (id, make, name, y, body, o) => Object.assign({ id, make, name, y, body, layout: 'FR', curve: 'mass', pm: 1, share: 1, rust: 1, L: 4.6, W: 1.75, sig: [], tags: [] }, o);
+  // Sprite order is shared by the four art sets. Keep retired definitions for old saves.
+  D.fleet = Object.freeze(['covxj','belrey','bug','chief','firebolt','wapiti','skarv9','roadster','haul','modela']);
   D.models = {};
-  [
+  const catalog = [
     M('modela', 'Halford', 'Model A', [1928, 1931], 'prewar', { eng: 'I4 3.3', hp: 40, wt: 2250, new88: 12500, curve: 'cult', pm: 1.6, rare: 1, share: .15, L: 3.9, W: 1.7,
       sig: [{ n: 'block', w: 3, t: 'залитые баббитом вкладыши' }, { n: 'brakes', w: 3, t: 'механические тормоза' }], tags: ['хот-род', 'находка в сарае'], role: 'находка в сарае, основа хот-рода' }),
     M('bug', 'Volkswerk', 'Bug', [1950, 1979], 'bug', { layout: 'RR', eng: 'оппозит 1.6 возд.', hp: 50, wt: 1800, new88: 7500, curve: 'cult', pm: .8, share: 3, L: 4.08, W: 1.55,
@@ -258,7 +260,25 @@
       sig: [{ n: 'fuel', w: 2, t: 'ТНВД и свечи накала' }, { n: 'wiring', w: 1, t: 'вакуумный центральный замок' }], tags: ['евро', 'дизель', 'вечный седан'], role: 'дизель на миллион миль' }),
     M('stahl944', 'Stahl', '944', [1983, 1991], 'coupe', { eng: 'I4 2.5', hp: 150, wt: 2800, new88: 22000, curve: 'cult', pm: 1.8, share: 1, L: 4.2, W: 1.73, popup: 1, sport: 1,
       sig: [{ n: 'head', w: 3, t: 'ремень ГРМ и балансирных валов' }, { n: 'clutch', w: 2, t: 'сцепление в трансакселе' }], tags: ['евро', 'спорткар'], role: 'спорткар с мотором спереди' })
-  ].forEach(m => D.models[m.id] = m);
+  ];
+  for (const model of catalog) {
+    if (D.fleet.includes(model.id)) D.models[model.id] = model;
+    else Object.defineProperty(D.models, model.id, {value: model});
+  }
+  D.fleetModel = function (id, year) {
+    if (D.fleet.includes(id)) return id;
+    const source = D.models[id];
+    const date = year || WW.S?.year || 1988;
+    const available = D.fleet.map(key => D.models[key]).filter(m => m.y[0] <= date);
+    const sameBody = available.filter(m => m.body === source?.body);
+    const pool = sameBody.length ? sameBody : available;
+    if (id === 'n240' && date >= 1990) return 'roadster';
+    if (!pool.length) return 'modela';
+    return pool.reduce((best, m) => {
+      const distance = candidate => Math.abs(candidate.L - (source?.L || 4.5));
+      return distance(m) < distance(best) ? m : best;
+    }).id;
+  };
   D.wmi = { Brookline: '1G4', Stahl: 'WP0', Halford: '1HF', Corvan: '1CV', Bellmore: '2BM', Volkswerk: 'WVW', Volund: 'YV1', Trailmark: '1TM', Tomiya: 'JT2', Isar: 'WBA', Monarch: '2MN', Mazura: 'JM1', Nisora: 'JN1', Hikari: 'JHM', Pleiad: 'JF1', Ameri: '1AM', Cadmont: '1CD', Sternberg: 'WDB', Skarv: 'YS3', Covington: 'SAJ' };
 
   D.paint = [
@@ -497,7 +517,7 @@
     heir: { n: '«Богатый наследник»', d: '1988. $60,000 и ноль умений: навыки хозяина 1–3. Без людей ты ничего не починишь.', year: 1988, money: 60000, loan: 0, cars: 1, skill: 2 },
     malaise: { n: '«Эпоха упадка»', d: 'Песочница, 1978. Карбюраторы, душеные V8, впереди топливный шок. $4,000, ипотека $14,000.', year: 1978, money: 4000, loan: 14000, cars: 2, skill: 8 },
     sandbox: { n: 'Песочница', d: 'Настраиваешь всё сам: год, участок, кассу, ипотеку, машины, людей, репутацию, поток клиентов, цены, ржавчину, события и банкротство.', year: 1988, money: 10000, loan: 0, cars: 0, skill: 10, sandbox: 1 },
-    build94: { n: '«Три донора»', d: '1994. Промзона 3×3 с настоящей жизнью: по железной дороге каждый день ходят поезда, на односторонней улице живой поток, соседи уезжают на работу, вечером загораются гирлянды и фары, а по ночам играет радио «Калейдоскоп». Свой участок снизу посередине, соседние докупаются. В гараже стоят пикап и три одинаковые Nisora 240, каждая со своей бедой: присмотрись, может, из трёх получится одна, а то и две. $5,000, ипотека $24,000.', year: 1994, money: 5000, loan: 24000, cars: 0, skill: 9, site: 'ind3' },
+    build94: { n: '«Три донора»', d: '1994. Промзона 3×3 с настоящей жизнью: по железной дороге каждый день ходят поезда, на односторонней улице живой поток, соседи уезжают на работу, вечером загораются гирлянды и фары, а по ночам играет радио «Калейдоскоп». Свой участок снизу посередине, соседние докупаются. В гараже стоят пикап и три одинаковые Mazura Roadster, каждая со своей бедой: присмотрись, может, из трёх получится одна, а то и две. $5,000, ипотека $24,000.', year: 1994, money: 5000, loan: 24000, cars: 0, skill: 9, site: 'ind3' },
     digital: { n: '«Цифровой век»', d: 'Песочница, 1999. OBD-II, тюнер-бум, на рынке все машины, выпущенные до 1999 года. $9,000, ипотека $45,000.', year: 1999, money: 9000, loan: 45000, cars: 2, skill: 8 }
   };
 })(globalThis.WW);

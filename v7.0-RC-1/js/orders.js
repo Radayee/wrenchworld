@@ -19,7 +19,7 @@
     const DM = WW.DM; if (DM) DM.morning();
     const pf = DM ? DM.priceF() : 1, walk = rate * pf;
     let n = U.clamp(Math.round(walk + U.rf(-1, 1)), 0, 14);
-    if (S.day === 0 && S.set.tut) { n = 3; S.arrivals.push({ day: 0, min: 428, type: 'client', arch: 'retiree', model: S.year >= 1979 ? 'caprio' : 'bug', fault: { node: 'brakes', sym: 'brake_bad' } }); n--; }
+    if (S.day === 0 && S.set.tut) { n = 3; S.arrivals.push({ day: 0, min: 428, type: 'client', arch: 'retiree', model: S.year >= 1980 ? 'wapiti' : 'bug', fault: { node: 'brakes', sym: 'brake_bad' } }); n--; }
     for (let i = 0; i < n; i++) S.arrivals.push({ day: S.day, min: U.rf(450, 930), type: 'client' });
     for (const cb of S.comebacks.filter(c => c.day <= S.day)) S.arrivals.push({ day: S.day, min: U.rf(440, 620), type: 'comeback', cb: cb.car });
     if (DM && !(S.day === 0 && S.set.tut)) DM.plan(walk, pf);

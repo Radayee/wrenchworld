@@ -93,7 +93,7 @@
     // жители
     const work = lots.filter(l => l.kind === 'shop' || l.kind === 'office' || l.kind === 'factory' || l.poi && l.poi !== 'home');
     const cars = []; const cols = ['#b4322b', '#2e5d8f', '#e9e7e0', '#1f2226', '#6b7a3a', '#c9a227', '#7a2331', '#b5b9bd', '#1f4d3a'];
-    for (const l of lots) if (l.kind === 'house' && r() < .75 && work.length) { const w = work[Math.floor(r() * work.length)]; cars.push({ home: l.id, work: w.id, dep: 405 + r() * 95, ret: 990 + r() * 120, col: cols[Math.floor(r() * cols.length)], model: ['caprio', 'meridian', 'camria', 'wagonette', 'square', 'kay', 'concord'][Math.floor(r() * 7)] }); }
+    for (const l of lots) if (l.kind === 'house' && r() < .75 && work.length) { const w = work[Math.floor(r() * work.length)]; cars.push({ home: l.id, work: w.id, dep: 405 + r() * 95, ret: 990 + r() * 120, col: cols[Math.floor(r() * cols.length)], model: U.pick(Object.keys(D.models).filter(id => D.models[id].y[0] <= (WW.S?.year || 1988)), r) }); }
     return { seed, W, H, cx, cy, V, E, lots, river, cars, home: home.id, bridges: E.filter(e => e.bridge).length };
   };
   CT.get = function () { const S = WW.S; if (!S) return null; if (!S.world) S.world = { seed: (S.rng ^ 0x5bd1e995) >>> 0 }; if (!CT.c || CT.c.seed !== S.world.seed) { CT.c = CT.gen(S.world.seed); CT.paths = {}; } return CT.c; };
@@ -146,9 +146,9 @@
   CT.neighbors = function () {
     const S = WW.S, r = U.mk((S.world && S.world.seed || 1) + 99), out = [], cols = ['#b4322b', '#2e5d8f', '#e9e7e0', '#1f2226', '#6b7a3a', '#7a2331', '#b5b9bd'];
     const xs = [[2, 13], [16, 27], [30, 41]];
-    for (const xr of xs) out.push({ kind: r() < .8 ? 'house' : 'shop', x0: xr[0], x1: xr[1], y0: 31, y1: 42, roof: ['#7a4a3a', '#5d6166', '#8a6a48', '#4a5a6a'][Math.floor(r() * 4)], car: r() < .85 ? { col: cols[Math.floor(r() * cols.length)], model: ['caprio', 'camria', 'wagonette', 'square', 'meridian', 'kay'][Math.floor(r() * 6)], dep: 420 + r() * 70, ret: 1000 + r() * 90, dir: r() < .5 ? -1 : 1 } : null });
+    for (const xr of xs) out.push({ kind: r() < .8 ? 'house' : 'shop', x0: xr[0], x1: xr[1], y0: 31, y1: 42, roof: ['#7a4a3a', '#5d6166', '#8a6a48', '#4a5a6a'][Math.floor(r() * 4)], car: r() < .85 ? { col: cols[Math.floor(r() * cols.length)], model: U.pick(Object.keys(D.models).filter(id => D.models[id].y[0] <= (WW.S?.year || 1988)), r), dep: 420 + r() * 70, ret: 1000 + r() * 90, dir: r() < .5 ? -1 : 1 } : null });
     out.push({ kind: 'shop', x0: -16, x1: -2, y0: 4, y1: 24, roof: '#5d6166', car: null, name: 'Хозтовары' });
-    out.push({ kind: 'house', x0: 48, x1: 60, y0: 8, y1: 22, roof: '#7a4a3a', car: { col: '#c9a227', model: 'square', dep: 450, ret: 1050, dir: 1 } });
+    out.push({ kind: 'house', x0: 48, x1: 60, y0: 8, y1: 22, roof: '#7a4a3a', car: { col: '#c9a227', model: WW.S.year < 1979 ? 'bug' : 'haul', dep: 450, ret: 1050, dir: 1 } });
     return out;
   };
 })(globalThis.WW);

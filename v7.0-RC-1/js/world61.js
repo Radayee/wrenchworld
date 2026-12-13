@@ -58,18 +58,18 @@
       const pal94 = (D.paint.find(p => 1994 <= p.to) || D.paint[D.paint.length - 1]).c.slice(), colors94 = []; while (colors94.length < 3 && pal94.length) colors94.push(pal94.splice(Math.floor(Math.random() * pal94.length), 1)[0]);
       const tint = (car, i) => { const c = colors94[i % colors94.length]; if (c) { car.colorName = c[0]; car.color = c[1]; } return car; };
       // v6.9.2: рабочий пикап — старый и битый, но на ходу; стоит не больше $3,000
-      { const pk = put({ model: 'workhorse', year: 1984, quality: 'private', note: 'Рабочий пикап: старый, битый, но заводится. Возить детали, тянуть прицеп.' }, ['yard']); pk.courier = true; WW.G.cheapen(pk, 3000); }
+      { const pk = put({ model: 'haul', year: 1984, quality: 'private', note: 'Рабочий пикап: старый, битый, но заводится. Возить детали, тянуть прицеп.' }, ['yard']); pk.courier = true; WW.G.cheapen(pk, 3000); }
       // v6.2: три машины дополняют друг друга, ни одна одна не едет. Чистая — голый неплохой кузов без двигателя и навесного, коробка убита.
       // Донор А — живой двигатель с навесным, но салон и коробка мёртвые. Донор Б — мёртвый двигатель, зато живые коробка и салон. Кузова доноров не восстановить.
       const ENG = ['block', 'head', 'gasket', 'timing', 'turbo', 'intake', 'manifold', 'fuel', 'fpump', 'ign', 'plugs', 'mounts', 'cool', 'wpump', 'thermo', 'oilpump', 'lube', 'exh', 'alt', 'start', 'ecu'];
-      const shell = tint(put({ model: 'n240', year: 1994, quality: 'private', title: 'clean', set: { panels: 86, interior: 46, glass: 72, gearbox: 16, clutch: 22 }, rustSet: { farch: 14, rarch: 18, sills: 12, floor: 5, doors: 10 }, note: 'Nisora 240 с чистыми документами: хороший кузов без двигателя и навесного, коробка убита. Это база для сборки.' }, ['proj', 'yard']), 0);
+      const shell = tint(put({ model: 'roadster', year: 1994, quality: 'private', title: 'clean', set: { panels: 86, interior: 46, glass: 72, gearbox: 16, clutch: 22 }, rustSet: { farch: 14, rarch: 18, sills: 12, floor: 5, doors: 10 }, note: 'Mazura Roadster с чистыми документами: хороший кузов без двигателя и навесного, коробка убита. Это база для сборки.' }, ['proj', 'yard']), 0);
       for (const id of ENG) { const n = shell.nodes[id]; if (!n) continue; n.gone = true; n.t = 0; n.lo = 0; n.hi = 0; n.known = true; }
       shell.faults = shell.faults.filter(f => shell.nodes[f.node] && !shell.nodes[f.node].gone); shell.incomplete = 'noengine';
       const DON = {
         1: { set: { panels: 5, interior: 14, gauges: 34, hvac: 30, glass: 24, gearbox: 14, clutch: 18, block: 92, head: 90, gasket: 88, fuel: 90, ign: 93, cool: 88, lube: 86, exh: 80, alt: 92, start: 90, fpump: 92, ecu: 94, turbo: 88, timing: 86, intake: 90, manifold: 88, plugs: 90, wpump: 90, thermo: 90, oilpump: 88, mounts: 82, battery: 40 }, note: 'Донор А: двигатель с навесным живой, но салон и коробка мёртвые, кузов в хлам, документы «восстановленная».' },
         2: { set: { panels: 6, interior: 92, gauges: 90, hvac: 88, glass: 92, gearbox: 93, clutch: 88, block: 8, head: 12, gasket: 5, fuel: 30, ign: 34, cool: 28, lube: 20, exh: 36, alt: 34, start: 26, fpump: 28, ecu: 60, battery: 20 }, note: 'Донор Б: коробка, салон и стёкла живые, двигатель убит, кузов в хлам, документы «восстановленная».' } };
-      for (const k of [1, 2]) tint(put({ model: 'n240', year: 1994, quality: 'junk', title: 'salvage', set: DON[k].set, rustSet: { farch: 76, rarch: 82, sills: 86, floor: 72, frame: 58 + k * 2, doors: 72 }, note: DON[k].note }, ['yard']), k);
-      G.note('Цель: собери из трёх Nisora 240 одну на 90–95%. Кузов с чистыми документами у первой, двигатель с навесным у донора А, коробка и салон у донора Б. Целиком чинить доноров не стоит.', 'story');
+      for (const k of [1, 2]) tint(put({ model: 'roadster', year: 1994, quality: 'junk', title: 'salvage', set: DON[k].set, rustSet: { farch: 76, rarch: 82, sills: 86, floor: 72, frame: 58 + k * 2, doors: 72 }, note: DON[k].note }, ['yard']), k);
+      G.note('Цель: собери из трёх Mazura Roadster одну на 90–95%. Кузов с чистыми документами у первой, двигатель с навесным у донора А, коробка и салон у донора Б. Целиком чинить доноров не стоит.', 'story');
     }
     N.autoTrophies();
     return S;

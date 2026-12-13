@@ -78,12 +78,12 @@
   // Нет свободной зоны или до неё не добраться — по-старому (на ходу уезжает сама, неходовую забирает эвакуатор прямо во дворе).
   // v6.8: клиент за готовой машиной приезжает на жёлтом американском седане-такси: такси встаёт в зону погрузки
   // (как фургон), клиент выходит и идёт в офис к стойке, такси уезжает. Нет свободной зоны — высаживает у въезда
-  const TAXI = ['caprio', 'meridian', 'sovereign', 'kay', 'valiance', 'devore'];
+  const TAXI = ['wapiti', 'skarv9', 'covxj', 'belrey'];
   TR.taxiClient = function (o) {
     const s = S(); if (!s.map || !s.map.plots || (N.SW || 4) < 6) return false;
     const r = N.roadIn(), dk = TR.freeDock(), d = dk ? [dk.x, dk.y] : N.dropPoint(); if (!d) return false;
     const a = {}; if (dk) a[dk.id] = 1; const pts = N.vehRoute(r[0], r[1], d[0], d[1], a, !!dk); if (!pts) return false;
-    const pool = TAXI.filter(id => WW.D.models[id] && WW.D.models[id].y[0] <= s.year), mid = pool.length ? pool[o.id % pool.length] : 'caprio', m = WW.D.models[mid];
+    const pool = TAXI.filter(id => WW.D.models[id] && WW.D.models[id].y[0] < s.year), mid = pool.length ? pool[o.id % pool.length] : 'bug', m = WW.D.models[mid];
     const R0 = { r: 0 }, v = { id: s.nextId++, kind: 'taxi', x: r[0], y: r[1], ang: Math.PI, pts, i: 0, st: 'go', wait: 0, in: pts.map(q => q.slice()), fare: o.id,
       spec: { model: mid, year: Math.min(m.y[1], s.year - 1), color: '#e2b02c', seed: o.id * 97 + 5, detail: .55, rust: { farch: R0, rarch: R0, sills: R0, floor: R0, frame: R0, doors: R0 } } };
     if (dk) TR.dockEnter(v, dk.id); s.veh.push(v); WW.emit('sound', 'engine'); return true;

@@ -316,7 +316,7 @@
     }
     if (!lit(S)) return;
     for (const id in S.cars) { const car = S.cars[id]; if (car.lot && car.mv && !car.mv.tow && !car.mv.push) R.carLights(c, car.x, car.y, car.ang, car, R.lampsOff(car)); }
-    for (const v of S.veh) { const L = v.kind === 'tow' ? { model: 'square' } : v.kind === 'van' ? { model: 'wagonette' } : v.spec || { model: 'caprio' }; R.carLights(c, v.x + (v.kind === 'tow' ? Math.cos(v.ang) * 1.4 : 0), v.y + (v.kind === 'tow' ? Math.sin(v.ang) * 1.4 : 0), v.ang, L, {}); }
+    for (const v of S.veh) { const L = v.kind === 'tow' ? { model: 'haul' } : v.kind === 'van' ? { model: 'chief' } : v.spec || { model: 'wapiti' }; R.carLights(c, v.x + (v.kind === 'tow' ? Math.cos(v.ang) * 1.4 : 0), v.y + (v.kind === 'tow' ? Math.sin(v.ang) * 1.4 : 0), v.ang, L, {}); }
   };
   const base = R.afterWorld;
   R.afterWorld = function (c, S) {
