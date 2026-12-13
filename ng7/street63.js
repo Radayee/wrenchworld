@@ -42,11 +42,7 @@
     if (kind === 'rusty' || kind === 'wreck') { const k = kind === 'wreck' ? 85 : 45 + r() * 30; sp.rust = { farch: { r: k }, rarch: { r: k + 5 }, sills: { r: k }, floor: { r: k * .6 }, frame: { r: k * .4 }, doors: { r: k } }; sp.detail = .15; }
     if (kind === 'dent' || kind === 'wreck') { const cols = ['#8a8d90', '#6b6f73', '#a8392e', '#2f5d8f', '#c9b79c', '#3f6b3a'], b = {}; for (const pid of ['fl', 'fr', 'dfl', 'dfr', 'hood', 'rl', 'rr', 'trunk']) if (r() < (kind === 'wreck' ? .6 : .25)) b[pid] = { color: r() < .5 ? sp.color : cols[Math.floor(r() * cols.length)], dent: .4 + r() * .6 }; sp.body = b; }
     // v6.8: каждая третья развалюха — без части навесного: капот, крыло, дверь, бампер, фара или фонарь (1–3 штуки). Крыша всегда на месте
-    if (kind === 'wreck' && r() < 1 / 3) {
-      sp.body = sp.body || {}; sp.nodes = {}; const pool = ['hood', 'fl', 'fr', 'dfl', 'dfr', 'trunk', 'fbump', 'rbump', 'hl_fl', 'hl_fr', 'tl_rl', 'tl_rr'];
-      for (let k = 1 + Math.floor(r() * 3); k > 0; k--) { const id = pool.splice(Math.floor(r() * pool.length), 1)[0]; if (/^(hl|tl)_/.test(id)) sp.nodes[id] = { gone: true }; else sp.body[id] = Object.assign({}, sp.body[id], { off: true }); }
-      sp.stripped = true;
-    }
+
     const hlOff = r() < (kind === 'wreck' ? .6 : kind === 'ok' ? .05 : .15) ? (r() < .5 ? 'l' : 'r') : null, tlOff = r() < (kind === 'wreck' ? .5 : .06) ? (r() < .5 ? 'l' : 'r') : null;
     const vmax = (kind === 'wreck' ? .6 : .9 + r() * .25) * V;
     return { id, x: N.W + 16, y: laneY(lane), lane, tl: lane, v: vmax, vmax, sp, kind, hlOff, tlOff, ang: Math.PI, psi: 0 };
@@ -144,7 +140,7 @@
     for (const a of amb) {
       let x = a.x, y = a.y, an = a.ang;
       if (a.kind === 'wreck') { x += Math.sin(T * 47 + a.id) * .05; y += Math.cos(T * 39 + a.id) * .06; an += Math.sin(T * 31) * .02; if (Math.random() < .35 && R.spawn) R.spawn({ t: 'smoke', x: a.x - 1.6, y: a.y + (Math.random() - .5) * .6, vx: (Math.random() - .5) * .5, vy: -.6, life: 1.2, col: '#f2f2f2', r: .3 }); }
-      R.drawFake(c, a.sp, x, y, an);
+      R.drawFake(c, a.sp, x, y, an,{flat:1,traffic:true});
       if (lit(S)) R.carLights(c, x, y, an, a.sp, { hl: a.hlOff, tl: a.tlOff });
       if (a.blnk != null && Math.sin(T * 8 + a.id) > 0) {   // поворотник в сторону полосы, куда собирается
         const m = D.models[a.sp.model], hl = m ? m.L / 2 : 2.2, hw = m ? m.W / 2 : .9, ly = -(a.blnk === 1 ? 1 : -1) * (hw - .12);
@@ -155,11 +151,11 @@
   }
   // фары и фонари: горящие — конус света и красные фонари; разбитая сторона не горит
   R.carLights = function (c, x, y, ang, sp, off) {
-    const m = D.models[sp.model], hl = m ? m.L / 2 : 2.2, hw = m ? m.W / 2 : .9; off = off || {};
+    const m = D.models[sp.model], hl = m ? m.L / 2 : 2.2, hw = m ? m.W / 2 : .9; if(sp.nodes?.wiring?.gone)return;off = off || {};
     c.save(); c.translate(x, y); c.rotate(ang); c.globalCompositeOperation = 'lighter';
     for (const s of [-1, 1]) {
-      const side = s < 0 ? 'l' : 'r', yy = s * (hw - .35);
-      if (off.hl !== side && off.hl !== 'both') { const g = c.createLinearGradient(hl, 0, hl + 7, 0); g.addColorStop(0, 'rgba(255,240,190,.5)'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(hl, yy - .25); c.lineTo(hl + 7, yy - 1.6); c.lineTo(hl + 7, yy + 1.6); c.lineTo(hl, yy + .25); c.fill(); c.fillStyle = 'rgba(255,250,220,.95)'; c.beginPath(); c.arc(hl - .1, yy, .16, 0, 7); c.fill(); }
+      const side = s < 0 ? 'l' : 'r', yy = s * (hw - .278);
+      if (off.hl !== side && off.hl !== 'both') { const g = c.createLinearGradient(hl, 0, hl + 7, 0); g.addColorStop(0, 'rgba(255,240,190,.5)'); g.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(hl, yy - .25); c.lineTo(hl + 7, yy - 1.6); c.lineTo(hl + 7, yy + 1.6); c.lineTo(hl, yy + .25); c.fill(); c.fillStyle = 'rgba(255,250,220,.95)'; c.beginPath(); c.rect(hl-.17,yy-.14,.065,.28); c.fill(); }
       if (off.tl !== side && off.tl !== 'both') { c.fillStyle = 'rgba(255,40,30,.95)'; c.fillRect(-hl - .06, yy - .16, .14, .32); c.fillStyle = 'rgba(255,40,30,.25)'; c.beginPath(); c.arc(-hl - .1, yy, .6, 0, 7); c.fill(); }
     }
     c.restore();
