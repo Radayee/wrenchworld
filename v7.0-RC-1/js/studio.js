@@ -70,6 +70,42 @@
     }
     return list;
   }
+  // Atlas coordinates run nose-left in percentages. Part helpers use nose-right metres.
+  function exposePanel(g, car, part, rect) {
+    const model = D.models[car.model];
+    const length = model.L;
+    const width = model.W * 1.13;
+    const [x, y, w, h] = rect;
+    const left = (.5 - (x + w) / 100) * length;
+    const top = (.5 - (y + h) / 100) * width;
+    const right = (.5 - x / 100) * length;
+    const bottom = (.5 - y / 100) * width;
+    g.save();
+    g.beginPath();
+    g.rect(...rect);
+    g.clip();
+    if (part.endsWith('bump')) {
+      g.clearRect(...rect);
+    } else {
+      // Preserve the original sprite's alpha even at a curved fender or door.
+      g.globalCompositeOperation = 'source-atop';
+    }
+    g.translate(50, 50);
+    g.scale(-100 / length, -100 / width);
+    R.underPanel(g, car, part, [left, top, right, bottom], {L: length, hw: model.W / 2});
+    if (part === 'roof' && !R.art.gone(car, 'interior')) {
+      const rows = model.body === 'sedan' || model.body === 'wagon' || model.body === 'suv' ? 2 : 1;
+      const pitch = (right - left) / rows;
+      const seatWidth = (bottom - top) * .39;
+      for (let row = 0; row < rows; row++) {
+        for (const side of [-1, 1]) {
+          R.art.seat(g, left + pitch * (row + .5), side * seatWidth * .62,
+            Math.min(.55, pitch * .8), seatWidth, R.art.intCol(car));
+        }
+      }
+    }
+    g.restore();
+  }
   function compose(car, index, options) {
     const tile = canvas(512,224);
     const g = tile.getContext('2d');
@@ -81,11 +117,11 @@
     g.scale(5.12,2.24);
     const rng = U.mk(car.seed || 1);
     const missing = id => R.art.gone(car,id);
-    const cuts = [];
+    const openPanel = D.models[car.model].layout === 'RR' ? 'trunk' : 'hood';
     for (const [part,rect] of Object.entries(zones(index))) {
       const p = car.body?.[part];
-      if (p?.off || (part === 'hood' && options.hood)) {
-        cuts.push(rect);
+      if (p?.off || (part === openPanel && options.hood)) {
+        exposePanel(g, car, part, rect);
         continue;
       }
       const color = R.art.col(car,part);
@@ -122,10 +158,11 @@
       g.restore();
     }
     if (missing('interior')) {
-      cuts.push([front,18,roof-front,64],[back,18,deck-back,64]);
-      if (car.model === 'roadster') cuts.push([roof,18,back-roof,64]);
+      exposePanel(g, car, 'glass', [front,18,roof-front,64]);
+      exposePanel(g, car, 'glass', [back,18,deck-back,64]);
+      if (car.model === 'roadster') exposePanel(g, car, 'roof', [roof,18,back-roof,64]);
     }
-    for (const rect of cuts) g.clearRect(...rect);
+    g.globalCompositeOperation = 'source-atop';
     for (const [id,left,top] of [['hl_fl',1,65],['hl_fr',1,14],['tl_rl',94,65],['tl_rr',94,14]]) {
       if (!missing(id)) continue;
       g.fillStyle = '#101314';
@@ -139,7 +176,7 @@
         g.fillRect(left+2,top+6,.7,12);
       }
     }
-    return {tile, open: cuts.length>0 || missing('wheels')};
+    return tile;
   }
   R.drawCarTop = function (ctx, car, options = {}) {
     // Display retired cars in existing saves without changing their VIN, parts or value.
@@ -156,16 +193,22 @@
       cache.set(signature,sprite);
     }
     ctx.save();
-    if (sprite.open) fallback(ctx,car,options);
-    else if (!options.noShadow) {
+    if (!options.noShadow) {
       const shift = options.lift ? .3 : .1;
       ctx.fillStyle = 'rgba(0,0,0,.32)';
       R.art.rr(ctx,-model.L/2+shift,-model.W/2+shift,model.L,model.W,.45);
       ctx.fill();
     }
+    if (R.art.gone(car, 'wheels')) {
+      for (const axle of [-1, 1]) {
+        for (const side of [-1, 1]) {
+          R.art.stand(ctx, axle * model.L * .31, side * (model.W / 2 + .02), side);
+        }
+      }
+    }
     ctx.rotate(Math.PI);
     const width = model.W * 1.13;
-    ctx.drawImage(sprite.tile,-model.L/2,-width/2,model.L,width);
+    ctx.drawImage(sprite,-model.L/2,-width/2,model.L,width);
     ctx.restore();
   };
   const show = MOD.show;

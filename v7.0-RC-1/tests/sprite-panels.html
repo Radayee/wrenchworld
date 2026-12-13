@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><body><script>
+const failures = [];
+window.onerror = message => { document.body.dataset.error = message; };
+</script>
+<script src="../js/util.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/data2.js"></script>
+<script src="../js/data6.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/carart.js"></script>
+<script>
+WW.MOD = {};
+let legacyCalls = 0;
+WW.R.drawCarTop = () => legacyCalls++;
+// A transparent test atlas isolates the compositor from network and decoding.
+const NativeImage = window.Image;
+window.Image = function () {
+  const atlas = document.createElement('canvas');
+  atlas.width = atlas.height = 1254;
+  atlas.naturalWidth = atlas.width;
+  const ctx = atlas.getContext('2d');
+  ctx.fillStyle = '#318485';
+  ctx.fillRect(0, 0, 1254, 1254);
+  ctx.clearRect(29,20,68,42);
+  return atlas;
+};
+</script>
+<script src="../js/studio.js"></script>
+<script>
+window.Image = NativeImage;
+const {D,R} = WW;
+const canvas = document.createElement('canvas');
+canvas.width = 640;
+canvas.height = 320;
+const ctx = canvas.getContext('2d');
+ctx.translate(320,160);
+ctx.scale(100,100);
+let count = 0;
+function draw(car, hood = false) {
+  ctx.clearRect(-3.2,-1.6,6.4,3.2);
+  R.drawCarTop(ctx, car, {noShadow:true, hood});
+  count++;
+}
+function snapshot() {
+  return new Uint32Array(ctx.getImageData(0,0,640,320).data.buffer);
+}
+for (const model of D.fleet) {
+  const car = {model, seed:1, nodes:{}, body:{}};
+  draw(car);
+  const intact = snapshot();
+  car.body.hood = {off:true};
+  draw(car);
+  const open = snapshot();
+  let changed = 0;
+  for (let i=0; i<intact.length; i++) {
+    if (intact[i] === open[i]) continue;
+    changed++;
+    if ((i % 640) < 320 || (open[i] >>> 24) !== (intact[i] >>> 24)) {
+      failures.push(model + ': changed outside hood or changed alpha');
+      break;
+    }
+  }
+  if (!changed) failures.push(model + ': no engine bay');
+  car.nodes.block = {gone:true};
+  draw(car);
+  if (model !== 'bug' && snapshot().every((v,i) => v === open[i])) failures.push(model + ': engine stayed');
+  car.body = {};
+  car.nodes = {};
+  draw(car);
+  if (snapshot().some((v,i) => v !== intact[i])) failures.push(model + ': reassembly');
+  draw(car, true);
+  for (const part of D.panelIds) {
+    car.body = {[part]:{off:true}};
+    draw(car);
+  }
+  car.body = {};
+  car.nodes.wheels = {gone:true};
+  draw(car);
+  car.nodes.interior = {gone:true};
+  car.nodes.tl_rl = {gone:true};
+  car.body = Object.fromEntries(D.panelIds.map(id => [id,{off:true}]));
+  draw(car);
+}
+if (legacyCalls) failures.push('Legacy vehicle draws: ' + legacyCalls);
+document.body.dataset.result = JSON.stringify({count,legacyCalls,failures});
+document.body.textContent = failures.length ? failures.join('\n') : 'PASS';
+</script>
