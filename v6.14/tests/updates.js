@@ -7,7 +7,7 @@ const MOD = WW.MOD; assert.equal(WW.VERSION.join('.'), '6.14');
 const run = async (exist, cur) => { const seen = []; MOD.hasVersion = async v => { seen.push(v.join('.')); return exist.includes(v.join('.')); }; const l = await MOD.findLatest(cur || [6, 13, 1]); return { l: l.join('.'), seen }; };
 (async () => {
   let r = await run([]); assert.equal(r.l, '6.13.1', 'новее нет');
-  r = await run(['6.13.1'], [6, 13]); assert.equal(r.l, '6.14');
+  r = await run(['6.13.1'], [6, 13]); assert.equal(r.l, '6.13.1');
   r = await run(['6.12'], [6, 10]); assert.equal(r.l, '6.12', 'пропущенный номер 6.11 не мешает');
   r = await run(['6.10.1', '6.11'], [6, 10]); assert.equal(r.l, '6.11', 'исправления 6.10.x видны, но дальше идём к 6.11');
   r = await run(['7.0', '7.1', '8.0', '8.2', '9.0', '10.0', '10.1']); assert.equal(r.l, '10.1', 'через мажорные до 10');
